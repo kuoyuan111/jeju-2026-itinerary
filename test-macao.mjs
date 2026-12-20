@@ -45,6 +45,23 @@ try {
     assert.equal(await panel.locator('.estimate dd').first().textContent(), fare);
     assert.equal(await panel.locator('.total strong').textContent(), 'MOP ' + total);
     assert.equal(await panel.locator('.route-list').textContent(), stops);
+    const meals = panel.locator('.meal-options:visible');
+    assert.equal(await meals.count(), 3);
+    const titles = await meals.locator(':scope > summary').allTextContents();
+    assert.deepEqual(titles.map(title => title.slice(0, 2)), ['早餐', '午餐', '晚餐']);
+    if (day === 'd3' || day === 'd4') {
+      const dualPlan = page.url().endsWith('~dual');
+      const towerDay = dualPlan ? 'd3' : 'd4';
+      assert.match(titles[1], day === towerDay ? /旅遊塔/ : day === 'd3' ? /北方館/ : /議事亭/);
+      if (day === 'd3') assert.match(titles[2], page.url().endsWith('~early') ? /下午場/ : /晚場/);
+    }
+    for (const meal of ['lunch', 'dinner']) {
+      const card = panel.locator('.' + meal + ':visible');
+      await card.locator(':scope > summary').click();
+      assert.ok(await card.locator('li:visible').count() >= 2);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+      await card.locator(':scope > summary').click();
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
   }
   async function checkTrip(taxi, total) {
@@ -61,24 +78,32 @@ try {
     await page.reload();
     await nav('d1');
     await checkDay('d1', 2, '0', '300–500', '1 澳門機場 → 2 威尼斯人');
+    const dinner = page.locator('#arrival-dinner li');
+    assert.equal(await dinner.count(), 31);
+    assert.equal(await dinner.locator('.payment').count(), 31);
+    assert.equal(await page.locator('.breakfast .payment').count(), 16);
+    assert.equal(await page.locator('.meal-options li:not(:has(.payment))').count(), 0);
+    assert.match(await dinner.filter({ hasText: '海皇粥店' }).locator('.payment').textContent(), /備現金.*刷卡待確認/);
+    assert.match(await dinner.filter({ hasText: '北方館' }).locator('.payment').textContent(), /Visa、Mastercard/);
+    assert.equal(await page.locator('#rides .listing .payment').count(), 4);
     await nav('d2');
-    await checkDay('d2', 6, '226–286', '756–1,116', '1 威尼斯人 → 2 大熊貓館 → 3 喜蓮咖啡 → 4 官也街 → 5 威尼斯人 → 6 新濠影滙摩天輪 → 7 永利皇宮 → 8 威尼斯人');
+    await checkDay('d2', 6, '226–286', '726–1,086', '1 威尼斯人 → 2 大熊貓館 → 3 喜蓮咖啡 → 4 官也街 → 5 威尼斯人 → 6 新濠影滙摩天輪 → 7 永利皇宮 → 8 威尼斯人');
     await nav('d3');
     await checkDay(...sunday);
     await nav('d4');
     await checkDay('d4', 7, '103–133', '1,847–2,281.40', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 大三巴 → 4 旅遊塔 → 5 大賽車博物館 → 6 漁人碼頭 → 7 澳門金沙 → 8 威尼斯人');
-    await checkTrip('404–524', '5,178–7,602.40');
+    await checkTrip('404–524', '5,148–7,572.40');
     await choose('science');
     await checkDay('d4', 7, '107–137', '1,766–2,200.40', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 大三巴 → 4 旅遊塔 → 5 科學館 → 6 漁人碼頭 → 7 澳門金沙 → 8 威尼斯人');
-    await checkTrip('408–528', '5,097–7,521.40');
+    await checkTrip('408–528', '5,067–7,491.40');
     await choose('dual');
     await checkDay(...dual);
     await nav('d3');
     await checkDay('d3', 3, '172–212', '3,216–4,660.40', '1 威尼斯人 teamLab → 2 旅遊塔 → 3 威尼斯人 → 4 新濠天地水舞間 → 5 威尼斯人');
-    await checkTrip('508–648', '5,397–7,841.40');
+    await checkTrip('508–648', '5,367–7,811.40');
     await choose('early');
     await checkDay(...sunday);
-    await checkTrip('404–524', '5,178–7,602.40');
+    await checkTrip('404–524', '5,148–7,572.40');
     await nav('d5');
     await checkDay('d5', 2, '29–39', '229–339', '1 威尼斯人 → 2 澳門機場');
     await nav('rides');
@@ -97,7 +122,7 @@ try {
     await page.locator('#d4 .route-map .caption').getByText(/離線地圖/).waitFor();
     assert.ok(await page.locator('#map-d4').isHidden());
     assert.ok(await page.locator('#d4 .atlas img:visible').first().evaluate(img => img.naturalWidth > 0));
-    await checkTrip('508–648', '5,397–7,841.40');
+    await checkTrip('508–648', '5,367–7,811.40');
   }
   assert.deepEqual(errors, []);
   console.log('Direct link, resize, popup and offline fallback passed');
