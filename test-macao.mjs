@@ -44,7 +44,7 @@ try {
     assert.equal(await page.locator('.leaflet-container').count(), 1);
     assert.equal(await panel.locator('.estimate dd').first().textContent(), fare);
     assert.equal(await panel.locator('.total strong').textContent(), 'MOP ' + total);
-    assert.equal(await panel.locator('.route-list').textContent(), stops);
+    assert.deepEqual(await panel.locator('.route-list button').allTextContents(), stops.split(' → '));
     const meals = panel.locator('.meal-options:visible');
     assert.equal(await meals.count(), 3);
     const titles = await meals.locator(':scope > summary').allTextContents();
@@ -70,12 +70,26 @@ try {
     assert.ok((await summary.textContent()).includes('計程車 MOP ' + taxi + '（'));
     assert.equal(await page.locator('.estimate dt').getByText('旋轉午餐', { exact: true }).count(), 1);
   }
-  const sunday = ['d3', 2, '46–66', '2,046–3,366', '1 威尼斯人 teamLab → 2 新濠天地水舞間 → 3 威尼斯人'];
+  const sunday = ['d3', 3, '46–66', '2,046–3,366', '1 威尼斯人 → 2 威尼斯人 teamLab → 3 威尼斯人 → 4 新濠天地水舞間 → 5 威尼斯人'];
   const dual = ['d4', 8, '81–111', '896–1,226', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 黃枝記 → 4 大三巴 → 5 科學館 → 6 大賽車博物館 → 7 漁人碼頭 → 8 澳門金沙 → 9 威尼斯人'];
   for (const width of [320, 390, 1320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(url);
     await page.reload();
+    const release = page.locator('header .release');
+    assert.ok(await release.isVisible());
+    assert.match(await release.locator('strong').innerText(), /^v\d+\.\d+/);
+    const time = release.locator('time');
+    const stamp = await time.getAttribute('datetime');
+    assert.match(stamp, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\+08:00$/);
+    assert.equal(await time.innerText(), stamp.slice(0, 16).replace('T', ' ').replaceAll('-', '/'));
+    assert.equal(await page.locator('.meal-options li:not(:has(.meal-price))').count(), 0);
+    assert.equal(await page.locator('.stop:not(:has(.leg))').count(), 0);
+    for (const price of await page.locator('.meal-price').allTextContents()) assert.match(price, /(?:MOP|NT\$) [0-9]/);
+    assert.match(await page.locator('#d4 .breakfast .meal-price').last().textContent(), /1,194\.60/);
+    for (const leg of await page.locator('.leg').allTextContents()) assert.match(leg, /[0-9] 公[里尺]/);
+    assert.equal(await page.locator('figure .map-index').count(), 12);
+    assert.equal(await page.locator('.map-index a').count(), await page.locator('figure .map .pin').count());
     await nav('d1');
     await checkDay('d1', 2, '0', '300–500', '1 澳門機場 → 2 威尼斯人');
     const dinner = page.locator('#arrival-dinner li');
@@ -99,7 +113,7 @@ try {
     await choose('dual');
     await checkDay(...dual);
     await nav('d3');
-    await checkDay('d3', 3, '172–212', '3,216–4,660.40', '1 威尼斯人 teamLab → 2 旅遊塔 → 3 威尼斯人 → 4 新濠天地水舞間 → 5 威尼斯人');
+    await checkDay('d3', 4, '172–212', '3,216–4,660.40', '1 威尼斯人 → 2 威尼斯人 teamLab → 3 旅遊塔 → 4 威尼斯人 → 5 新濠天地水舞間 → 6 威尼斯人');
     await checkTrip('508–648', '5,367–7,811.40');
     await choose('early');
     await checkDay(...sunday);
@@ -117,10 +131,28 @@ try {
   await checkDay(...dual);
   await page.locator('#map-d4 .route-pin').first().click();
   await page.locator('.leaflet-popup a').first().waitFor();
+  const route = page.locator('#d4 .route-map');
+  await route.locator('.route-list button').nth(2).click();
+  await route.locator('.leaflet-popup strong').getByText(/黃枝記/).waitFor();
+  assert.match(await route.locator('.leaflet-popup-content a').last().getAttribute('href'), /maps\/dir\/.*destination=/);
+  await route.locator('.fit-route').click();
+  assert.equal(await route.locator('.route-list [aria-pressed="true"]').count(), 0);
+  await route.locator('.expand-route').click();
+  assert.ok(await route.locator('.day-map.expanded').isVisible());
+  await route.locator('.expand-route').click();
+  const atlas = page.locator('#d4 .atlas:visible').first();
+  await atlas.locator('.map-index summary').click();
+  assert.ok(await atlas.locator('.map-index a').first().isVisible());
+  await atlas.locator('.enlarge').click();
+  await page.locator('#bigger').click();
+  await page.locator('#zoom-reset').click();
+  assert.equal(await page.locator('#viewport .map').evaluate(el => el.style.width), '100%');
+  await page.locator('#close').click();
   for (offline of ['cdn', 'tiles']) {
     await page.reload();
     await page.locator('#d4 .route-map .caption').getByText(/離線地圖/).waitFor();
     assert.ok(await page.locator('#map-d4').isHidden());
+    assert.equal(await page.locator('#d4 .route-list a:visible').count(), 9);
     assert.ok(await page.locator('#d4 .atlas img:visible').first().evaluate(img => img.naturalWidth > 0));
     await checkTrip('508–648', '5,367–7,811.40');
   }
