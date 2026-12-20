@@ -82,6 +82,9 @@ try {
   }
   async function checkTrip(taxi, total) {
     const summary = page.locator('#rides .estimate');
+    const walk = page.locator('#rides .listing .variant:not([hidden])');
+    const viaWong = page.url().endsWith('~dual');
+    assert.match(await walk.textContent(), viaWong ? /黃枝記到大三巴，步行合計約 1,270 公尺/ : /議事亭到大三巴，步行合計約 1,200 公尺/);
     assert.equal(await summary.locator('.total strong').textContent(), 'MOP ' + total);
     assert.equal(await page.locator('#trip-total strong').textContent(), 'MOP ' + total);
     assert.equal(await page.locator('#trip-total').getAttribute('href'), await page.locator('.nav a[href^="#rides"]').getAttribute('href'));
@@ -113,6 +116,12 @@ try {
     for (const price of await page.locator('.meal-price').allTextContents()) assert.match(price, /(?:MOP|NT\$) [0-9]/);
     assert.match(await page.locator('#d4 .breakfast .meal-price').last().textContent(), /1,194\.60/);
     for (const leg of await page.locator('.leg').allTextContents()) assert.match(leg, /[0-9] 公[里尺]/);
+    // Include collapsed alternatives and transport notes as well as the selected itinerary.
+    const distanceRange = /\d[\d,.]*\s*(?:公[里尺]|米|km|m)?\s*[-–—−~～至到]\s*\d[\d,.]*\s*(?:公[里尺]|米|km\b|m\b)/i;
+    for (const panel of await page.locator('.panel').allTextContents()) {
+      assert.equal(panel.match(distanceRange)?.[0], undefined, '每段距離只列一個數值');
+    }
+    assert.match(await page.locator('#d2 .leg').filter({ hasText: '喜蓮至官也街' }).textContent(), /530 公尺（約 8–10 分鐘）/);
     assert.equal(await page.locator('figure .map-index').count(), 12);
     assert.equal(await page.locator('.map-index a').count(), await page.locator('figure .map .pin').count());
     await nav('d1');
