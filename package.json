@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "validate": "node validate-assets.mjs",
+    "test:jeju": "node test-jeju.mjs",
     "test:macao": "node test-macao.mjs",
     "export:png": "node validate-assets.mjs && node export-png.mjs",
     "preview": "npx --yes serve . -p 3456"

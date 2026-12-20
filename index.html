@@ -14,11 +14,11 @@
       --bg: #fffbf7;
       --ink: #2c2c2c;
       --muted: #767676;
-      
+
       /* 天數單色（print fallback 及 dot 使用） */
       --d1: #e85d4a; --d2: #3d8fd4; --d3: #f5a623; --d4: #5cb85c;
       --d5: #9b6fd4; --d6: #e87aab; --d7: #f07840; --d8: #4a9fd8;
-      
+
       /* 天數漸層色彩 */
       --d1-grad: linear-gradient(135deg, #e85d4a, #ff7b00);
       --d2-grad: linear-gradient(135deg, #3d8fd4, #1b4965);
@@ -28,13 +28,13 @@
       --d6-grad: linear-gradient(135deg, #e87aab, #d90429);
       --d7-grad: linear-gradient(135deg, #f07840, #d94e34);
       --d8-grad: linear-gradient(135deg, #4a9fd8, #0077b6);
-      
+
       /* 共用品牌色 */
       --purple: #7b5ea7;
       --purple-grad: linear-gradient(135deg, #7b5ea7, #5a189a);
       --orange: #f07840;
       --orange-grad: linear-gradient(135deg, #f07840, #d94e34);
-      
+
       --radius: 20px;
       --shadow: 0 8px 24px rgba(120, 100, 80, 0.05), 0 2px 6px rgba(120, 100, 80, 0.03);
       --shadow-hover: 0 16px 36px rgba(120, 100, 80, 0.12), 0 4px 12px rgba(120, 100, 80, 0.05);
@@ -121,7 +121,7 @@
     .hero:hover .hero-deco.right { transform: scale(1.05) rotate(-3deg); }
     .hero-deco.left { left: 24px; bottom: 16px; }
     .hero-deco.right { right: 24px; bottom: 10px; width: 110px; }
-    
+
     /* Board Pass Ticket Style Flight Box */
     .flight-box {
       position: absolute; top: 20px; right: 20px; z-index: 2;
@@ -166,7 +166,7 @@
       transform: translateY(-4px);
       box-shadow: var(--shadow-hover);
     }
-    
+
     /* 用 CSS 屬性選擇器動態套用高質感漸層標頭，免動 HTML 結構 */
     .day-head[style*="--d1"] { background: var(--d1-grad) !important; }
     .day-head[style*="--d2"] { background: var(--d2-grad) !important; }
@@ -294,7 +294,7 @@
       box-shadow: 0 8px 20px rgba(240, 120, 64, 0.25);
     }
     .food-item span { font-size: 12.5px; font-weight: 700; display: block; color: var(--ink); }
-    
+
     .points-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;
     }
@@ -333,7 +333,7 @@
     }
     .closing img { width: 90px; height: 90px; object-fit: contain; transition: transform 0.3s ease; position: relative; z-index: 1; }
     .closing:hover img { transform: scale(1.1) rotate(5deg); }
-    
+
     /* 吉祥物對話泡泡微動畫 */
     .bubble {
       display: inline-block; background: #fff8e8; border: 2px solid #ffd9a0;
@@ -398,7 +398,7 @@
       .day-body { grid-template-columns: 1fr; }
       .day-photo { width: 100%; height: 120px; }
       .hero h1 { font-size: 28px; }
-      
+
       /* Toolbar 手機端緊湊化 */
       .toolbar {
         padding: 8px 10px !important;
@@ -409,7 +409,7 @@
         padding: 8px 14px !important;
         font-size: 11px !important;
       }
-      
+
       /* 側邊欄卡片摺疊收合 */
       .side-card {
         border-radius: 12px;
@@ -462,6 +462,7 @@
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.6); opacity: 0.4; }
     }
+    body.edit-mode .bubble { animation: none; }
     body.edit-mode [data-editable]:hover {
       outline: 2px dashed var(--orange);
       outline-offset: 4px;
@@ -501,18 +502,18 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .edit-modal h3::before { content: "✏️"; -webkit-text-fill-color: initial; }
-    .edit-modal input[type="text"], .edit-modal textarea {
+    .edit-modal input:not([type="file"]), .edit-modal textarea {
       width: 100%; padding: 12px 16px; border: 2px solid #ecd9c8;
       border-radius: 12px; font-family: inherit; font-size: 14px;
       transition: border-color 0.2s, box-shadow 0.2s;
       background: #fffbf7;
     }
-    .edit-modal input[type="text"]:focus, .edit-modal textarea:focus {
+    .edit-modal input:focus, .edit-modal textarea:focus {
       outline: none; border-color: var(--orange);
       box-shadow: 0 0 0 4px rgba(240, 120, 64, 0.1);
     }
     .edit-modal textarea { min-height: 80px; resize: vertical; }
-    .edit-field { margin-bottom: 14px; }
+    .edit-field { margin-bottom: 14px; min-width: 0; }
     .edit-field label {
       display: block; font-size: 12px; font-weight: 700;
       color: var(--muted); margin-bottom: 6px; text-transform: uppercase;
@@ -744,7 +745,7 @@
       0%, 100% { transform: scale(1); opacity: 0.95; }
       50% { transform: scale(1.02); opacity: 1; box-shadow: 0 4px 15px rgba(240, 120, 64, 0.08); }
     }
-    
+
     /* ====== 分享按鈕與 Toast/Modal 樣式 ====== */
     .toolbar .share-btn {
       background: rgba(240, 120, 64, 0.08) !important;
@@ -1000,7 +1001,7 @@
 
     /* 修正列印地圖的問題 */
     @media print {
-      .map-controls, #map { display: none !important; }
+    .no-print, .side-card:has(#map), .booking-item-actions { display: none !important; }
     }
 
     /* ====== 🎨 v2.4 UI 美化與優化 ====== */
@@ -1173,6 +1174,21 @@
       .toolbar.scrolled { box-shadow: none !important; }
     }
 
+    .booking-memo { padding-right: 60px; overflow-wrap: anywhere; }
+    .booking-name, .hero h1, .hero .subtitle { overflow-wrap: anywhere; }
+    @media (max-width: 720px) {
+      .hero { padding: 20px 14px; }
+      .hero-deco { display: none; }
+      .flight-box { margin: 0 auto 14px; min-width: 0; }
+      .hero h1 { font-size: clamp(18px, 5.3vw, 28px); text-wrap: balance; }
+      .hero .subtitle { padding: 9px 16px; border-radius: 18px; font-size: 14px; text-wrap: balance; }
+      .edit-modal { padding: 20px; }
+      .edit-modal input, .edit-modal select, #bookingTime, #bookingName, #bookingMemo { min-width: 0; font-size: 16px !important; }
+      .edit-day-header { flex-direction: column; gap: 0 !important; }
+      .edit-actions { position: sticky; bottom: -20px; background: white; padding: 12px 0 18px; }
+      .edit-actions button { padding: 12px 18px; }
+    }
+
     /* Day Card 序號延遲入場 */
     .days-grid .day-card:nth-child(1).reveal { transition-delay: 0s; }
     .days-grid .day-card:nth-child(2).reveal { transition-delay: 0.06s; }
@@ -1187,21 +1203,22 @@
 <body>
   <div class="toolbar no-print">
     <button onclick="window.print()">🖨️ 列印 / 存成 PDF</button>
-    <button class="secondary" onclick="syncToGitHub()">☁️ 同步到 GitHub</button>
+    <button id="syncBtn" class="secondary" onclick="syncToGitHub()">☁️ 同步到 GitHub</button>
     <button class="secondary share-btn" onclick="shareItineraryLink()">🔗 分享行程</button>
     <div class="toolbar-separator"></div>
-    
+
     <div class="dropdown" id="manageDropdown">
       <button class="secondary" onclick="toggleDropdown(event)">⚙️ 管理與備份</button>
       <div class="dropdown-content">
         <button onclick="exportItineraryData()">📤 匯出行程檔</button>
         <button onclick="triggerImportData()">📥 匯入行程檔</button>
-        <button id="resetBtn" onclick="resetEdits()">🔄 重置為預設</button>
+        <button onclick="showGitHubTokenSettings()">🔑 GitHub Token 設定</button>
+        <button id="resetBtn" onclick="resetEdits()">🔄 捨棄本機修改</button>
         <button onclick="alert('在專案資料夾執行：npm run export:png\\n會產生 jeju-2026-itinerary.png')">ℹ️ PNG 匯出說明</button>
       </div>
     </div>
     <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="importItineraryData(event)" />
-    
+
     <button class="edit-toggle" id="editToggle" onclick="toggleEditMode()">✏️ 編輯模式<span class="edit-dot"></span></button>
   </div>
 
@@ -1453,7 +1470,8 @@
           <div class="side-body" style="padding: 14px;">
             <!-- 開啟通知授權按鈕 -->
             <button id="notiAuthBtn" class="noti-btn no-print" onclick="requestNotiPermission()">🔔 開啟餐廳提醒功能</button>
-            
+          <p class="no-print" style="font-size:12px;line-height:1.6;margin:8px 0;color:var(--muted)">預約採韓國時間。網頁提醒需保持頁面開啟，背景執行可能延遲。也可以匯入手機行事曆。</p>
+          <button class="noti-btn no-print" onclick="exportBookingCalendar()">📅 匯出預約行事曆 (.ics)</button>
             <!-- 預訂清單容器 -->
             <div id="restaurantListContainer" class="restaurant-list">
               <!-- JS 動態生成項目 -->
@@ -1473,11 +1491,11 @@
                   <option value="7">Day 7</option>
                   <option value="8">Day 8</option>
                 </select>
-                <input type="text" id="bookingTime" placeholder="時間 (如 18:30)" style="flex: 1.8; padding: 6px; font-size: 12px; border: 1.5px solid var(--border-color); border-radius: 8px; font-family: inherit; background: #fffbf7;" />
+              <input type="time" id="bookingTime" aria-label="韓國當地預約時間" required style="flex:1.8;min-width:0;padding:6px;font-size:12px;border:1.5px solid var(--border-color);border-radius:8px;font-family:inherit;background:#fffbf7" />
               </div>
               <input type="text" id="bookingName" placeholder="餐廳名稱" style="width: 100%; padding: 6px; font-size: 12px; border: 1.5px solid var(--border-color); border-radius: 8px; margin-bottom: 8px; font-family: inherit; background: #fffbf7;" />
               <input type="text" id="bookingMemo" placeholder="備註 (如：已付訂金)" style="width: 100%; padding: 6px; font-size: 12px; border: 1.5px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; font-family: inherit; background: #fffbf7;" />
-              
+
               <div style="display: flex; gap: 8px;">
                 <button class="save-btn" onclick="saveNewBooking()" style="flex: 2; padding: 6px 12px; font-size: 11.5px; border-radius: 8px; font-family: inherit;">儲存預約</button>
                 <button class="cancel-btn" onclick="triggerTestBooking()" style="flex: 1.2; padding: 6px 4px; font-size: 11px; border-radius: 8px; white-space: nowrap; font-family: inherit;" title="10秒後測試系統通知">立即測試</button>
@@ -1564,6 +1582,7 @@
     </div>
   </div>
 
+  <script src="jeju-data.js"></script>
   <script>
     // 自動顯示最後更新日期時間（以瀏覽器本地時區呈現）
     (function() {
@@ -1587,6 +1606,7 @@
       var STORAGE_KEY = 'jeju-itinerary-edits';
       var editMode = false;
       var currentField = null;
+      let editingValue;
       var originalDayPhotos = {
         day1: 'assets/scene-jeju-coast.png',
         day2: 'assets/scene-snoopy.png',
@@ -1743,6 +1763,8 @@
 
       var fieldLabels = {
         title: '主標題',
+        restaurants: '餐廳預約',
+        startDate: '出發日期',
         subtitle: '副標題',
         flight: '航班資訊',
         tips: '小提醒',
@@ -1773,7 +1795,7 @@
             var maxLen = 800;
             var width = img.width;
             var height = img.height;
-            
+
             if (width > maxLen || height > maxLen) {
               if (width > height) {
                 height = Math.round((height * maxLen) / width);
@@ -1783,12 +1805,12 @@
                 height = maxLen;
               }
             }
-            
+
             canvas.width = width;
             canvas.height = height;
             var ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-            
+
             var compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
             callback(compressedBase64);
           };
@@ -1806,7 +1828,7 @@
           });
         }
       };
-      
+
       window.resetDayPhoto = function() {
         tempUploadedPhoto = null;
         var field = currentField;
@@ -1822,7 +1844,7 @@
           if (thumb) thumb.src = select.value;
         }
       };
-      
+
       window.handleFoodPhotoUpload = function(input) {
         if (input.files && input.files[0]) {
           var select = input.previousElementSibling;
@@ -1831,7 +1853,7 @@
             var customOption = Array.from(select.options).find(function(opt) {
               return opt.text === '📷 已上傳自訂圖片';
             });
-            
+
             if (customOption) {
               customOption.value = base64;
               customOption.selected = true;
@@ -1842,7 +1864,7 @@
               opt.selected = true;
               select.insertBefore(opt, select.options[select.options.length - 1]);
             }
-            
+
             if (thumb) thumb.src = base64;
           });
         }
@@ -1850,8 +1872,8 @@
 
       // === 歷史數據自動升級 ===
       function upgradeLegacyEdits(edits) {
-        var upgraded = false;
-        
+
+
         // Day 2
         if (edits.day2 && edits.day2.slots) {
           edits.day2.slots.forEach(function(slot) {
@@ -1859,7 +1881,7 @@
               slot.items.forEach(function(item, idx) {
                 if (item.indexOf('09:00 出發 →') === 0) {
                   slot.items[idx] = item.replace('09:00 出發 →', '09:00 從 VENTIMO 酒店出發 →');
-                  upgraded = true;
+
                 }
               });
             }
@@ -1872,7 +1894,7 @@
               slot.items.forEach(function(item, idx) {
                 if (item.indexOf('09:00 出發 →') === 0) {
                   slot.items[idx] = item.replace('09:00 出發 →', '09:00 從 VENTIMO 酒店出發 →');
-                  upgraded = true;
+
                 }
               });
             }
@@ -1885,7 +1907,7 @@
               slot.items.forEach(function(item, idx) {
                 if (item.indexOf('08:30 出發') === 0 && item.indexOf('VENTIMO') === -1) {
                   slot.items[idx] = item.replace('08:30 出發', '08:30 從 VENTIMO 酒店出發');
-                  upgraded = true;
+
                 }
               });
             }
@@ -1898,7 +1920,7 @@
               slot.items.forEach(function(item, idx) {
                 if (item.indexOf('09:00 出發 →') === 0) {
                   slot.items[idx] = item.replace('09:00 出發 →', '09:00 從 VENTIMO 酒店出發 →');
-                  upgraded = true;
+
                 }
               });
             }
@@ -1910,7 +1932,7 @@
             if (slot.label === '白天' && slot.items) {
               if (slot.items.length > 0 && slot.items[0].indexOf('東門市場') === 0) {
                 slot.items[0] = '從 VENTIMO 酒店出發 → ' + slot.items[0];
-                upgraded = true;
+
               }
             }
           });
@@ -1922,7 +1944,7 @@
               slot.items.forEach(function(item, idx) {
                 if (item.indexOf('10:00 出發') === 0 && item.indexOf('VENTIMO') === -1) {
                   slot.items[idx] = item.replace('10:00 出發', '10:00 從 VENTIMO 酒店出發');
-                  upgraded = true;
+
                 }
               });
             }
@@ -1935,54 +1957,101 @@
               slot.items.forEach(function(item, idx) {
                 if (item.indexOf('環島晃晃・11:00 退房') === 0) {
                   slot.items[idx] = '11:00 從 VENTIMO 酒店退房・環島晃晃';
-                  upgraded = true;
+
                 }
               });
             }
           });
         }
 
-        if (upgraded) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
-        }
+
         return edits;
       }
 
       // === 工具函數 ===
-      function getSavedEdits() {
+      const J = window.Jeju;
+      let stored = null;
+      let state = { version: 2, base: {}, draft: {}, pending: false };
+      let latest = {};
+      let readOnly = false;
+      let syncBusy = false;
+
+      function restoreState() {
         try {
-          var data = localStorage.getItem(STORAGE_KEY);
-          var edits = data ? JSON.parse(data) : {};
-          if (edits && Object.keys(edits).length > 0) {
-            edits = upgradeLegacyEdits(edits);
+          stored = localStorage.getItem(STORAGE_KEY);
+          if (!stored) return;
+          const saved = JSON.parse(stored);
+          if (saved?.version === 2) {
+            J.validate(saved.base);
+            J.validate(saved.draft);
+            state = saved;
+          } else {
+            // Earlier versions mixed local edits and the last downloaded fields.
+            state.draft = upgradeLegacyEdits(J.validate(saved));
           }
-          return edits;
-        } catch(e) { return {}; }
+          latest = state.base;
+        } catch (err) {
+          readOnly = true;
+          alert('無法讀取本機行程，原資料已保留。請先匯出備份，再檢查瀏覽器儲存權限或行程格式。');
+        }
       }
 
-      function saveToStorage(edits) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
-        updateResetBtn();
+      function persist(next) {
+        try {
+          if (readOnly) throw new Error('請先備份並檢查本機資料。');
+          if (localStorage.getItem(STORAGE_KEY) !== stored) throw new Error('另一分頁已更新行程，請重新整理後再試。');
+          const json = JSON.stringify(next);
+          localStorage.setItem(STORAGE_KEY, json);
+          stored = json;
+          state = next;
+          updateResetBtn();
+          return true;
+        } catch (err) {
+          alert('本機未儲存。' + (err.name === 'QuotaExceededError' ? '空間不足，請縮小圖片或先匯出備份。' : err.message));
+          return false;
+        }
+      }
+
+      function getSavedEdits() {
+        return { ...state.base, ...state.draft };
+      }
+
+      function saveToStorage(changes, replace = false) {
+        const draft = replace ? {} : { ...state.draft };
+        for (const [key, value] of Object.entries(changes)) {
+          if (J.same(value, state.base[key])) delete draft[key];
+          else draft[key] = value;
+        }
+        return persist({ ...state, draft });
       }
 
       function updateResetBtn() {
-        var btn = document.getElementById('resetBtn');
-        if (!btn) return;
-        var edits = getSavedEdits();
-        var hasEdits = Object.keys(edits).length > 0;
-        btn.disabled = !hasEdits;
-        btn.style.opacity = hasEdits ? '1' : '0.5';
-        btn.style.pointerEvents = hasEdits ? 'auto' : 'none';
+        const count = Object.keys(state.draft).length;
+        document.getElementById('resetBtn').disabled = !count;
+        const btn = document.getElementById('syncBtn');
+        btn.disabled = syncBusy || readOnly || !count;
+        btn.textContent = syncBusy ? '⏳ 同步中…' : count ? '☁️ 同步到 GitHub（' + count + '）' : '☁️ 無待同步修改';
       }
 
-      // === 套用已儲存的編輯 ===
-      function applyEdits() {
-        var edits = getSavedEdits();
-        if (!edits || Object.keys(edits).length === 0) return;
+      function renderChanges(before) {
+        const edits = getSavedEdits();
+        const keys = new Set([...Object.keys(before), ...Object.keys(edits)]);
+        for (const key of keys) {
+          if (Object.hasOwn(originalData, key) && !J.same(before[key], edits[key])) {
+            applyFieldEdit(key, edits[key] ?? originalData[key]);
+          }
+        }
+        updateResetBtn();
+        updateTripDates();
+        updateBookingListUI();
+      }
 
-        Object.keys(edits).forEach(function(field) {
-          applyFieldEdit(field, edits[field]);
-        });
+      function loadBackup(data) {
+        const before = getSavedEdits();
+        if (!saveToStorage(J.validate(data), true)) return false;
+        renderChanges(before);
+        showToast('已載入行程，尚未變更 GitHub。');
+        return true;
       }
 
       function applyFieldEdit(field, value) {
@@ -2008,7 +2077,7 @@
             var contentDiv = bodyEl.querySelector(':scope > div');
             if (contentDiv) {
               contentDiv.innerHTML = ''; // 清空
-              
+
               // 渲染 tags
               if (value.tags && value.tags.length > 0) {
                 value.tags.forEach(function(tag) {
@@ -2018,16 +2087,16 @@
                   contentDiv.appendChild(tagSpan);
                 });
               }
-              
+
               // 渲染 slots
               if (value.slots && value.slots.length > 0) {
                 value.slots.forEach(function(slot) {
                   var slotDiv = document.createElement('div');
                   slotDiv.className = 'slot';
-                  
+
                   var labelDiv = document.createElement('div');
                   labelDiv.className = 'slot-label';
-                  
+
                   var svgHtml = '';
                   if (slot.label === '上午') {
                     svgHtml = '<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M2 16h20M5 16l2-10h10l2 10" stroke="#e85d4a" stroke-width="2"/></svg> ';
@@ -2036,10 +2105,10 @@
                   } else if (slot.label === '晚餐' || slot.label === '午餐') {
                     svgHtml = '<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 10h16v8H4z M8 10V7h8v3" stroke="#e85d4a" stroke-width="2"/></svg> ';
                   }
-                  
+
                   labelDiv.innerHTML = svgHtml + escapeHtml(slot.label);
                   slotDiv.appendChild(labelDiv);
-                  
+
                   var ul = document.createElement('ul');
                   if (slot.items && slot.items.length > 0) {
                     slot.items.forEach(function(item) {
@@ -2052,7 +2121,7 @@
                   contentDiv.appendChild(slotDiv);
                 });
               }
-              
+
               // 渲染 drive
               if (value.drive) {
                 var driveDiv = document.createElement('div');
@@ -2062,7 +2131,7 @@
               }
             }
           }
-          
+
           // 3. 更新側邊欄總覽
           var dayNum = field.replace('day', '');
           var overviewItems = document.querySelectorAll('.overview-item');
@@ -2136,14 +2205,14 @@
             value.forEach(function(item) {
               var itemDiv = document.createElement('div');
               itemDiv.className = 'food-item';
-              
+
               var img = document.createElement('img');
               img.src = item.img;
               img.alt = item.name;
-              
+
               var span = document.createElement('span');
               span.textContent = item.name;
-              
+
               itemDiv.appendChild(img);
               itemDiv.appendChild(span);
               el.appendChild(itemDiv);
@@ -2161,18 +2230,15 @@
 
       // === 重置功能 ===
       window.resetEdits = function() {
-        if (!confirm('確定要重置所有編輯？\n將回到原始版本，所有修改將被清除。')) return;
-        localStorage.removeItem(STORAGE_KEY);
-        // 還原所有欄位
-        Object.keys(originalData).forEach(function(field) {
-          applyFieldEdit(field, originalData[field]);
-        });
-        updateResetBtn();
+        if (syncBusy || !confirm('捨棄本機尚未同步的修改，還原為最近取得的共用行程？')) return;
+        const before = getSavedEdits();
+        if (persist({ version: 2, base: latest, draft: {}, pending: state.pending })) renderChanges(before);
       };
 
       // === Modal 操作 ===
       function openModal(field) {
         currentField = field;
+        editingValue = getSavedEdits()[field];
         var overlay = document.getElementById('editOverlay');
         var title = document.getElementById('modalTitle');
         var body = document.getElementById('modalBody');
@@ -2181,24 +2247,24 @@
         body.innerHTML = '';
 
         var edits = getSavedEdits();
-        var current = edits[field] || originalData[field];
+        var current = edits[field] ?? originalData[field];
 
         if (/^day\d+$/.test(field)) {
           var dayData = current;
           var html = '';
-          
+
           // 日期與標題
-          html += '<div style="display:flex; gap:12px; margin-bottom:16px;">' +
+          html += '<div class="edit-day-header" style="display:flex; gap:12px; margin-bottom:16px;">' +
             '<div class="edit-field" style="flex: 1;">' +
-              '<label>日期</label>' +
-              '<input type="text" id="editDayDate" value="' + escapeHtml(dayData.date) + '" />' +
+            '<label>日期（調整整趟行程）</label>' +
+            '<input type="date" id="editDayDate" value="' + dateForDay(Number(field.slice(3))).toISOString().slice(0, 10) + '" />' +
             '</div>' +
             '<div class="edit-field" style="flex: 2;">' +
               '<label>本日重點主題</label>' +
               '<input type="text" id="editDayTitle" value="' + escapeHtml(dayData.title) + '" />' +
             '</div>' +
           '</div>';
-          
+
           // 標籤編輯
           html += '<div class="edit-field" style="margin-bottom:20px;">' +
             '<label>標籤 (Tags)</label>' +
@@ -2217,12 +2283,12 @@
           html += '</div>' +
             '<button class="add-item-btn" type="button" onclick="addDayTagItem()" style="font-size:12px; padding:6px 12px; width:auto;">＋ 新增標籤</button>' +
           '</div>';
-          
+
           // 時段編輯
           html += '<div class="edit-field">' +
             '<label>行程時段 (Slots)</label>' +
             '<div id="editDaySlotsContainer" style="display:flex; flex-direction:column; gap:16px; margin-bottom:12px;">';
-          
+
           (dayData.slots || []).forEach(function(slot) {
             html += '<div class="edit-slot-group" style="border: 1px solid #f2e3d5; padding: 14px; border-radius: 16px; background:#faf6f2; position:relative;">' +
               '<button class="remove-item" onclick="this.parentElement.remove()" style="position:absolute; top:10px; right:10px; width:28px; height:28px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer;" title="刪除時段">×</button>' +
@@ -2232,23 +2298,23 @@
               '</div>' +
               '<label style="font-size:11px; color:var(--muted); font-weight:bold; margin-bottom:4px; display:block;">時段內行程項目</label>' +
               '<div class="slot-items-container" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">';
-              
+
               (slot.items || []).forEach(function(item) {
                 html += '<div style="display:flex; gap:6px; align-items:center;">' +
                   '<input type="text" class="slot-item-input" value="' + escapeHtml(item) + '" placeholder="行程內容..." style="padding:8px 12px; border-radius:8px; flex:1;" />' +
                   '<button class="remove-item" onclick="this.parentElement.remove()" style="width:24px; height:24px; font-size:14px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer;">×</button>' +
                 '</div>';
               });
-              
+
               html += '</div>' +
               '<button class="add-item-btn" type="button" onclick="addSlotActivityItem(this)" style="font-size:11px; padding:6px; border-radius:8px; color:#7b5ea7; border-color:#d5c3ea;">＋ 新增行程項目</button>' +
             '</div>';
           });
-          
+
           html += '</div>' +
             '<button class="add-item-btn" type="button" onclick="addDaySlotGroup()" style="border-color:#7b5ea7; color:#7b5ea7;">＋ 新增時段</button>' +
           '</div>';
-          
+
           // 車程資訊
           html += '<div class="edit-field" style="margin-top:16px;">' +
             '<label>車程資訊 (Drive)</label>' +
@@ -2258,11 +2324,11 @@
           // 圖片上傳資訊
           tempUploadedPhoto = dayData.photo || null;
           var currentPhotoSrc = tempUploadedPhoto || originalDayPhotos[field] || 'assets/scene-jeju-coast.png';
-          
+
           html += '<div class="edit-field" style="margin-top:16px;">' +
             '<label>卡片主圖片</label>' +
             '<div id="photoPreviewContainer" class="image-upload-preview">' +
-              '<img id="photoPreviewImg" src="' + currentPhotoSrc + '" />' +
+            '<img id="photoPreviewImg" src="' + escapeHtml(currentPhotoSrc) + '" />' +
               '<div class="image-upload-actions">' +
                 '<button type="button" class="primary" onclick="document.getElementById(\'dayPhotoFileInput\').click()">📷 上傳圖片</button>' +
                 '<button type="button" id="photoResetBtn" class="danger" style="display:' + (tempUploadedPhoto ? 'block' : 'none') + ';" onclick="resetDayPhoto()">❌ 還原預設圖</button>' +
@@ -2275,7 +2341,7 @@
             '</div>' +
             '<input type="file" id="dayPhotoFileInput" accept="image/*" style="display:none;" onchange="handleDayPhotoUpload(this)" />' +
           '</div>';
-          
+
           body.innerHTML = html;
 
           // 綁定拖曳上傳事件
@@ -2303,13 +2369,13 @@
               });
             }
           }, 50);
-          
+
           // 顯示 modal
           overlay.style.display = 'flex';
           requestAnimationFrame(function() {
             overlay.classList.add('show');
           });
-          
+
           // 自動聚焦第一個 input
           setTimeout(function() {
             var firstInput = body.querySelector('input, textarea');
@@ -2323,7 +2389,7 @@
         if (field === 'github-token') {
           current = localStorage.getItem('jeju-github-token') || '';
         } else {
-          current = edits[field] || originalData[field];
+          current = field === 'subtitle' ? document.querySelector('.subtitle').textContent : edits[field] ?? originalData[field];
         }
 
         switch(field) {
@@ -2343,9 +2409,16 @@
             body.innerHTML = '<div class="edit-field">' +
               '<label>' + fieldLabels[field] + '</label>' +
               '<input type="text" id="editInput" value="' + escapeHtml(current) + '" />' +
-              '</div>';
+              '</div>' + (field === 'subtitle' ?
+                '<div class="edit-field"><label for="tripStartDate">出發日期（連動八天行程與韓國時間預約）</label>' +
+                '<input type="date" id="tripStartDate" value="' + tripStart.toISOString().slice(0, 10) + '" /></div>' : '');
             break;
           case 'flight':
+            const flightRows = document.querySelectorAll('.flight-row');
+            current = {
+              depart: { label: current.depart.label, time: flightRows[0].children[1].textContent },
+              return: { label: current.return.label, time: flightRows[1].children[1].textContent }
+            };
             body.innerHTML = '<div class="edit-field">' +
               '<label>去程航班</label>' +
               '<input type="text" id="editFlightDL" value="' + escapeHtml(current.depart.label) + '" />' +
@@ -2385,7 +2458,7 @@
             items.forEach(function(item) {
               var isCustomImg = item.img && item.img.indexOf('data:image/') === 0;
               html += '<div class="edit-food-item" style="display:flex; gap:8px; align-items:center; background:#faf6f2; padding:8px; border-radius:12px; border:1px solid #f2e3d5;">' +
-                '<img src="' + item.img + '" style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid #ecd9c8;" class="food-edit-thumb" />' +
+                '<img src="' + escapeHtml(item.img) + '" style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid #ecd9c8;" class="food-edit-thumb" />' +
                 '<div style="display:flex; flex-direction:column; flex:1; gap:4px;">' +
                   '<input type="text" placeholder="美食名稱" value="' + escapeHtml(item.name) + '" style="padding:6px 10px; font-size:12px;" />' +
                   '<div style="display:flex; gap:6px; align-items:center;">' +
@@ -2489,13 +2562,15 @@
       window.saveEdit = function() {
         if (!currentField) return;
         var edits = getSavedEdits();
+        if (!J.same(edits[currentField], editingValue) &&
+            !confirm('編輯期間這個欄位已更新，確定要用目前輸入的內容取代嗎？')) return;
         var value;
 
         if (/^day\d+$/.test(currentField)) {
           var date = document.getElementById('editDayDate').value.trim();
           var title = document.getElementById('editDayTitle').value.trim();
           var drive = document.getElementById('editDayDrive').value.trim();
-          
+
           var tagElements = document.querySelectorAll('#editDayTagsContainer .edit-tag-item');
           var tags = [];
           tagElements.forEach(function(el) {
@@ -2505,7 +2580,7 @@
               tags.push({ text: text, type: type });
             }
           });
-          
+
           var slotElements = document.querySelectorAll('#editDaySlotsContainer .edit-slot-group');
           var slots = [];
           slotElements.forEach(function(el) {
@@ -2520,7 +2595,7 @@
               slots.push({ label: label, items: items });
             }
           });
-          
+
           value = {
             date: date,
             title: title,
@@ -2540,10 +2615,7 @@
               var val = document.getElementById('editTokenInput').value.trim();
               if (val) {
                 localStorage.setItem('jeju-github-token', val);
-                alert('Token 已儲存於本機瀏覽器。即將為您同步到 GitHub...');
-                setTimeout(function() {
-                  performGitHubSync(val);
-                }, 300);
+                if (Object.keys(state.draft).length && confirm('Token 已儲存。要把本機修改同步到 GitHub 嗎？')) performGitHubSync(val);
               } else {
                 localStorage.removeItem('jeju-github-token');
                 alert('Token 已從本機清除。');
@@ -2587,9 +2659,23 @@
         }
 
         if (value !== undefined) {
-          edits[currentField] = value;
-          saveToStorage(edits);
-          applyFieldEdit(currentField, value);
+          const changes = { [currentField]: value };
+          if (currentField === 'subtitle' || /^day[1-8]$/.test(currentField) || currentField === 'flight') {
+            const year = tripStart.getUTCFullYear();
+            const raw = currentField === 'subtitle' ? value : currentField.startsWith('day') ? value.date : value.depart.time;
+            const picker = document.getElementById('tripStartDate');
+            let chosen = picker && picker.value !== picker.defaultValue ? J.parseDate(picker.value) : J.parseDate(raw, year);
+            if (currentField.startsWith('day')) {
+              if (!chosen) return showToast('請選擇有效的行程日期。');
+              chosen = J.dateAt(chosen, 2 - Number(currentField.slice(3)));
+            }
+            if (chosen && chosen.getTime() !== tripStart.getTime()) changes.startDate = chosen.toISOString().slice(0,10);
+            if (!chosen && currentField === 'subtitle' && J.parseDate(edits.subtitle)) {
+              changes.startDate = tripStart.toISOString().slice(0,10);
+            }
+          }
+          if (!saveToStorage(changes)) return;
+          renderChanges(edits);
         }
         closeModal();
       };
@@ -2637,23 +2723,27 @@
       };
 
       window.exportItineraryData = function() {
-        var edits = localStorage.getItem('jeju-itinerary-edits');
+        var edits = readOnly && stored ? stored : JSON.stringify(getSavedEdits());
         if (!edits || edits === '{}') {
           if (!confirm('您目前尚未編輯任何行程內容，確定要匯出預設的行程檔案嗎？')) {
             return;
           }
           edits = '{}';
         }
-        var blob = new Blob([edits], { type: 'application/json' });
+        downloadFile(edits, 'application/json', 'jeju_itinerary_export.json');
+      };
+
+      function downloadFile(content, type, filename) {
+        var blob = new Blob([content], { type });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'jeju_itinerary_export.json';
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      };
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
 
       window.triggerImportData = function() {
         document.getElementById('importFileInput').click();
@@ -2665,17 +2755,10 @@
         var reader = new FileReader();
         reader.onload = function(evt) {
           try {
-            var data = JSON.parse(evt.target.result);
-            if (typeof data !== 'object' || data === null) {
-              throw new Error('Invalid format');
-            }
-            if (confirm('確定要匯入行程檔案？這將覆蓋您目前所有的編輯內容。')) {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-              alert('匯入成功！即將重新整理頁面套用新行程。');
-              window.location.reload();
-            }
+            const data = J.validate(JSON.parse(evt.target.result));
+            if (confirm('載入備份並取代尚未同步的本機修改？')) loadBackup(data);
           } catch (err) {
-            alert('匯入失敗：請確保選擇了正確的濟州島行程 JSON 匯出檔案。');
+            alert('匯入失敗，原行程已保留。' + err.message);
           }
           e.target.value = '';
         };
@@ -2715,112 +2798,110 @@
         performGitHubSync(token);
       };
 
+      window.showGitHubTokenSettings = showGitHubTokenModal;
       function showGitHubTokenModal() {
         openModal('github-token');
       }
 
-      function performGitHubSync(token) {
-        var edits = localStorage.getItem('jeju-itinerary-edits') || '{}';
-        var owner = 'kuoyuan111';
-        var repo = 'jeju-2026-itinerary';
-        var filePath = 'itinerary-data.json';
-        var url = 'https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + filePath;
+      const contentsUrl = 'https://api.github.com/repos/kuoyuan111/jeju-2026-itinerary/contents/itinerary-data.json';
 
-        var syncBtn = document.querySelector('button[onclick="syncToGitHub()"]');
-        var originalText = syncBtn ? syncBtn.innerHTML : '☁️ 同步到 GitHub';
-        if (syncBtn) {
-          syncBtn.innerHTML = '⏳ 同步中...';
-          syncBtn.disabled = true;
-        }
-
-        fetch(url, {
-          headers: {
-            'Authorization': 'token ' + token,
-            'Accept': 'application/vnd.github.v3+json'
-          }
-        })
-        .then(function(res) {
-          if (res.status === 404) return null;
-          if (!res.ok) throw new Error('無法取得遠端檔案資訊（狀態：' + res.status + '）');
-          return res.json();
-        })
-        .then(function(fileData) {
-          var sha = fileData ? fileData.sha : null;
-          var base64Content = btoa(unescape(encodeURIComponent(edits)));
-
-          var bodyData = {
-            message: 'update itinerary data via web interface',
-            content: base64Content,
-            branch: 'main'
-          };
-          if (sha) bodyData.sha = sha;
-
-          return fetch(url, {
-            method: 'PUT',
-            headers: {
-              'Authorization': 'token ' + token,
-              'Content-Type': 'application/json',
-              'Accept': 'application/vnd.github.v3+json'
-            },
-            body: JSON.stringify(bodyData)
+      async function readGitHub(token) {
+        const headers = { Accept: 'application/vnd.github+json' };
+        if (token) headers.Authorization = 'Bearer ' + token;
+        const res = await fetch(contentsUrl + '?ref=main', { headers, cache: 'no-store', signal: AbortSignal.timeout(15000) });
+        if (!res.ok) throw new Error('無法讀取 main 上的行程（HTTP ' + res.status + '）。');
+        const file = await res.json();
+        if (!file.sha) throw new Error('無法取得遠端行程版本，已停止同步。');
+        let data;
+        if (file.encoding === 'base64' && file.content) {
+          data = JSON.parse(safeAtob(file.content));
+        } else if (file.encoding === 'none') {
+          // Large photo backups require a raw read. The PUT is still conditional on the original SHA.
+          const raw = await fetch(contentsUrl + '?ref=main', {
+            headers: { ...headers, Accept: 'application/vnd.github.raw+json' },
+            cache: 'no-store', signal: AbortSignal.timeout(20000)
           });
-        })
-        .then(function(res) {
-          if (!res.ok) {
-            return res.json().then(function(errData) {
-              throw new Error(errData.message || '寫入失敗');
-            });
-          }
-          return res.json();
-        })
-        .then(function() {
-          alert('☁️ 同步成功！\nGitHub 已收錄您的最新編輯。預計 1~2 分鐘內 GitHub Pages 將會完成部署並更新給所有家人！');
-        })
-        .catch(function(err) {
-          alert('❌ 同步失敗：' + err.message + '\n請檢查您的 Token 是否正確且具備 Repository 的 Write 寫入權限。');
-          if (confirm('是否需要重新輸入/清除 GitHub Token？')) {
-            localStorage.removeItem('jeju-github-token');
-            showGitHubTokenModal();
-          }
-        })
-        .finally(function() {
-          if (syncBtn) {
-            syncBtn.innerHTML = originalText;
-            syncBtn.disabled = false;
-          }
-        });
+          if (!raw.ok) throw new Error('無法取得完整的遠端行程，已停止同步。');
+          data = await raw.json();
+        } else throw new Error('無法取得行程內容，已停止同步。');
+        return { sha: file.sha, data: J.validate(data) };
       }
 
-      function loadRemoteEdits() {
-        var randomNum = Math.random();
-        fetch('itinerary-data.json?t=' + randomNum)
-          .then(function(res) {
-            if (!res.ok) throw new Error('No remote file');
-            return res.json();
-          })
-          .then(function(data) {
-            if (data && typeof data === 'object' && Object.keys(data).length > 0) {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-              Object.keys(data).forEach(function(field) {
-                applyFieldEdit(field, data[field]);
-              });
-              updateResetBtn();
+      async function performGitHubSync(token) {
+        if (syncBusy || !Object.keys(state.draft).length) return;
+        syncBusy = true;
+        updateResetBtn();
+        try {
+          await initialLoad;
+          const snapshot = state;
+          const { sha, data } = await readGitHub(token);
+          if (snapshot !== state || localStorage.getItem(STORAGE_KEY) !== stored) {
+            throw new Error('同步時本機行程已變更，請確認後再試。');
+          }
+          latest = data;
+          const { result, conflicts } = J.merge(snapshot, data);
+          if (conflicts.length) {
+            const labels = conflicts.map(key => fieldLabels[key] || key).join('、');
+            const discard = confirm('同步已暫停，雙方都修改了「' + labels + '」。\n確定：改用這些欄位的遠端版本，保留其他本機修改。\n取消：保留本機版本，可先匯出備份。');
+            if (discard) {
+              const draft = { ...state.draft };
+              conflicts.forEach(key => delete draft[key]);
+              const before = getSavedEdits();
+              if (persist(J.refresh({ ...state, draft }, data))) renderChanges(before);
             }
-          })
-          .catch(function(err) {
-            var edits = getSavedEdits();
-            if (edits && Object.keys(edits).length > 0) {
-              Object.keys(edits).forEach(function(field) {
-                applyFieldEdit(field, edits[field]);
-              });
-            }
-            updateResetBtn();
-          })
-          .finally(function() {
-            // 初始化 Leaflet 地圖並綁定互動
-            initItineraryMap();
-            bindOverviewInteraction();
-          });
+            return;
+          }
+          if (!J.same(data, result)) {
+            const response = await fetch(contentsUrl, {
+              method: 'PUT',
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                message: 'Update Jeju itinerary via web interface',
+                content: safeBtoa(JSON.stringify(result)), sha, branch: 'main'
+              })
+            });
+            if (response.status === 409) throw new Error('寫入前遠端又有更新，本機修改已保留，請再同步一次。');
+            if (!response.ok) throw new Error('GitHub 寫入失敗（HTTP ' + response.status + '），請確認檔案大小及 Token 權限。');
+          }
+          // A later edit made while the PUT was in flight must remain a draft.
+          const before = getSavedEdits();
+          const sent = { ...snapshot.base, ...snapshot.draft };
+          const draft = {};
+          for (const key of Object.keys(before)) {
+            if (!J.same(before[key], sent[key]) && !J.same(before[key], result[key])) draft[key] = before[key];
+          }
+          latest = result;
+          if (!persist({ version: 2, base: result, draft, pending: true })) {
+            alert('GitHub 已有這份行程，但本機記錄未更新。請重新整理後確認。');
+            return;
+          }
+          renderChanges(before);
+          alert('GitHub 已同步。' + (Object.keys(draft).length ? '同步期間新增的修改仍保留在本機。' : '網站部署可能需要幾分鐘。'));
+        } catch (err) {
+          alert('同步未完成。' + err.message);
+        } finally {
+          syncBusy = false;
+          updateResetBtn();
+        }
+      }
+
+      async function loadRemoteEdits() {
+        try {
+          const response = await fetch('itinerary-data.json', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          let remote = J.validate(await response.json());
+          // A Pages deployment may still serve the version before the last write.
+          const waiting = state.pending && !J.same(state.base, remote);
+          if (waiting) remote = (await readGitHub()).data;
+          latest = remote;
+          const before = getSavedEdits();
+          const next = J.refresh(state, remote);
+          next.pending = waiting;
+          if (readOnly || !persist(next)) state = next;
+          renderChanges(before);
+        } catch (err) {
+          if (location.protocol !== 'file:') showToast('無法更新遠端行程，顯示本機版本。');
+        }
       }
 
       window.toggleDropdown = function(e) {
@@ -2828,7 +2909,7 @@
         var dropdown = document.getElementById('manageDropdown');
         if (dropdown) dropdown.classList.toggle('active');
       };
-      
+
       document.addEventListener('click', function() {
         var dropdown = document.getElementById('manageDropdown');
         if (dropdown) dropdown.classList.remove('active');
@@ -2879,7 +2960,7 @@
         lis.forEach(function(li) {
           var text = li.textContent || '';
           var matches = [];
-          
+
           placeDictionary.forEach(function(place) {
             place.keywords.forEach(function(kw) {
               var idx = -1;
@@ -2949,15 +3030,15 @@
         slots.forEach(function(slot) {
           var labelEl = slot.querySelector('.slot-label');
           var labelText = labelEl ? labelEl.textContent.trim() : '';
-          
+
           var items = [];
           var lis = slot.querySelectorAll('ul li');
           lis.forEach(function(li) {
             items.push(li.textContent.trim());
           });
-          
+
           if (labelText || items.length > 0) {
-            descList.push('<strong>' + labelText + '</strong>: ' + items.join(', '));
+            descList.push('<strong>' + escapeHtml(labelText) + '</strong>: ' + items.map(escapeHtml).join(', '));
           }
         });
 
@@ -2970,7 +3051,11 @@
       function initItineraryMap() {
         var mapContainer = document.getElementById('map');
         if (!mapContainer) return;
-        
+        if (!window.L) {
+          mapContainer.textContent = '地圖暫時無法載入，仍可查看每日行程。';
+          return;
+        }
+
         map = L.map('map', {
           center: [33.38, 126.63],
           zoom: 10,
@@ -2990,12 +3075,12 @@
 
       window.filterMapDay = function(day) {
         currentActiveDay = day;
-        
+
         var buttons = document.querySelectorAll('.map-btn');
         buttons.forEach(function(btn) {
           btn.classList.remove('active');
         });
-        
+
         var activeBtn = Array.from(buttons).find(function(btn) {
           var onclickVal = btn.getAttribute('onclick');
           return onclickVal && (onclickVal.indexOf("'" + day + "'") !== -1 || onclickVal.indexOf("(" + day + ")") !== -1);
@@ -3018,7 +3103,7 @@
             var dayInfo = mapData[d];
             var dayLatLngs = [];
             var domInfo = getDayInfoFromDom(d) || { title: 'DAY ' + d, desc: '' };
-            
+
             var points = getDayPointsFromDom(d);
             points.forEach(function(pt) {
               var latlng = [pt.lat, pt.lng];
@@ -3027,7 +3112,7 @@
               bounds.push(latlng);
 
               var markerHtml = '<div style="background-color:' + dayInfo.color + '; width:22px; height:22px; border-radius:50%; border:2px solid #fff; display:flex; align-items:center; justify-content:center; color:#fff; font-size:10px; font-weight:bold; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">' + d + '</div>';
-              
+
               var icon = L.divIcon({
                 html: markerHtml,
                 className: 'custom-div-icon',
@@ -3077,7 +3162,7 @@
             bounds.push(latlng);
 
             var markerHtml = '<div style="background-color:' + dayInfo.color + '; width:26px; height:26px; border-radius:50%; border:2px solid #fff; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:bold; box-shadow: 0 3px 10px rgba(0,0,0,0.3);">' + (idx + 1) + '</div>';
-            
+
             var icon = L.divIcon({
               html: markerHtml,
               className: 'custom-div-icon',
@@ -3094,7 +3179,7 @@
               '</div>' +
               '<a href="' + naverUrl + '" target="_blank" class="naver-popup-btn">🟢 喚起 Naver 導航</a>' +
               '</div>';
-            
+
             if (idx === 0) {
               marker.bindPopup(popupContent).addTo(markerGroup).openPopup();
             } else {
@@ -3124,7 +3209,7 @@
             if (dot) {
               var dayNum = dot.textContent.trim();
               filterMapDay(parseInt(dayNum, 10));
-              
+
               var targetCard = document.querySelector('[data-editable="day' + dayNum + '"]');
               if (targetCard) {
                 targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3135,14 +3220,42 @@
       }
 
       // === 倒計時邏輯 ===
-      function initTripCountdown() {
-        var el = document.getElementById('tripCountdown');
-        if (!el) return;
+      let tripStart, departureTime, endTime;
+      function dateForDay(day) {
+        return J.dateAt(tripStart, day);
+      }
 
-        var departureTime = new Date('2026/07/04 14:25:00').getTime();
-        var endTime = new Date('2026/07/12 00:15:00').getTime();
+      function updateTripDates() {
+        const edits = getSavedEdits();
+        tripStart = J.tripStart(edits, originalData);
+        const first = J.dayLabel(tripStart), last = J.dayLabel(dateForDay(8));
+        const subtitle = edits.subtitle ?? originalData.subtitle;
+        document.querySelector('.subtitle').textContent = subtitle.replace(
+          /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:（.）)?[～~](?:\d{4}[-/])?\d{1,2}[-/]\d{1,2}(?:（.）)?/,
+          tripStart.getUTCFullYear() + '/' + first + '～' + last
+        );
+        for (let day = 1; day <= 8; day++) {
+          const meta = document.querySelector('[data-editable="day' + day + '"] .meta');
+          if (meta.firstChild?.nodeType === Node.TEXT_NODE) meta.firstChild.nodeValue = J.dayLabel(dateForDay(day));
+        }
+        const flight = edits.flight || originalData.flight;
+        const rows = document.querySelectorAll('.flight-row');
+        [flight.depart, flight.return].forEach((leg, index) => {
+          const date = (index ? last : first).split('（')[0];
+          rows[index].children[1].textContent = leg.time.replace(/^(?:\d{4}[-/])?\d{1,2}[-/]\d{1,2}/, date);
+        });
+        const times = str => str.match(/(?:[01]\d|2[0-3]):[0-5]\d/g) || [];
+        const depart = times(flight.depart.time)[0] || times(originalData.flight.depart.time)[0];
+        const back = times(flight.return.time);
+        const arrival = back[1] || times(originalData.flight.return.time)[1];
+        departureTime = J.atTime(tripStart, depart, 8);
+        endTime = J.atTime(dateForDay(8), arrival, 8);
+        if (endTime < J.atTime(dateForDay(8), back[0] || '00:00')) endTime += J.dayMs;
+        updateCountdown();
+      }
 
-        function update() {
+      function updateCountdown() {
+          const el = document.getElementById('tripCountdown');
           var now = new Date().getTime();
           var diff = departureTime - now;
 
@@ -3157,16 +3270,13 @@
                            (minutes < 10 ? '0' + minutes : minutes) + ' 分 ' + 
                            (seconds < 10 ? '0' + seconds : seconds) + ' 秒';
           } else if (now >= departureTime && now <= endTime) {
-            var dayNum = Math.floor((now - departureTime) / (1000 * 60 * 60 * 24)) + 1;
+            var dayNum = Math.min(8, Math.floor((now + 9 * 3600000 - tripStart.getTime()) / J.dayMs) + 1);
             el.innerHTML = '🌴 濟州島度假中！正在享受美好的第 ' + dayNum + ' 天！';
           } else {
             el.innerHTML = '✨ 濟州島自駕之旅已圓滿結束，留下滿滿的美好回憶！';
           }
         }
 
-        update();
-        setInterval(update, 1000);
-      }
 
       // === 手機端側邊欄摺疊控制 ===
       function initMobileAccordion() {
@@ -3177,7 +3287,7 @@
               var card = this.parentElement;
               if (card) {
                 card.classList.toggle('active');
-                
+
                 if (card.classList.contains('active') && card.querySelector('#map')) {
                   setTimeout(function() {
                     if (typeof map !== 'undefined' && map) {
@@ -3189,7 +3299,7 @@
             }
           });
         });
-        
+
         window.addEventListener('resize', function() {
           if (window.innerWidth > 720) {
             document.querySelectorAll('.side-card').forEach(function(card) {
@@ -3222,26 +3332,20 @@
       }
 
       // === 分享行程連結邏輯 ===
-      window.shareItineraryLink = function() {
-        var editsStr = localStorage.getItem(STORAGE_KEY);
-        if (!editsStr || editsStr === '{}') {
-          showToast('💡 目前使用的是預設行程。請先進行修改，再分享您的專屬行程！');
+      window.shareItineraryLink = async function() {
+        const data = JSON.stringify(getSavedEdits());
+        if (data === '{}') return showToast('目前使用預設行程，尚無可分享的修改。');
+        const link = new URL(location.href);
+        link.searchParams.set('share', safeBtoa(data));
+        if (link.protocol === 'file:' || link.href.length > 8000) {
+          if (confirm('本機網址或過長的分享連結不方便轉傳，是否改為匯出 JSON 行程檔？')) exportItineraryData();
           return;
         }
-
         try {
-          var encoded = safeBtoa(editsStr);
-          var shareUrl = window.location.origin + window.location.pathname + '?share=' + encoded;
-
-          navigator.clipboard.writeText(shareUrl).then(function() {
-            showToast('✨ 專屬行程分享連結已複製到剪貼簿，快發送給家人吧！');
-          }, function() {
-            // 剪貼簿 API 失敗時的備用方案
-            alert('分享連結產生成功：\n\n' + shareUrl);
-          });
-        } catch (e) {
-          console.error('Failed to generate share link:', e);
-          showToast('❌ 生成分享連結失敗，請稍後再試。');
+          await navigator.clipboard.writeText(link.href);
+          showToast('行程連結已複製，分享前請留意預約備註。');
+        } catch {
+          prompt('請複製行程連結，分享前請留意預約備註。', link.href);
         }
       };
 
@@ -3269,44 +3373,26 @@
         if (!shareData) return;
 
         try {
-          var decodedStr = safeAtob(shareData);
-          if (!decodedStr) return;
-
-          var decodedObj = JSON.parse(decodedStr);
-          if (decodedObj && typeof decodedObj === 'object') {
-            pendingShareData = decodedObj;
-            
-            // 彈出確認 Modal
-            var modal = document.getElementById('shareConfirmOverlay');
-            if (modal) {
-              modal.classList.add('show');
-            }
-          }
+          // URLSearchParams decodes literal '+' in links produced by older versions as a space.
+          const decoded = safeAtob(shareData.replace(/ /g, '+'));
+          pendingShareData = J.validate(JSON.parse(decoded));
+          const modal = document.getElementById('shareConfirmOverlay');
+          modal.style.display = 'flex';
+          modal.classList.add('show');
         } catch (e) {
-          console.error('Failed to parse share data:', e);
+          showToast('無法解析分享連結，原行程已保留。');
         }
       }
 
       window.closeShareConfirm = function(approved) {
-        var modal = document.getElementById('shareConfirmOverlay');
-        if (modal) {
-          modal.classList.remove('show');
-        }
-
-        if (approved && pendingShareData) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingShareData));
-          showToast('📥 成功載入分享的行程！即時套用中...');
-          setTimeout(function() {
-            // 清除 URL 參數並重整頁面以套用
-            var cleanUrl = window.location.origin + window.location.pathname;
-            window.location.href = cleanUrl;
-          }, 1500);
-        } else {
-          // 清除 URL 參數以防重複提示
-          var cleanUrl = window.location.origin + window.location.pathname;
-          window.history.replaceState({}, document.title, cleanUrl);
-        }
+        if (approved && pendingShareData && !loadBackup(pendingShareData)) return;
+        const modal = document.getElementById('shareConfirmOverlay');
+        modal.classList.remove('show');
+        modal.style.display = 'none';
         pendingShareData = null;
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('share');
+        history.replaceState({}, document.title, cleanUrl);
       };
 
       // ====== 濟州島即時天氣預報 ======
@@ -3360,7 +3446,7 @@
             var todayWeather = weatherMap[todayCode] || { text: '多雲', icon: '⛅', tips: '自駕出遊請注意安全。' };
             var todayMaxTemp = Math.round(daily.temperature_2m_max[0]);
             var todayMinTemp = Math.round(daily.temperature_2m_min[0]);
-            
+
             html += '<div class="weather-today">';
             html += '  <div class="weather-today-icon">' + todayWeather.icon + '</div>';
             html += '  <div class="weather-today-desc">今日濟州島：' + todayWeather.text + '</div>';
@@ -3435,14 +3521,14 @@
       var sentReminders = {}; // 記憶體中已發送提醒記錄，防範重覆發送
 
       function getBookings() {
-        var edits = getSavedEdits();
-        if (!edits.restaurants) {
-          // 初始化為預設項目
-          edits.restaurants = defaultBookings;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
-        }
-        return edits.restaurants;
+        return (getSavedEdits().restaurants ?? defaultBookings).slice();
       }
+
+      window.exportBookingCalendar = function() {
+        const bookings = getBookings();
+        if (!bookings.length) return showToast('目前沒有可匯出的預約。');
+        downloadFile(J.calendar(bookings, dateForDay), 'text/calendar;charset=utf-8', 'jeju-restaurants.ics');
+      };
 
       function updateBookingListUI() {
         var container = document.getElementById('restaurantListContainer');
@@ -3465,7 +3551,7 @@
           var naverUrl = 'https://map.naver.com/v5/search/' + encodeURIComponent(booking.name);
           html += '<div class="booking-item">';
           html += '  <div class="booking-item-meta">';
-          html += '    <span class="booking-day-badge">Day ' + booking.day + '</span>';
+          html += '    <span class="booking-day-badge">Day ' + booking.day + ' · ' + J.dayLabel(dateForDay(booking.day)) + '</span>';
           html += '    <span class="booking-time">' + booking.time + '</span>';
           html += '  </div>';
           html += '  <div class="booking-name">' + escapeHtml(booking.name) + '</div>';
@@ -3541,8 +3627,7 @@
           return;
         }
 
-        // 時間格式簡單驗證 (如 18:30)
-        if (!/^\d{2}:\d{2}$/.test(time)) {
+        if (!J.clock.test(time)) {
           showToast('⚠️ 時間格式錯誤，請使用 24 小時制（如 18:30）。');
           return;
         }
@@ -3563,10 +3648,8 @@
 
         bookings.push(newBooking);
 
-        var edits = getSavedEdits();
-        edits.restaurants = bookings;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
-        
+        if (!saveToStorage({ restaurants: bookings })) return;
+
         // 清空輸入
         timeInput.value = '';
         nameInput.value = '';
@@ -3584,9 +3667,7 @@
           return b.id !== id;
         });
 
-        var edits = getSavedEdits();
-        edits.restaurants = updated;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
+        if (!saveToStorage({ restaurants: updated })) return;
 
         updateBookingListUI();
         showToast('❌ 預約項目已刪除。');
@@ -3615,32 +3696,17 @@
         var bookings = getBookings();
         if (bookings.length === 0) return;
 
-        var now = new Date();
-        var currentYear = 2026;
-        var startMonth = 7; // 7月
-        var startDay = 4;   // 7月4日為 Day 1
-
+        const now = Date.now();
         bookings.forEach(function(booking) {
-          var timeParts = booking.time.split(':');
-          var hour = parseInt(timeParts[0], 10);
-          var min = parseInt(timeParts[1], 10);
-
-          // 計算該預訂日期所對應的實際自駕日期
-          var dayOffset = booking.day - 1;
-          var actualDay = startDay + dayOffset;
-
-          // 構造預訂項目的 Date 對象
-          var bookingDate = new Date(currentYear, startMonth - 1, actualDay, hour, min, 0);
-
-          var diffMs = bookingDate.getTime() - now.getTime();
-          var diffMin = Math.round(diffMs / (1000 * 60));
+          const bookingTime = J.atTime(dateForDay(booking.day), booking.time);
+          const diffMin = Math.ceil((bookingTime - now) / 60000);
 
           // 在 2 小時前 (120 分鐘) 或 30 分鐘前發送通知
           if (diffMin === 120 || diffMin === 30) {
-            var reminderKey = booking.id + '_' + diffMin;
+            var reminderKey = booking.id + '_' + bookingTime + '_' + diffMin;
             if (!sentReminders[reminderKey]) {
               sentReminders[reminderKey] = true;
-              
+
               var title = '🍽️ 濟州島自駕餐廳預約提醒';
               var body = '您預約了 ' + (diffMin === 120 ? '2 小時後' : '30 分鐘後') + ' (' + booking.time + ') 的『' + booking.name + '』。' +
                          (booking.memo ? '\n備註: ' + booking.memo : '') + '\n請提早準備出發！';
@@ -3658,7 +3724,7 @@
       function initRestaurantScheduler() {
         updateBookingListUI();
         updateNotiBtnUI();
-        
+
         // 啟動定時檢查器 (每分鐘一次)
         setInterval(checkRestaurantReminders, 60000);
         // 初始也立即檢查一次
@@ -3666,13 +3732,19 @@
       }
 
       // === 初始化 ===
-      loadRemoteEdits();
-      updateResetBtn();
-      initTripCountdown();
+      restoreState();
+      renderChanges({});
+      const initialLoad = loadRemoteEdits();
+      setInterval(updateCountdown, 1000);
       initMobileAccordion();
       checkSharedLink();
       initWeatherForecast();
-      initRestaurantScheduler();
+      bindOverviewInteraction();
+      initialLoad.finally(function() {
+        initRestaurantScheduler();
+        initItineraryMap();
+        document.documentElement.dataset.itineraryReady = 'true';
+      });
 
       // 解決 iOS Safari 事件委派不冒泡的 Bug
       document.querySelectorAll('[data-editable]').forEach(function(el) {
