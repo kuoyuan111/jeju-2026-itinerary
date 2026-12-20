@@ -1,11 +1,12 @@
-# 2026 濟州島 8 天 7 夜自駕行程攻略 ｜ 專案維護指南
+# Owen Family 旅遊規劃網
 
 本專案是一個**響應式（Responsive）網頁行程表與自駕攻略資訊圖**。除了可以直接在瀏覽器上開啟並預覽，還具備了自動化的圖片檢查機制，並可透過 Playwright 腳本將網頁渲染並匯出為高解析度的 PNG 長圖（`jeju-2026-itinerary.png`），方便存入手機離線查看；同時配置了 GitHub Actions，在程式碼推送時自動部署至 GitHub Pages。
 
 ---
 
 ## 📌 專案快速連結
-* 🚀 **線上行程預覽**：[https://kuoyuan111.github.io/jeju-2026-itinerary/](https://kuoyuan111.github.io/jeju-2026-itinerary/)
+* 🚀 **濟州行程預覽**：[https://kuoyuan111.github.io/jeju-2026-itinerary/](https://kuoyuan111.github.io/jeju-2026-itinerary/)
+* 🚀 **澳門行程預覽**：[https://kuoyuan111.github.io/jeju-2026-itinerary/macao-2027/](https://kuoyuan111.github.io/jeju-2026-itinerary/macao-2027/)
 * 📂 **行程主檔**：[index.html](file:///C:/Users/owen.hsu/Projects/jeju-2026-itinerary/index.html)
 * 🖼️ **匯出 PNG 圖檔**：[jeju-2026-itinerary.png](file:///C:/Users/owen.hsu/Projects/jeju-2026-itinerary/jeju-2026-itinerary.png)
 
