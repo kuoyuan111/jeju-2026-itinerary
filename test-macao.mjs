@@ -27,8 +27,23 @@ try {
     return route.abort();
   });
 
-  const nav = day => page.locator('.nav a[href^="#' + day + '"]').click();
+  async function nav(day) {
+    await page.locator('.nav a[href^="#' + day + '"]').click();
+    await page.locator('#' + day).waitFor();
+  }
   const choose = plan => page.locator('.panel:visible [data-choice="' + plan + '"]').click();
+  async function jump(target) {
+    const button = page.locator('.day-nav:visible [data-jump="' + target + '"]');
+    await button.click();
+    await page.waitForFunction(key => {
+      const section = document.activeElement;
+      const bar = document.querySelector('.panel:not([hidden]) .day-nav');
+      if (!section.classList.contains(key) || !bar) return false;
+      const { top } = section.getBoundingClientRect();
+      return top >= bar.getBoundingClientRect().bottom - 1 && top < innerHeight &&
+        (innerWidth > 770 || bar.querySelector('[aria-current="location"]')?.dataset.jump === key);
+    }, target);
+  }
   async function checkDay(day, count, fare, total, stops) {
     const panel = page.locator('#' + day);
     await panel.locator('.route-pin').first().waitFor();
@@ -44,6 +59,7 @@ try {
     assert.equal(await page.locator('.leaflet-container').count(), 1);
     assert.equal(await panel.locator('.estimate dd').first().textContent(), fare);
     assert.equal(await panel.locator('.total strong').textContent(), 'MOP ' + total);
+    assert.equal(await panel.locator('.estimate dd').count(), await panel.locator('.estimate dt').count() * 2);
     assert.deepEqual(await panel.locator('.route-list button').allTextContents(), stops.split(' → '));
     const meals = panel.locator('.meal-options:visible');
     assert.equal(await meals.count(), 3);
@@ -67,6 +83,8 @@ try {
   async function checkTrip(taxi, total) {
     const summary = page.locator('#rides .estimate');
     assert.equal(await summary.locator('.total strong').textContent(), 'MOP ' + total);
+    assert.equal(await page.locator('#trip-total strong').textContent(), 'MOP ' + total);
+    assert.equal(await page.locator('#trip-total').getAttribute('href'), await page.locator('.nav a[href^="#rides"]').getAttribute('href'));
     assert.ok((await summary.textContent()).includes('計程車 MOP ' + taxi + '（'));
     assert.equal(await page.locator('.estimate dt').getByText('旋轉午餐', { exact: true }).count(), 1);
   }
@@ -76,6 +94,13 @@ try {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(url);
     await page.reload();
+    assert.equal(await page.locator('[id="countdown"]').count(), 1);
+    assert.equal(await page.locator('.overview .thumbnail').count(), 5);
+    assert.ok(await page.locator('.overview .thumbnail').evaluateAll(photos => photos.every(photo => photo.naturalWidth > 0)));
+    if (width < 770) {
+      await page.locator('#overview-map').click();
+      assert.ok(await page.locator('#home .atlas').evaluate(el => el.open && el.getBoundingClientRect().top < innerHeight));
+    }
     const release = page.locator('header .release');
     assert.ok(await release.isVisible());
     assert.match(await release.locator('strong').innerText(), /^v\d+\.\d+/);
@@ -91,6 +116,21 @@ try {
     assert.equal(await page.locator('figure .map-index').count(), 12);
     assert.equal(await page.locator('.map-index a').count(), await page.locator('figure .map .pin').count());
     await nav('d1');
+    await jump('dining');
+    await page.locator('#arrival-dinner > summary').click();
+    const search = page.locator('#find-dinner');
+    await search.fill('粥');
+    assert.ok(await page.locator('#arrival-dinner li:visible').filter({ hasText: '海皇粥店' }).count());
+    await search.fill('北方館');
+    assert.ok(await page.locator('#arrival-dinner .meal-group[open] li:visible').filter({ hasText: '北方館' }).count());
+    await search.fill('查無此店');
+    assert.equal(await page.locator('#arrival-dinner li:visible').count(), 0);
+    assert.match(await page.locator('#dinner-count').innerText(), /找不到/);
+    assert.ok(await search.evaluate(el => el.offsetWidth >= 140));
+    await page.locator('#clear-dinner').click();
+    assert.equal(await page.locator('#arrival-dinner .meal-group[open]').count(), 0);
+    assert.equal(await page.locator('#arrival-dinner li:not([hidden])').count(), 31);
+    await page.locator('#arrival-dinner > summary').click();
     await checkDay('d1', 2, '0', '300–500', '1 澳門機場 → 2 威尼斯人');
     const dinner = page.locator('#arrival-dinner li');
     assert.equal(await dinner.count(), 31);
@@ -101,6 +141,9 @@ try {
     assert.match(await dinner.filter({ hasText: '北方館' }).locator('.payment').textContent(), /Visa、Mastercard/);
     assert.equal(await page.locator('#rides .listing .payment').count(), 4);
     await nav('d2');
+    assert.ok(await page.locator('#d2 .stop').first().evaluate(el => el.getBoundingClientRect().top < innerHeight));
+    for (const key of ['route-map', 'dining', 'estimate', 'schedule']) await jump(key);
+    assert.equal(await page.locator('#d2 .estimate dd').nth(1).textContent(), '927–1,173');
     await checkDay('d2', 6, '226–286', '726–1,086', '1 威尼斯人 → 2 大熊貓館 → 3 喜蓮咖啡 → 4 官也街 → 5 威尼斯人 → 6 新濠影滙摩天輪 → 7 永利皇宮 → 8 威尼斯人');
     await nav('d3');
     await checkDay(...sunday);
@@ -112,6 +155,7 @@ try {
     await checkTrip('408–528', '5,067–7,491.40');
     await choose('dual');
     await checkDay(...dual);
+    await jump('schedule');
     await nav('d3');
     await checkDay('d3', 4, '172–212', '3,216–4,660.40', '1 威尼斯人 → 2 威尼斯人 teamLab → 3 旅遊塔 → 4 威尼斯人 → 5 新濠天地水舞間 → 6 威尼斯人');
     await checkTrip('508–648', '5,367–7,811.40');
@@ -120,8 +164,25 @@ try {
     await checkTrip('404–524', '5,148–7,572.40');
     await nav('d5');
     await checkDay('d5', 2, '29–39', '229–339', '1 威尼斯人 → 2 澳門機場');
-    await nav('rides');
+    await nav('home');
+    await page.locator('#trip-total').click();
     await page.locator('#rides .estimate').waitFor();
+    await nav('prep');
+    await page.locator('.check-progress').click();
+    const checkbox = page.locator('.checks input').first();
+    await checkbox.check();
+    assert.match(await page.locator('.check-progress').innerText(), /1 \/ /);
+    await page.reload();
+    assert.ok(await checkbox.isChecked());
+    await checkbox.uncheck();
+    assert.match(await page.locator('.check-progress').innerText(), /0 \/ /);
+    await nav('home');
+    await page.locator('#larger').click();
+    await page.reload();
+    assert.equal(await page.locator('#larger').getAttribute('aria-pressed'), 'true');
+    assert.ok(await page.locator('#trip-total').evaluate(el => el.offsetHeight < 90));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await page.locator('#larger').click();
     console.log(width + 'px: five days and four plans passed');
   }
   await page.goto(url + '#d4~dual');
