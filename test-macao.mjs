@@ -4,7 +4,8 @@ import { chromium } from 'playwright';
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
-  const page = await browser.newPage();
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -12,7 +13,7 @@ try {
   // Exercise real Leaflet layout without depending on a CDN or downloading tiles.
   const url = 'https://itinerary.test/macao-2027/';
   let offline = '';
-  await page.route('**/*', route => {
+  await context.route('**/*', route => {
     const request = new URL(route.request().url());
     if (request.origin + request.pathname === url) {
       return route.fulfill({ path: fileURLToPath(new URL('./macao-2027/index.html', import.meta.url)) });
@@ -67,8 +68,7 @@ try {
     assert.deepEqual(titles.map(title => title.slice(0, 2)), ['早餐', '午餐', '晚餐']);
     if (day === 'd3' || day === 'd4') {
       const dualPlan = page.url().endsWith('~dual');
-      const towerDay = dualPlan ? 'd3' : 'd4';
-      assert.match(titles[1], day === towerDay ? /旅遊塔/ : day === 'd3' ? /北方館/ : /議事亭/);
+      assert.match(titles[1], day === 'd4' ? /議事亭/ : dualPlan ? /旅遊塔/ : /北方館/);
       if (day === 'd3') assert.match(titles[2], page.url().endsWith('~early') ? /下午場/ : /晚場/);
     }
     for (const meal of ['lunch', 'dinner']) {
@@ -89,7 +89,174 @@ try {
     assert.equal(await page.locator('#trip-total strong').textContent(), 'MOP ' + total);
     assert.equal(await page.locator('#trip-total').getAttribute('href'), await page.locator('.nav a[href^="#rides"]').getAttribute('href'));
     assert.ok((await summary.textContent()).includes('計程車 MOP ' + taxi + '（'));
-    assert.equal(await page.locator('.estimate dt').getByText('旋轉午餐', { exact: true }).count(), 1);
+    assert.equal(await page.locator('.estimate dt').getByText('旋轉午餐', { exact: true }).count(), viaWong ? 1 : 0);
+  }
+
+  const schedule = page.locator('.panel:visible .schedule:visible');
+  const timing = schedule.locator('.trip-clock');
+  const step = name => schedule.locator('.stop').filter({ has: page.locator('h4', { hasText: name }) });
+  const range = name => step(name).locator('.when .clock-edit span').textContent();
+  async function depart(value) {
+    await timing.locator('input').fill(value);
+    await timing.locator('.clock-apply').click();
+  }
+  async function enterStop(name, arrival, departure) {
+    await step(name).locator('.clock-edit').click();
+    await page.locator('#clock-in').fill(arrival);
+    await page.locator('#clock-out').fill(departure);
+    await page.locator('#recordTime .clock-apply').click();
+  }
+  async function restore() {
+    page.once('dialog', dialog => dialog.accept());
+    await timing.locator('.clock-reset').click();
+    assert.equal(await timing.locator('input').inputValue(), '');
+    assert.equal(await schedule.locator('[data-recorded]').count(), 0);
+  }
+  async function checkClocks() {
+    await page.goto(url + '#home');
+    await nav('d1');
+    await depart('14:45');
+    assert.equal(await range('桃園機場第一航廈'), '14:45–17:25');
+    assert.equal(await range('桃園飛澳門'), '17:25–19:25');
+    await enterStop('桃園飛澳門', '', '19:55');
+    assert.equal(await range('澳門機場入境'), '19:55–21:00');
+    await restore();
+    await enterStop('桃園飛澳門', '19:40', '');
+    assert.equal(await range('桃園飛澳門'), '19:40–21:40');
+    assert.equal(await range('澳門機場入境'), '21:40–22:45');
+    await restore();
+    await enterStop('機場到威尼斯人客房', '23:20', '00:10');
+    assert.equal(await range('機場到威尼斯人客房'), '23:20–次日 00:10');
+    assert.match(await timing.textContent(), /次日 00:10/);
+    await page.reload();
+    assert.equal(await range('回房安頓'), '次日 00:10–次日 01:00');
+    await step('機場到威尼斯人客房').locator('.clock-edit').click();
+    assert.ok(await page.locator('#clock-out-next').isChecked());
+    await page.locator('#recordTime').click({ position: { x: 5, y: 35 } });
+    assert.ok(await page.locator('#recordTime').isVisible());
+    await page.locator('#recordTime .clock-cancel').click();
+    await restore();
+    await enterStop('桃園飛澳門', '', '23:00');
+    assert.equal(await range('機場到威尼斯人客房'), '次日 00:05–次日 00:55');
+    await enterStop('機場到威尼斯人客房', '23:55', '');
+    assert.equal(await range('機場到威尼斯人客房'), '23:55–次日 00:45');
+    assert.equal(await range('回房安頓'), '次日 00:45–次日 01:35');
+    await restore();
+    await nav('d2');
+    await depart('10:30');
+    assert.equal(await range('喜蓮咖啡'), '12:35–13:30');
+    assert.equal(await range('官也街慢逛'), '13:45–15:00');
+    await enterStop('喜蓮咖啡', '', '13:20');
+    assert.equal(await range('官也街慢逛'), '13:35–14:50');
+    assert.equal(await range('澳門大熊貓館'), '11:10–12:10');
+    await depart('10:15');
+    assert.equal(await range('喜蓮咖啡'), '12:20–13:20');
+    assert.equal(await range('官也街慢逛'), '13:35–14:50');
+    await enterStop('官也街慢逛', '13:40', '');
+    assert.equal(await range('官也街慢逛'), '13:40–14:55');
+    assert.equal(await range('威尼斯人回房休息'), '15:20–16:40');
+    await page.reload();
+    assert.equal(await timing.locator('input').inputValue(), '10:15');
+    assert.equal(await range('威尼斯人回房休息'), '15:20–16:40');
+    await enterStop('官也街慢逛', '13:40', '13:35');
+    assert.match(await page.locator('#clock-error').textContent(), /不可早於/);
+    assert.ok(await page.locator('#recordTime').evaluate(d => d.scrollWidth <= d.clientWidth));
+    await page.locator('#recordTime .clock-cancel').click();
+    await depart('13:50');
+    assert.match(await timing.textContent(), /先後順序/);
+    assert.equal(await range('喜蓮咖啡'), '12:20–13:20');
+    await step('官也街慢逛').locator('.clock-edit').click();
+    await page.locator('#recordTime .clock-clear').click();
+    assert.equal(await range('官也街慢逛'), '13:35–14:50');
+    await restore();
+    assert.equal(await range('官也街慢逛'), '13:25–14:40');
+    await depart('09:50');
+    assert.equal(await range('喜蓮咖啡'), '11:55–12:50');
+    await enterStop('喜蓮咖啡', '12:05', '13:30');
+    assert.equal(await range('官也街慢逛'), '13:45–15:00');
+    await restore();
+    await depart('12:00');
+    assert.match(await timing.textContent(), /熊貓館/);
+    await depart('15:10');
+    assert.match(await range('晚餐後回房休息'), /次日 00:10–次日 01:10/);
+    await restore();
+    await nav('d3');
+    assert.equal(await timing.locator('input').inputValue(), '');
+    await depart('10:35');
+    assert.equal(await range('安德魯蛋塔'), '10:45–11:00');
+    assert.equal(await range('teamLab 超自然空間'), '11:00–12:25');
+    assert.match(await timing.textContent(), /預計晚 15 分鐘/);
+    await enterStop('房內提早吃晚餐', '', '18:05');
+    assert.equal(await range('威尼斯人至新濠天地'), '19:00–19:20');
+    assert.equal(await range('水舞間劇院'), '19:20–19:30');
+    assert.match(await timing.textContent(), /開演僅剩 10 分鐘/);
+    assert.equal(await range('《水舞間》晚場'), '19:30–21:00');
+    await timing.locator('.clock-unset').click();
+    assert.equal(await range('安德魯蛋塔'), '10:15–10:30');
+    assert.equal(await range('威尼斯人至新濠天地'), '19:00–19:20');
+    await depart('10:35');
+    await choose('dual');
+    assert.equal(await timing.locator('input').inputValue(), '');
+    await enterStop('teamLab 超自然空間', '', '12:50');
+    assert.equal(await range('360° 旋轉餐廳'), '13:30–15:00');
+    assert.match(await timing.textContent(), /預計晚 25 分鐘/);
+    await restore();
+    await choose('regular');
+    assert.equal(await timing.locator('input').inputValue(), '10:35');
+    await restore();
+    await enterStop('teamLab 超自然空間', '12:50', '');
+    assert.equal(await range('北方館午餐'), '14:35–15:30');
+    await restore();
+    await nav('d4');
+    await depart('10:00');
+    assert.equal(await range('中區下車'), '11:00–11:40');
+    await depart('10:45');
+    assert.equal(await range('瑪嘉烈蛋塔'), '11:50–12:10');
+    await choose('science');
+    assert.equal(await timing.locator('input').inputValue(), '');
+    await choose('regular');
+    assert.equal(await timing.locator('input').inputValue(), '10:45');
+    await restore();
+    await nav('d5');
+    await depart('09:30');
+    assert.equal(await range('客房早餐'), '08:00–08:45');
+    assert.equal(await range('威尼斯人至澳門機場'), '09:30–10:00');
+    assert.equal(await range('澳門機場・回台灣'), '10:00–11:40');
+    assert.match(await timing.textContent(), /起飛僅剩 100 分鐘/);
+    await depart('11:30');
+    assert.match(await timing.textContent(), /碰上 11:40 起飛/);
+    assert.ok(await step('澳門機場・回台灣').locator('.when small').isHidden());
+    await restore();
+    assert.equal(await range('澳門機場・回台灣'), '09:30–11:40');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+  }
+  async function checkSharedStorage() {
+    await page.goto(url + '#d2');
+    const other = await context.newPage();
+    try {
+      await other.goto(url + '#d2');
+      await enterStop('澳門大熊貓館', '11:07', '');
+      await other.locator('#d2 .stop').nth(2).locator('.clock-edit').click();
+      await other.locator('#clock-out').fill('13:38');
+      await other.locator('#recordTime .clock-apply').click();
+      await page.waitForFunction(() => document.querySelectorAll('#d2 [data-recorded]').length === 2);
+      await page.reload();
+      assert.equal(await range('澳門大熊貓館'), '11:07–12:07');
+      assert.equal(await range('官也街慢逛'), '13:53–15:08');
+      await step('喜蓮咖啡').locator('.clock-edit').click();
+      await other.locator('#d2 .stop').nth(2).locator('.clock-edit').click();
+      await other.locator('#clock-out').fill('13:28');
+      await other.locator('#recordTime .clock-apply').click();
+      await page.locator('#clock-out').fill('13:35');
+      await page.locator('#recordTime .clock-apply').click();
+      assert.match(await page.locator('#clock-error').textContent(), /其他分頁/);
+      await page.locator('#recordTime .clock-cancel').click();
+      assert.equal(await range('官也街慢逛'), '13:43–14:58');
+      await restore();
+      await other.locator('#d2 .clock-reset').waitFor({ state: 'hidden' });
+    } finally {
+      await other.close();
+    }
   }
   const sunday = ['d3', 3, '46–66', '2,046–3,366', '1 威尼斯人 → 2 威尼斯人 teamLab → 3 威尼斯人 → 4 新濠天地水舞間 → 5 威尼斯人'];
   const dual = ['d4', 8, '81–111', '896–1,226', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 黃枝記 → 4 大三巴 → 5 科學館 → 6 大賽車博物館 → 7 漁人碼頭 → 8 澳門金沙 → 9 威尼斯人'];
@@ -157,11 +324,11 @@ try {
     await nav('d3');
     await checkDay(...sunday);
     await nav('d4');
-    await checkDay('d4', 7, '103–133', '1,847–2,281.40', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 大三巴 → 4 旅遊塔 → 5 大賽車博物館 → 6 漁人碼頭 → 7 澳門金沙 → 8 威尼斯人');
-    await checkTrip('404–524', '5,148–7,572.40');
+    await checkDay('d4', 7, '56–76', '756–1,076', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 大三巴 → 4 黃枝記 → 5 大賽車博物館 → 6 漁人碼頭 → 7 澳門金沙 → 8 威尼斯人');
+    await checkTrip('357–467', '4,057–6,367');
     await choose('science');
-    await checkDay('d4', 7, '107–137', '1,766–2,200.40', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 大三巴 → 4 旅遊塔 → 5 科學館 → 6 漁人碼頭 → 7 澳門金沙 → 8 威尼斯人');
-    await checkTrip('408–528', '5,067–7,491.40');
+    await checkDay('d4', 7, '60–80', '675–995', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 大三巴 → 4 黃枝記 → 5 科學館 → 6 漁人碼頭 → 7 澳門金沙 → 8 威尼斯人');
+    await checkTrip('361–471', '3,976–6,286');
     await choose('dual');
     await checkDay(...dual);
     await jump('schedule');
@@ -170,7 +337,7 @@ try {
     await checkTrip('508–648', '5,367–7,811.40');
     await choose('early');
     await checkDay(...sunday);
-    await checkTrip('404–524', '5,148–7,572.40');
+    await checkTrip('357–467', '4,057–6,367');
     await nav('d5');
     await checkDay('d5', 2, '29–39', '229–339', '1 威尼斯人 → 2 澳門機場');
     await nav('home');
@@ -192,8 +359,11 @@ try {
     assert.ok(await page.locator('#trip-total').evaluate(el => el.offsetHeight < 90));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.locator('#larger').click();
-    console.log(width + 'px: five days and four plans passed');
+    await checkClocks();
+    console.log(width + 'px: five days, four plans and actual times passed');
   }
+  await checkSharedStorage();
+  console.log('Cross-tab edits, conflict handling and resets passed');
   await page.goto(url + '#d4~dual');
   await page.reload();
   await checkDay(...dual);
