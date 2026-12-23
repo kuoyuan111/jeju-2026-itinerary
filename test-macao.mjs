@@ -82,20 +82,48 @@ try {
   }
   async function checkTrip(taxi, total) {
     const summary = page.locator('#rides .estimate');
-    const walk = page.locator('#rides .listing .variant:not([hidden])');
-    const viaWong = page.url().endsWith('~dual');
-    assert.match(await walk.textContent(), viaWong ? /黃枝記到大三巴，步行合計約 1,270 公尺/ : /議事亭到大三巴，步行合計約 1,200 公尺/);
+    const walk = page.locator('#rides .listing li').filter({ hasText: '威尼斯人西翼 → 澳門中區' });
+    const dualPlan = page.url().endsWith('~dual');
+    assert.match(await walk.textContent(), /黃枝記到大三巴，步行合計約 1,290 公尺。再走約 260 公尺到高園街的士站/);
     assert.equal(await summary.locator('.total strong').textContent(), 'MOP ' + total);
     assert.equal(await page.locator('#trip-total strong').textContent(), 'MOP ' + total);
     assert.equal(await page.locator('#trip-total').getAttribute('href'), await page.locator('.nav a[href^="#rides"]').getAttribute('href'));
     assert.ok((await summary.textContent()).includes('計程車 MOP ' + taxi + '（'));
-    assert.equal(await page.locator('.estimate dt').getByText('旋轉午餐', { exact: true }).count(), viaWong ? 1 : 0);
+    assert.equal(await page.locator('.estimate dt').getByText('旋轉午餐', { exact: true }).count(), dualPlan ? 1 : 0);
   }
 
   const schedule = page.locator('.panel:visible .schedule:visible');
   const timing = schedule.locator('.trip-clock');
   const step = name => schedule.locator('.stop').filter({ has: page.locator('h4', { hasText: name }) });
   const range = name => step(name).locator('.when .clock-edit span').textContent();
+  async function checkSingleMuseum(science = false) {
+    const museum = science ? '科學館' : '大賽車博物館';
+    await checkDay('d4', 8, science ? '60–80' : '50–70', science ? '675–995' : '750–1,070',
+      `1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 黃枝記 → 4 大三巴 → 5 高園街的士站 → 6 ${museum} → 7 漁人碼頭 → 8 澳門金沙 → 9 威尼斯人`);
+    assert.deepEqual(await schedule.locator('.clock-edit span').allTextContents(), [
+      '10:35–11:00', '11:00–11:40', '11:40–12:00', '12:10–13:00', '13:15–13:45',
+      '13:50–14:10', '14:30–16:10', '16:40–17:10', '17:25–17:45', '18:20–19:10'
+    ]);
+    assert.match(await step('黃枝記').locator('.leg').textContent(), /420 公尺/);
+    assert.match(await step('大三巴').locator('.leg').textContent(), /500 公尺/);
+    assert.match(await step('高園街').locator('.leg').textContent(), /260 公尺/);
+    assert.match(await step(museum).locator('.leg').textContent(), science ? /高園街至科學館.*3\.6 公里/ : /高園街至賽車館.*2\.6 公里/);
+    assert.match(await page.locator('#d4 .pagehead').innerText(), /18:20 回房/);
+    assert.match(await page.locator('#d4 .notice').innerText(), /7 小時 45 分/);
+    assert.match(await page.locator('#d4 .dinner .variant:not([hidden])').textContent(), /18:20–19:10/);
+    const map = page.locator('#d4 .atlas:visible').first();
+    assert.equal(await map.locator('.pin[title*="旅遊塔"]').count(), 0);
+    assert.equal(await map.locator('.pin[title*="黃枝記"]').count(), 1);
+    const stand = await step('高園街').locator('.loc').getAttribute('href');
+    assert.equal(await map.locator('.pin[title*="高園街"]').getAttribute('href'), stand);
+    assert.equal(await page.locator('#d4 .atlas').last().locator('.pin[title*="高園街"]').getAttribute('href'), stand);
+    assert.equal(new URL(stand).searchParams.get('query'), '22.198054,113.542116');
+    await page.locator('#d4 .route-list button').nth(4).click();
+    const popup = page.locator('#d4 .leaflet-popup-content');
+    await popup.locator('strong').getByText(/高園街的士站/).waitFor();
+    assert.equal(new URL(await popup.locator('a').last().getAttribute('href')).searchParams.get('destination'), '22.198054,113.542116');
+    await page.locator('#d4 .fit-route').click();
+  }
   async function depart(value) {
     await timing.locator('input').fill(value);
     await timing.locator('.clock-apply').click();
@@ -217,8 +245,20 @@ try {
     assert.equal(await range('中區下車'), '11:00–11:40');
     await depart('10:45');
     assert.equal(await range('瑪嘉烈蛋塔'), '11:50–12:10');
+    assert.equal(await range('黃枝記'), '12:20–13:10');
+    await enterStop('黃枝記', '', '13:15');
+    assert.equal(await range('大三巴'), '13:30–14:00');
+    assert.equal(await range('高園街'), '14:05–14:25');
+    await enterStop('高園街', '', '14:20');
+    assert.equal(await range('大賽車博物館'), '14:40–16:20');
+    assert.equal(await range('回房、休息與晚餐'), '18:30–19:20');
+    await enterStop('澳門金沙候車', '', '17:40');
+    assert.equal(await range('回房、休息與晚餐'), '18:15–19:05');
+    await page.reload();
+    assert.equal(await range('回房、休息與晚餐'), '18:15–19:05');
     await choose('science');
     assert.equal(await timing.locator('input').inputValue(), '');
+    assert.equal(await range('回房、休息與晚餐'), '18:20–19:10');
     await choose('regular');
     assert.equal(await timing.locator('input').inputValue(), '10:45');
     await restore();
@@ -353,20 +393,24 @@ try {
     await nav('d3');
     await checkDay(...sunday);
     await nav('d4');
-    await checkDay('d4', 7, '56–76', '756–1,076', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 大三巴 → 4 黃枝記 → 5 大賽車博物館 → 6 漁人碼頭 → 7 澳門金沙 → 8 威尼斯人');
-    await checkTrip('357–467', '4,057–6,367');
+    await checkSingleMuseum();
+    await checkTrip('351–461', '4,051–6,361');
     await choose('science');
-    await checkDay('d4', 7, '60–80', '675–995', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 大三巴 → 4 黃枝記 → 5 科學館 → 6 漁人碼頭 → 7 澳門金沙 → 8 威尼斯人');
+    await checkSingleMuseum(true);
     await checkTrip('361–471', '3,976–6,286');
     await choose('dual');
     await checkDay(...dual);
+    assert.equal(await range('回房、休息與晚餐'), '19:15–20:05');
+    assert.match(await page.locator('#d4 .notice').innerText(), /8 小時 40 分/);
     await jump('schedule');
     await nav('d3');
     await checkDay('d3', 4, '172–212', '3,216–4,660.40', '1 威尼斯人 → 2 威尼斯人 teamLab → 3 旅遊塔 → 4 威尼斯人 → 5 新濠天地水舞間 → 6 威尼斯人');
     await checkTrip('508–648', '5,367–7,811.40');
     await choose('early');
     await checkDay(...sunday);
-    await checkTrip('357–467', '4,057–6,367');
+    await checkTrip('351–461', '4,051–6,361');
+    await nav('d4');
+    await checkSingleMuseum();
     await nav('d5');
     await checkDay('d5', 2, '29–39', '229–339', '1 威尼斯人 → 2 澳門機場');
     await nav('home');
