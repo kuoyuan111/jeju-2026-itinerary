@@ -140,6 +140,89 @@ try {
     assert.equal(await timing.locator('input').inputValue(), '');
     assert.equal(await schedule.locator('[data-recorded]').count(), 0);
   }
+  async function checkPostcards() {
+    const gallery = page.locator('#postcards');
+    const picture = gallery.locator('#poster-image');
+    const picker = gallery.locator('#poster-variant');
+    const save = gallery.locator('#poster-save');
+    const seen = new Set();
+    async function check(key) {
+      await gallery.waitFor();
+      assert.equal(await save.getAttribute('download'), 'macao-2027-' + key + '.jpg');
+      assert.ok(await picture.evaluate(async (img, key) => {
+        await img.decode();
+        const card = document.getElementById('poster-files').content.querySelector('[data-card="' + key + '"]');
+        return img.src.startsWith('data:image/jpeg;base64,') && img.src === card.src &&
+          img.src === document.getElementById('poster-save').href && img.alt === card.alt &&
+          img.naturalWidth === 1024 && img.naturalHeight === 1536;
+      }, key));
+      assert.ok(await gallery.evaluate(d => d.scrollWidth <= d.clientWidth && d.scrollHeight <= d.clientHeight + 1));
+      assert.equal(await gallery.locator('[data-page][aria-pressed=true]').count(), 1);
+      seen.add(key);
+    }
+    await page.goto(url + '#home');
+    await page.reload();
+    assert.equal(await page.locator('.day-photo .postcard-launch').count(), 5);
+    await page.locator('.postcard-book').click();
+    await check('overview');
+    for (let day = 1; day <= 5; day++) {
+      await gallery.locator('[data-page="' + day + '"]').click();
+      await check('day-' + day);
+    }
+    await page.keyboard.press('ArrowLeft');
+    await check('day-4');
+    await picker.selectOption('science');
+    await check('day-4-science');
+    await picker.selectOption('dual');
+    await check('day-4-dual');
+    await gallery.locator('[data-page="3"]').click();
+    await check('day-3-dual');
+    await picker.selectOption('early');
+    await check('day-3-early');
+    assert.equal(seen.size, 10);
+    await gallery.locator('#poster-size').press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'poster-frame');
+    assert.ok(await gallery.locator('#poster-frame').evaluate(f => f.scrollHeight > f.clientHeight));
+    await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(() => document.getElementById('poster-frame').scrollTop > 0);
+    await page.keyboard.press('Escape');
+    await gallery.waitFor({ state: 'hidden' });
+    assert.equal(page.url(), url + '#home');
+    await nav('d4');
+    await page.locator('#d4 .postcard-launch').click();
+    await page.goBack();
+    await gallery.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.activeElement.id === 'head-home');
+    await nav('d4');
+    assert.equal(await page.locator('#d4 [data-choice="regular"]').getAttribute('aria-pressed'), 'true');
+    await choose('science');
+    await depart('10:45');
+    await page.locator('#d4 .postcard-launch').click();
+    await check('day-4-science');
+    assert.equal(await gallery.locator('#poster-size').getAttribute('aria-pressed'), 'false');
+    assert.match(await picture.getAttribute('alt'), /10:35 西翼候車/);
+    await picker.selectOption('dual');
+    await gallery.locator('#poster-close').click();
+    assert.equal(await timing.locator('input').inputValue(), '10:45');
+    assert.equal(await range('澳門科學館'), '14:40–16:20');
+    await restore();
+    await choose('dual');
+    await nav('d3');
+    await page.locator('#d3 .postcard-launch').click();
+    await check('day-3-dual');
+    await gallery.locator('#poster-close').click();
+    await choose('early');
+    await page.locator('#d3 .postcard-launch').click();
+    await check('day-3-early');
+    await gallery.locator('[data-page="4"]').click();
+    await check('day-4');
+    await gallery.locator('#poster-close').click();
+    // A truncated offline file must not open a gallery with missing images.
+    await page.evaluate(() => document.getElementById('poster-files').content.lastElementChild.remove());
+    await page.locator('#d3 .postcard-launch').click();
+    assert.ok(await gallery.isHidden());
+    assert.match(await page.locator('#msg').textContent(), /圖卡載入不完整/);
+  }
   async function checkClocks() {
     await page.goto(url + '#home');
     await nav('d1');
@@ -469,6 +552,8 @@ try {
     assert.ok(await page.locator('#d4 .atlas img:visible').first().evaluate(img => img.naturalWidth > 0));
     await checkTrip('508–648', '5,367–7,811.40');
   }
+  await checkPostcards();
+  console.log('Ten offline postcards, plan selection, zoom, and clock isolation passed');
   assert.deepEqual(errors, []);
   console.log('Direct link, resize, popup and offline fallback passed');
 } finally {
