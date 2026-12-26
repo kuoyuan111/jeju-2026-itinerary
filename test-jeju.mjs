@@ -85,7 +85,7 @@ try {
     name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data))
   });
 
-  await page.goto(origin + '/index.html');
+  await page.goto(origin + '/jeju-2026-original/index.html');
   await ready();
   assert.equal(await value('title'), published.title);
   assert.deepEqual((await state()).draft, {});
@@ -116,6 +116,7 @@ try {
   await ready();
   await page.click('#shareConfirmOverlay .cancel-btn');
   assert.equal(new URL(page.url()).search, '?other=1');
+  assert.equal(new URL(page.url()).pathname, '/jeju-2026-original/index.html');
   await edit('subtitle', '修改後');
   await page.goto(copied);
   await ready();

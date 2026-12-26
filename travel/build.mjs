@@ -37,6 +37,15 @@ function macao(trips){
 }
 function decorate(trips,pages){
   pages.set('macao-2027/index.html',macao(trips));
+  const legacy='jeju-2026-original/index.html';
+  const editor=fs.readFileSync(path.join(root,legacy),'utf8');
+  for(const file of [legacy,'jeju-data.js','itinerary-data.json','jeju-2026-itinerary.png',
+      ...new Set([...editor.matchAll(/src="(assets\/[\w.-]+)"/g)].map(match=>match[1]))]){
+    pages.set(file,fs.readFileSync(path.join(root,file)));
+  }
+  const redirect='<script>if(new URLSearchParams(location.search).has("share"))location.replace("./jeju-2026-original/index.html"+location.search+location.hash);</script>';
+  const originalLink='<a href="./jeju-2026-original/index.html">濟州島原版 · 編輯與同步</a>';
+  pages.set('index.html',pages.get('index.html').replace('</head>',redirect+'</head>').replace('</footer>','<br>'+originalLink+'</footer>'));
   for(const asset of ['manifest.webmanifest','icon.svg','sw.js']){
     const content=fs.readFileSync(path.join(root,'macao-2027',asset),'utf8');
     pages.set('macao-2027/'+asset,content);

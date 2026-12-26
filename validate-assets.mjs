@@ -3,7 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+const html = fs.readFileSync(path.join(__dirname, "jeju-2026-original/index.html"), "utf8");
 const refs = [...html.matchAll(/src="assets\/([^"]+)"/g)].map((m) => m[1]);
 const unique = [...new Set(refs)];
 

@@ -1,0 +1,3808 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <base href="../">
+  <meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 濟州島 8天7夜行程攻略</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <style>
+    :root {
+      --bg: #fffbf7;
+      --ink: #2c2c2c;
+      --muted: #767676;
+
+      /* 天數單色（print fallback 及 dot 使用） */
+      --d1: #e85d4a; --d2: #3d8fd4; --d3: #f5a623; --d4: #5cb85c;
+      --d5: #9b6fd4; --d6: #e87aab; --d7: #f07840; --d8: #4a9fd8;
+
+      /* 天數漸層色彩 */
+      --d1-grad: linear-gradient(135deg, #e85d4a, #ff7b00);
+      --d2-grad: linear-gradient(135deg, #3d8fd4, #1b4965);
+      --d3-grad: linear-gradient(135deg, #f5a623, #ffb703);
+      --d4-grad: linear-gradient(135deg, #5cb85c, #2a9d8f);
+      --d5-grad: linear-gradient(135deg, #9b6fd4, #5a189a);
+      --d6-grad: linear-gradient(135deg, #e87aab, #d90429);
+      --d7-grad: linear-gradient(135deg, #f07840, #d94e34);
+      --d8-grad: linear-gradient(135deg, #4a9fd8, #0077b6);
+
+      /* 共用品牌色 */
+      --purple: #7b5ea7;
+      --purple-grad: linear-gradient(135deg, #7b5ea7, #5a189a);
+      --orange: #f07840;
+      --orange-grad: linear-gradient(135deg, #f07840, #d94e34);
+
+      --radius: 20px;
+      --shadow: 0 8px 24px rgba(120, 100, 80, 0.05), 0 2px 6px rgba(120, 100, 80, 0.03);
+      --shadow-hover: 0 16px 36px rgba(120, 100, 80, 0.12), 0 4px 12px rgba(120, 100, 80, 0.05);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .toolbar {
+      position: sticky; top: 0; z-index: 99;
+      background: rgba(255,251,247,.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #f2e6da;
+      padding: 12px 20px;
+      display: flex; gap: 12px; justify-content: center;
+    }
+    .toolbar button {
+      border: none; border-radius: 999px; padding: 10px 24px;
+      font-family: inherit; font-weight: 700; cursor: pointer;
+      background: var(--orange-grad); color: #fff;
+      box-shadow: 0 4px 12px rgba(240, 120, 64, 0.2);
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .toolbar button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(240, 120, 64, 0.3);
+      filter: brightness(1.05);
+    }
+    .toolbar button:active {
+      transform: translateY(0);
+    }
+    .toolbar button.secondary {
+      background: #fff; color: var(--ink); border: 2px solid #ecd9c8;
+      box-shadow: none;
+    }
+    .toolbar button.secondary:hover {
+      background: #faf5f0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border-color: var(--orange);
+    }
+    .page {
+      width: 1320px; max-width: 100%; margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    /* Header */
+    .hero {
+      position: relative; text-align: center;
+      padding: 40px 20px 32px; margin-bottom: 24px;
+      background: #fff; border-radius: 28px; box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 10% 20%, #ffe8cc 0%, transparent 45%),
+                  radial-gradient(circle at 90% 10%, #d4ecff 0%, transparent 40%);
+      opacity: .6; pointer-events: none;
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1.2' fill='%23e8d5c0' fill-opacity='0.35'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .hero h1 {
+      font-size: 44px; font-weight: 900; letter-spacing: .06em;
+      position: relative; z-index: 1;
+      background: linear-gradient(135deg, #2b2b2b 30%, #7b5ea7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .hero .subtitle {
+      display: inline-block; margin-top: 14px; padding: 8px 24px;
+      background: var(--orange-grad); color: #fff; border-radius: 999px;
+      font-weight: 700; font-size: 15px; position: relative; z-index: 1;
+      box-shadow: 0 4px 12px rgba(240, 120, 64, 0.15);
+    }
+    .hero-deco { position: absolute; opacity: .9; transition: transform 0.5s ease; }
+    .hero:hover .hero-deco.right { transform: scale(1.05) rotate(-3deg); }
+    .hero-deco.left { left: 24px; bottom: 16px; }
+    .hero-deco.right { right: 24px; bottom: 10px; width: 110px; }
+
+    /* Board Pass Ticket Style Flight Box */
+    .flight-box {
+      position: absolute; top: 20px; right: 20px; z-index: 2;
+      background: #fff; border: 1.5px dashed #eddac8; border-radius: 16px;
+      padding: 14px 18px; text-align: left; font-size: 12px; min-width: 220px;
+      box-shadow: 0 4px 12px rgba(120, 100, 80, 0.03);
+    }
+    .flight-box strong {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13.5px; margin-bottom: 8px; color: var(--purple);
+    }
+    .flight-box strong::before {
+      content: "✈"; font-size: 13px; transform: rotate(45deg); display: inline-block;
+    }
+    .flight-row {
+      display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; color: var(--muted);
+      border-top: 1px dotted #ecd9c8; padding-top: 6px;
+    }
+    .flight-row:first-of-type { border-top: none; padding-top: 0; }
+
+    /* Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 20px; align-items: start;
+    }
+    .days-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Day card */
+    .day-card {
+      background: #fff; border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+      display: flex; flex-direction: column;
+      break-inside: avoid; page-break-inside: avoid;
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .day-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* 用 CSS 屬性選擇器動態套用高質感漸層標頭，免動 HTML 結構 */
+    .day-head[style*="--d1"] { background: var(--d1-grad) !important; }
+    .day-head[style*="--d2"] { background: var(--d2-grad) !important; }
+    .day-head[style*="--d3"] { background: var(--d3-grad) !important; }
+    .day-head[style*="--d4"] { background: var(--d4-grad) !important; }
+    .day-head[style*="--d5"] { background: var(--d5-grad) !important; }
+    .day-head[style*="--d6"] { background: var(--d6-grad) !important; }
+    .day-head[style*="--d7"] { background: var(--d7-grad) !important; }
+    .day-head[style*="--d8"] { background: var(--d8-grad) !important; }
+
+    .day-head {
+      color: #fff; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .day-head .num { font-size: 22px; font-weight: 900; letter-spacing: .06em; text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .day-head .meta { font-size: 13px; font-weight: 700; text-align: right; text-shadow: 0 1px 2px rgba(0,0,0,0.1); line-height: 1.35; }
+    .day-body { padding: 16px 18px 18px; flex: 1; display: grid; grid-template-columns: 1fr 88px; gap: 14px; }
+    .day-photo {
+      width: 88px; height: 88px; border-radius: 14px; object-fit: cover;
+      border: 3px solid #f5f0ea;
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .day-card:hover .day-photo {
+      transform: scale(1.06);
+    }
+    .slot { margin-bottom: 12px; }
+    .slot-label {
+      font-size: 12px; font-weight: 800; margin-bottom: 5px;
+      display: inline-flex; align-items: center; gap: 5px;
+      color: var(--ink);
+    }
+    .slot ul { list-style: none; font-size: 12.5px; color: #444; }
+    .slot li { padding-left: 14px; position: relative; margin-bottom: 4px; }
+    .slot li::before {
+      content: "•"; position: absolute; left: 2px; top: -1px;
+      color: var(--orange); font-size: 14px; opacity: 0.8;
+    }
+    .tag {
+      display: inline-block; font-size: 10.5px; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px; margin: 2px 4px 6px 0;
+      background: #fff3e6; color: #c45d00; border: 1px solid #ffd4a8;
+      box-shadow: 0 1px 2px rgba(196, 93, 0, 0.03);
+      transition: transform 0.2s;
+    }
+    .tag:hover {
+      transform: scale(1.05);
+    }
+    .tag.blue { background: #eaf4ff; color: #1a6fb5; border-color: #b8daf5; box-shadow: 0 1px 2px rgba(26, 111, 181, 0.03); }
+    .tag.green { background: #eaf8ea; color: #2d7a2d; border-color: #b8e5b8; box-shadow: 0 1px 2px rgba(45, 122, 45, 0.03); }
+    .drive {
+      margin-top: 10px; padding: 10px 12px 10px 14px; background: #fffbf5;
+      border-radius: 12px; border-left: 4px solid var(--orange);
+      font-size: 11.5px; color: #555;
+      box-shadow: inset 0 0 0 1px rgba(240, 120, 64, 0.05);
+    }
+    .drive strong { color: #333; font-size: 11px; }
+    .drive strong::before { content: "🚗 "; font-size: 11px; }
+
+    /* Sidebar */
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+    .side-card {
+      background: #fff; border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .side-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+    .side-head {
+      padding: 14px 18px; color: #fff; font-weight: 800; font-size: 15px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .side-head.purple { background: var(--purple-grad); }
+    .side-head.orange { background: var(--orange-grad); }
+    .side-body { padding: 16px 18px; }
+    .overview-item {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px; font-size: 13.5px;
+      font-weight: 500;
+      color: #333;
+    }
+    .dot {
+      width: 28px; height: 28px; border-radius: 50%; color: #fff;
+      font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s;
+    }
+    .overview-item:hover .dot {
+      transform: scale(1.2);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .tips li {
+      font-size: 12.5px; color: #444; margin-bottom: 8px;
+      padding-left: 18px; position: relative;
+    }
+    .tips li::before { content: "✦"; position: absolute; left: 0; color: var(--orange); font-size: 10px; top: 3px; }
+
+    /* Bottom sections */
+    .bottom { margin-top: 24px; }
+    .section-title {
+      font-size: 22px; font-weight: 900; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+      color: var(--ink);
+    }
+    .section-title::before {
+      content: "🍊";
+      font-size: 22px;
+    }
+    .food-row {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+      background: #fff; border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .food-item { text-align: center; }
+    .food-item img {
+      width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
+      border: 4px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.08);
+      margin-bottom: 8px;
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s, border-color 0.3s;
+    }
+    .food-item:hover img {
+      transform: scale(1.1) rotate(3deg);
+      border-color: var(--orange);
+      box-shadow: 0 8px 20px rgba(240, 120, 64, 0.25);
+    }
+    .food-item span { font-size: 12.5px; font-weight: 700; display: block; color: var(--ink); }
+
+    .points-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;
+    }
+    .info-card {
+      background: #fff; border-radius: var(--radius); padding: 20px 22px;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+    }
+    .info-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+    .info-card h3 { font-size: 16px; margin-bottom: 12px; color: #2d7a2d; display: flex; align-items: center; gap: 6px; }
+    .info-card h3::before { content: "☘"; font-size: 16px; }
+    .info-card li { font-size: 13px; color: #444; margin-bottom: 6px; margin-left: 18px; }
+    .check-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .check-item {
+      font-size: 13px; padding: 8px 12px; background: #f3faf3;
+      border-radius: 10px; display: flex; align-items: center; gap: 8px;
+      font-weight: 500;
+      color: #2d7a2d;
+    }
+    .check-item::before { content: "✓"; color: #3a9d3a; font-weight: 900; }
+    .closing {
+      margin-top: 24px; text-align: center; position: relative;
+      background: linear-gradient(135deg, #fffbf5 0%, #fff3e6 50%, #eaf4ff 100%);
+      border-radius: 24px; padding: 28px 24px; box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .closing::before {
+      content: ""; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='0.8' fill='%23f0c080' fill-opacity='0.3'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .closing img { width: 90px; height: 90px; object-fit: contain; transition: transform 0.3s ease; position: relative; z-index: 1; }
+    .closing:hover img { transform: scale(1.1) rotate(5deg); }
+
+    /* 吉祥物對話泡泡微動畫 */
+    .bubble {
+      display: inline-block; background: #fff8e8; border: 2px solid #ffd9a0;
+      border-radius: 20px; padding: 12px 24px; margin-top: 10px;
+      font-weight: 700; font-size: 16px; position: relative; z-index: 1;
+      box-shadow: 0 4px 12px rgba(255, 217, 160, 0.2);
+      animation: bounce 2s infinite ease-in-out;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .icon { width: 14px; height: 14px; vertical-align: -2px; }
+
+    /* 版本資訊 Badge */
+    .version-badge {
+      margin-top: 20px; text-align: center;
+    }
+    .version-badge span {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; color: #a0927e;
+      background: rgba(255,255,255,0.7); border: 1px solid #ecd9c8;
+      border-radius: 999px; padding: 5px 14px;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(4px);
+    }
+    .version-badge span::before {
+      content: "📌";
+      font-size: 11px;
+    }
+
+    @media print {
+      .toolbar, .version-badge { display: none !important; }
+      body { background: #fff; }
+      .page { width: 100%; padding: 0; }
+      .hero, .day-card, .side-card, .food-row, .info-card, .closing {
+        box-shadow: none !important; border: 1px solid #eee !important;
+        transform: none !important;
+      }
+      .hero::after, .closing::before { display: none !important; }
+      .closing { background: #fff !important; }
+      .day-head[style*="--d1"] { background: var(--d1) !important; }
+      .day-head[style*="--d2"] { background: var(--d2) !important; }
+      .day-head[style*="--d3"] { background: var(--d3) !important; }
+      .day-head[style*="--d4"] { background: var(--d4) !important; }
+      .day-head[style*="--d5"] { background: var(--d5) !important; }
+      .day-head[style*="--d6"] { background: var(--d6) !important; }
+      .day-head[style*="--d7"] { background: var(--d7) !important; }
+      .day-head[style*="--d8"] { background: var(--d8) !important; }
+      .side-head.purple { background: var(--purple) !important; }
+      .side-head.orange { background: var(--orange) !important; }
+      .bubble { animation: none !important; box-shadow: none !important; }
+      .main-grid { grid-template-columns: 1fr 260px; }
+    }
+    @media (max-width: 1100px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .sidebar { display: grid; grid-template-columns: 1fr 1fr; }
+      .flight-box { position: static; margin: 16px auto 0; max-width: 280px; }
+    }
+    @media (max-width: 720px) {
+      .days-grid, .sidebar, .food-row, .points-grid { grid-template-columns: 1fr; }
+      .day-body { grid-template-columns: 1fr; }
+      .day-photo { width: 100%; height: 120px; }
+      .hero h1 { font-size: 28px; }
+
+      /* Toolbar 手機端緊湊化 */
+      .toolbar {
+        padding: 8px 10px !important;
+        gap: 6px !important;
+        flex-wrap: wrap;
+      }
+      .toolbar button {
+        padding: 8px 14px !important;
+        font-size: 11px !important;
+      }
+
+      /* 側邊欄卡片摺疊收合 */
+      .side-card {
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 10px;
+        transition: all 0.3s;
+      }
+      .side-card .side-body {
+        display: none; /* 預設收起 */
+        padding: 12px;
+      }
+      .side-card.active .side-body {
+        display: block; /* 展開 */
+      }
+      .side-head {
+        cursor: pointer;
+        position: relative;
+        padding-right: 40px !important;
+        user-select: none;
+      }
+      .side-head::after {
+        content: "▼";
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 10px;
+        transition: transform 0.25s ease;
+        opacity: 0.6;
+        color: inherit;
+      }
+      .side-card.active .side-head::after {
+        transform: translateY(-50%) rotate(180deg);
+      }
+    }
+
+    /* ====== 編輯模式樣式 ====== */
+    .edit-toggle { position: relative; }
+    .edit-toggle .edit-dot {
+      display: none; width: 10px; height: 10px; border-radius: 50%;
+      background: #e53935; position: absolute; top: -2px; right: -2px;
+      animation: editPulse 1.4s infinite ease-in-out;
+    }
+    .edit-toggle.active .edit-dot { display: block; }
+    .edit-toggle.active {
+      background: linear-gradient(135deg, #e53935, #c62828) !important;
+      box-shadow: 0 4px 12px rgba(229, 57, 53, 0.3) !important;
+    }
+    @keyframes editPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.6); opacity: 0.4; }
+    }
+    body.edit-mode .bubble { animation: none; }
+    body.edit-mode [data-editable]:hover {
+      outline: 2px dashed var(--orange);
+      outline-offset: 4px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    body.edit-mode [data-editable] {
+      transition: outline 0.2s, outline-offset 0.2s;
+      cursor: pointer; /* 解決 iOS Safari 事件代理不冒泡的問題 */
+    }
+    .reset-btn { display: none !important; }
+    .reset-btn.visible { display: inline-flex !important; }
+
+    /* ====== 編輯彈窗 (Modal) ====== */
+    .edit-overlay {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: rgba(0,0,0,0.4); backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      justify-content: center; align-items: center;
+      opacity: 0; transition: opacity 0.25s ease;
+    }
+    .edit-overlay.show { display: flex; opacity: 1; }
+    .edit-modal {
+      background: #fff; border-radius: 24px; padding: 32px;
+      width: 640px; max-width: 92vw; max-height: 85vh; overflow-y: auto;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.15), 0 8px 16px rgba(0,0,0,0.08);
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .edit-overlay.show .edit-modal {
+      transform: translateY(0) scale(1);
+    }
+    .edit-modal h3 {
+      font-size: 20px; font-weight: 800; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, #2b2b2b 30%, #7b5ea7 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .edit-modal h3::before { content: "✏️"; -webkit-text-fill-color: initial; }
+    .edit-modal input:not([type="file"]), .edit-modal textarea {
+      width: 100%; padding: 12px 16px; border: 2px solid #ecd9c8;
+      border-radius: 12px; font-family: inherit; font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fffbf7;
+    }
+    .edit-modal input:focus, .edit-modal textarea:focus {
+      outline: none; border-color: var(--orange);
+      box-shadow: 0 0 0 4px rgba(240, 120, 64, 0.1);
+    }
+    .edit-modal textarea { min-height: 80px; resize: vertical; }
+    .edit-field { margin-bottom: 14px; min-width: 0; }
+    .edit-field label {
+      display: block; font-size: 12px; font-weight: 700;
+      color: var(--muted); margin-bottom: 6px; text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .edit-list-item {
+      display: flex; gap: 8px; margin-bottom: 8px; align-items: center;
+    }
+    .edit-list-item input { flex: 1; }
+    .edit-list-item .remove-item {
+      width: 32px; height: 32px; border: none; border-radius: 50%;
+      background: #fee; color: #e53935; font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, transform 0.2s; flex-shrink: 0;
+    }
+    .edit-list-item .remove-item:hover {
+      background: #fcc; transform: scale(1.1);
+    }
+    /* 圖片上傳區樣式 */
+    .image-upload-area {
+      border: 2px dashed #ecd9c8;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      background: #fffbf7;
+      transition: all 0.2s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .image-upload-area:hover, .image-upload-area.drag-over {
+      border-color: var(--orange);
+      background: #fff5ed;
+    }
+    .image-upload-preview {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 10px;
+      border: 1px solid #f2e3d5;
+      border-radius: 16px;
+      background: #faf6f2;
+    }
+    .image-upload-preview img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .image-upload-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .image-upload-actions button {
+      padding: 6px 12px;
+      font-size: 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.2s;
+      border: 1px solid #ecd9c8;
+      background: #fff;
+      color: var(--ink);
+    }
+    .image-upload-actions button.primary {
+      background: var(--orange-grad);
+      color: #fff;
+      border: none;
+    }
+    .image-upload-actions button.danger {
+      background: #fee;
+      color: #e53935;
+      border-color: #fcc;
+    }
+    .image-upload-actions button:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    .add-item-btn {
+      border: 2px dashed #ecd9c8; background: transparent; border-radius: 12px;
+      padding: 10px; width: 100%; font-family: inherit; font-size: 13px;
+      font-weight: 700; color: var(--orange); cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .add-item-btn:hover { background: #fff8f2; border-color: var(--orange); }
+    .edit-actions {
+      display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end;
+    }
+    .edit-actions button {
+      border: none; border-radius: 999px; padding: 12px 28px;
+      font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .edit-actions .save-btn {
+      background: var(--orange-grad); color: #fff;
+      box-shadow: 0 4px 12px rgba(240, 120, 64, 0.2);
+    }
+    .edit-actions .save-btn:hover {
+      transform: translateY(-2px); box-shadow: 0 6px 16px rgba(240, 120, 64, 0.3);
+    }
+    .edit-actions .cancel-btn {
+      background: #f5f0ea; color: var(--ink);
+    }
+    .edit-actions .cancel-btn:hover { background: #ece5dc; }
+    @media print {
+      .edit-overlay, .edit-toggle, .reset-btn { display: none !important; }
+    }
+    /* ====== 下拉選單 (Dropdown) ====== */
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      margin-top: 8px;
+      background-color: #fff;
+      min-width: 180px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      border-radius: 16px;
+      z-index: 1000;
+      padding: 8px;
+      border: 1px solid #f0e2d5;
+      animation: dropdownFade 0.2s ease;
+    }
+    @keyframes dropdownFade {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .dropdown:hover .dropdown-content, .dropdown.active .dropdown-content {
+      display: block;
+    }
+    .dropdown-content button {
+      width: 100%;
+      text-align: left;
+      background: transparent !important;
+      color: var(--ink) !important;
+      border: none !important;
+      padding: 10px 16px !important;
+      border-radius: 8px !important;
+      font-size: 13px !important;
+      box-shadow: none !important;
+      display: block !important;
+      transition: background 0.2s !important;
+    }
+    .dropdown-content button:hover {
+      background: #fff5ed !important;
+      color: var(--orange) !important;
+    }
+    /* ====== 自駕路線地圖 (Leaflet) ====== */
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .map-btn {
+      padding: 6px 10px;
+      border: 1px solid #ecd9c8;
+      background: #fff;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .map-btn:hover {
+      background: #fff5ed;
+      border-color: var(--orange);
+    }
+    .map-btn.active {
+      background: var(--orange-grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 6px rgba(240, 120, 64, 0.2);
+    }
+    .naver-popup-btn {
+      display: block;
+      text-align: center;
+      background: #03C75A;
+      color: #fff !important;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      text-decoration: none;
+      font-weight: bold;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: background 0.2s, transform 0.1s;
+    }
+    .naver-popup-btn:hover {
+      background: #02a94d !important;
+      transform: translateY(-1px);
+    }
+    .naver-popup-btn:active {
+      transform: translateY(0);
+    }
+    /* ====== 倒計時樣式 ====== */
+    .countdown-container {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+    .countdown-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(240, 120, 64, 0.06);
+      border: 1px solid rgba(240, 120, 64, 0.18);
+      color: var(--orange);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(240, 120, 64, 0.03);
+      animation: pulseSoft 2.5s infinite ease-in-out;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.02); opacity: 1; box-shadow: 0 4px 15px rgba(240, 120, 64, 0.08); }
+    }
+
+    /* ====== 分享按鈕與 Toast/Modal 樣式 ====== */
+    .toolbar .share-btn {
+      background: rgba(240, 120, 64, 0.08) !important;
+      color: var(--orange) !important;
+      border: 1.5px solid rgba(240, 120, 64, 0.25) !important;
+      font-weight: 700;
+    }
+    .toolbar .share-btn:hover {
+      background: rgba(240, 120, 64, 0.15) !important;
+      border-color: rgba(240, 120, 64, 0.4) !important;
+    }
+    .toast-notification {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(40px);
+      background: rgba(44, 44, 44, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .toast-notification.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .share-confirm-title {
+      background: none !important;
+      -webkit-background-clip: initial !important;
+      -webkit-text-fill-color: initial !important;
+      font-size: 19px !important;
+      justify-content: center !important;
+      color: var(--purple) !important;
+    }
+    .share-confirm-title::before {
+      content: "" !important;
+    }
+
+    /* ====== 天氣預報樣式 ====== */
+    .weather-skeleton {
+      padding: 10px 0;
+    }
+    .skeleton-line {
+      background: linear-gradient(90deg, #f5f0ea 25%, #e8e2d9 50%, #f5f0ea 75%);
+      background-size: 200% 100%;
+      animation: loadingSkeleton 1.5s infinite;
+    }
+    @keyframes loadingSkeleton {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .weather-today {
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f2e6da;
+      margin-bottom: 12px;
+    }
+    .weather-today-temp {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--purple);
+      margin: 4px 0;
+    }
+    .weather-today-icon {
+      font-size: 32px;
+    }
+    .weather-today-desc {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .weather-today-tips {
+      font-size: 11.5px;
+      color: #666;
+      margin-top: 6px;
+      padding: 6px 10px;
+      background: #f7f3ed;
+      border-radius: 8px;
+      line-height: 1.4;
+      display: inline-block;
+    }
+    .weather-forecast-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .weather-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .weather-row-day {
+      width: 65px;
+      font-weight: 700;
+    }
+    .weather-row-icon {
+      font-size: 18px;
+      width: 25px;
+      text-align: center;
+    }
+    .weather-row-temp {
+      font-weight: 700;
+      width: 75px;
+      text-align: right;
+    }
+    .weather-row-rain {
+      font-size: 11px;
+      color: #1a6fb5;
+      width: 50px;
+      font-weight: 700;
+    }
+    .weather-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      background: #fff5f5;
+      border: 1px solid #ffdddd;
+      color: #c62828;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 12px;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    /* ====== 餐廳預約提醒樣式 ====== */
+    .noti-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--purple-grad);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(123, 94, 167, 0.2);
+      transition: all 0.3s ease;
+      margin-bottom: 14px;
+    }
+    .noti-btn.authorized {
+      background: #eaf8ea;
+      color: #2d7a2d;
+      border: 1px solid #b8e5b8;
+      box-shadow: none;
+      cursor: default;
+    }
+    .restaurant-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .booking-item {
+      background: #fffbf7;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+    }
+    .booking-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .booking-day-badge {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--purple);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .booking-time {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--orange);
+    }
+    .booking-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+      padding-right: 48px;
+    }
+    .booking-memo {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .booking-item-actions {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      gap: 6px;
+    }
+    .booking-nav-btn {
+      background: #eaf8ea;
+      border: 1px solid #b8e5b8;
+      border-radius: 6px;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      cursor: pointer;
+      color: #2d7a2d;
+      transition: all 0.2s;
+    }
+    .booking-nav-btn:hover {
+      background: #b8e5b8;
+    }
+    .booking-del-btn {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .booking-del-btn:hover {
+      background: #ffeeee;
+      border-color: #ffcccc;
+      color: #d32f2f;
+    }
+
+    /* 修正列印地圖的問題 */
+    @media print {
+    .no-print, .side-card:has(#map), .booking-item-actions { display: none !important; }
+    }
+
+    /* ====== 🎨 v2.4 UI 美化與優化 ====== */
+
+    /* 1. Scroll-driven 入場動畫 */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media print {
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+
+    /* 2. Hero stagger 入場動畫 */
+    @keyframes heroFadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero h1 {
+      animation: heroFadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+    .hero .subtitle {
+      animation: heroFadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+    }
+    .hero .countdown-container {
+      animation: heroFadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+    }
+    .hero .flight-box {
+      animation: heroFadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+    }
+    @keyframes heroBorderShimmer {
+      0%, 100% { border-color: #eddac8; }
+      50% { border-color: #d4b896; }
+    }
+    .flight-box {
+      animation: heroBorderShimmer 4s ease-in-out infinite, heroFadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+    }
+
+    /* 吉祥物持續浮動呼吸動畫 */
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      33% { transform: translateY(-6px) rotate(1.5deg); }
+      66% { transform: translateY(-3px) rotate(-1deg); }
+    }
+    .hero-deco.right {
+      animation: mascotFloat 4s ease-in-out infinite;
+    }
+    .closing img {
+      animation: mascotFloat 3.5s ease-in-out infinite;
+    }
+    @media print {
+      .hero h1, .hero .subtitle, .hero .countdown-container, .hero .flight-box, .flight-box { animation: none !important; }
+      .hero-deco.right, .closing img { animation: none !important; }
+    }
+
+    /* 3. Day Card slot-label pill 化 + 間距優化 */
+    .slot-label {
+      background: rgba(232, 93, 74, 0.06);
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      letter-spacing: 0.03em;
+    }
+    .slot { margin-bottom: 14px; }
+    .slot ul { margin-top: 4px; }
+    .day-body { padding: 18px 20px 20px; }
+    .tag {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tag:hover {
+      transform: scale(1.08);
+    }
+    .drive {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    /* 4. 側邊欄 dot 漸層背景 */
+    .dot[style*="--d1"] { background: var(--d1-grad) !important; }
+    .dot[style*="--d2"] { background: var(--d2-grad) !important; }
+    .dot[style*="--d3"] { background: var(--d3-grad) !important; }
+    .dot[style*="--d4"] { background: var(--d4-grad) !important; }
+    .dot[style*="--d5"] { background: var(--d5-grad) !important; }
+    .dot[style*="--d6"] { background: var(--d6-grad) !important; }
+    .dot[style*="--d7"] { background: var(--d7-grad) !important; }
+    .dot[style*="--d8"] { background: var(--d8-grad) !important; }
+
+    /* 側邊欄卡片之間裝飾點線 */
+    .sidebar .side-card + .side-card {
+      position: relative;
+    }
+    .sidebar .side-card + .side-card::before {
+      content: "· · · · · · · · · · · ·";
+      display: block;
+      text-align: center;
+      color: #e0d5c8;
+      font-size: 12px;
+      letter-spacing: 4px;
+      padding: 4px 0;
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .sidebar { gap: 20px; }
+
+    /* side-head 小圖示裝飾 */
+    .side-head.purple::before {
+      content: "📋 ";
+      font-size: 13px;
+    }
+    .side-head.orange::before {
+      content: "";
+    }
+    #weatherCard .side-head::before { content: ""; }
+    #restaurantCard .side-head::before { content: ""; }
+
+    /* 5. Toolbar 群組分隔線 + 圖示強化 */
+    .toolbar .toolbar-separator {
+      width: 1px;
+      height: 24px;
+      background: linear-gradient(180deg, transparent, #e0d5c8, transparent);
+      align-self: center;
+      flex-shrink: 0;
+    }
+    @media (max-width: 720px) {
+      .toolbar .toolbar-separator { display: none; }
+    }
+
+    /* 6. 美食區響應式欄數 */
+    .food-row {
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    }
+    .food-item img {
+      margin-bottom: 10px;
+    }
+    .food-item span {
+      line-height: 1.35;
+    }
+
+    /* 7. 全域微互動 — 按壓反饋 */
+    .toolbar button:active,
+    .map-btn:active,
+    .noti-btn:active,
+    .edit-actions button:active,
+    .save-btn:active,
+    .cancel-btn:active {
+      transform: scale(0.96) !important;
+      transition-duration: 0.08s !important;
+    }
+
+    /* Toolbar 滾動加深陰影 */
+    .toolbar.scrolled {
+      box-shadow: 0 4px 20px rgba(120, 100, 80, 0.1), 0 1px 4px rgba(120, 100, 80, 0.06);
+      border-bottom-color: #e8d5c0;
+    }
+
+    /* 版本 badge 淡入 */
+    .version-badge {
+      animation: heroFadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    }
+    @media print {
+      .version-badge { animation: none !important; }
+      .toolbar.scrolled { box-shadow: none !important; }
+    }
+
+    .booking-memo { padding-right: 60px; overflow-wrap: anywhere; }
+    .booking-name, .hero h1, .hero .subtitle { overflow-wrap: anywhere; }
+    @media (max-width: 720px) {
+      .hero { padding: 20px 14px; }
+      .hero-deco { display: none; }
+      .flight-box { margin: 0 auto 14px; min-width: 0; }
+      .hero h1 { font-size: clamp(18px, 5.3vw, 28px); text-wrap: balance; }
+      .hero .subtitle { padding: 9px 16px; border-radius: 18px; font-size: 14px; text-wrap: balance; }
+      .edit-modal { padding: 20px; }
+      .edit-modal input, .edit-modal select, #bookingTime, #bookingName, #bookingMemo { min-width: 0; font-size: 16px !important; }
+      .edit-day-header { flex-direction: column; gap: 0 !important; }
+      .edit-actions { position: sticky; bottom: -20px; background: white; padding: 12px 0 18px; }
+      .edit-actions button { padding: 12px 18px; }
+    }
+
+    /* Day Card 序號延遲入場 */
+    .days-grid .day-card:nth-child(1).reveal { transition-delay: 0s; }
+    .days-grid .day-card:nth-child(2).reveal { transition-delay: 0.06s; }
+    .days-grid .day-card:nth-child(3).reveal { transition-delay: 0.12s; }
+    .days-grid .day-card:nth-child(4).reveal { transition-delay: 0.18s; }
+    .days-grid .day-card:nth-child(5).reveal { transition-delay: 0.24s; }
+    .days-grid .day-card:nth-child(6).reveal { transition-delay: 0.3s; }
+    .days-grid .day-card:nth-child(7).reveal { transition-delay: 0.36s; }
+    .days-grid .day-card:nth-child(8).reveal { transition-delay: 0.42s; }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <a href="index.html" style="white-space:nowrap;color:#12615d;font-weight:700;padding:8px">旅程首頁</a>
+    <button onclick="window.print()">🖨️ 列印 / 存成 PDF</button>
+    <button id="syncBtn" class="secondary" onclick="syncToGitHub()">☁️ 同步到 GitHub</button>
+    <button class="secondary share-btn" onclick="shareItineraryLink()">🔗 分享行程</button>
+    <div class="toolbar-separator"></div>
+
+    <div class="dropdown" id="manageDropdown">
+      <button class="secondary" onclick="toggleDropdown(event)">⚙️ 管理與備份</button>
+      <div class="dropdown-content">
+        <button onclick="exportItineraryData()">📤 匯出行程檔</button>
+        <button onclick="triggerImportData()">📥 匯入行程檔</button>
+        <button onclick="showGitHubTokenSettings()">🔑 GitHub Token 設定</button>
+        <button id="resetBtn" onclick="resetEdits()">🔄 捨棄本機修改</button>
+        <button onclick="alert('在專案資料夾執行：npm run export:png\\n會產生 jeju-2026-itinerary.png')">ℹ️ PNG 匯出說明</button>
+      </div>
+    </div>
+    <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="importItineraryData(event)" />
+
+    <button class="edit-toggle" id="editToggle" onclick="toggleEditMode()">✏️ 編輯模式<span class="edit-dot"></span></button>
+  </div>
+
+  <div class="page" id="infographic">
+    <header class="hero">
+      <div class="flight-box" data-editable="flight">
+        <strong>航班資訊</strong>
+        <div class="flight-row"><span>去程 TW688</span><span>7/4 14:25→17:30</span></div>
+        <div class="flight-row"><span>回程 LJ763</span><span>7/11 22:15→00:15</span></div>
+      </div>
+
+      <svg class="hero-deco left" width="100" height="80" viewBox="0 0 100 80" aria-hidden="true">
+        <ellipse cx="50" cy="65" rx="35" ry="8" fill="#e8d5c0" opacity=".5"/>
+        <path d="M20 60 Q30 20 50 35 Q70 20 80 60 Z" fill="#6ab04c"/>
+        <path d="M45 35 L50 15 L55 35 Z" fill="#4a8f38"/>
+        <circle cx="75" cy="25" r="14" fill="#ffcc66"/>
+      </svg>
+
+      <h1 data-editable="title">濟州島 8天7夜行程攻略</h1>
+      <div class="subtitle" data-editable="subtitle">2026/7/4（六）～7/11（六）・自駕遊・VENTIMO・輕鬆放電之旅</div>
+      <div class="countdown-container no-print">
+        <div class="countdown-badge" id="tripCountdown">⏳ 計算倒計時中...</div>
+      </div>
+
+      <img class="hero-deco right" src="assets/hallabong-mascot.png" alt="濟州橘吉祥物" />
+    </header>
+
+    <div class="main-grid">
+      <div class="days-grid">
+
+        <article class="day-card" data-editable="day1">
+          <div class="day-head" style="background:var(--d1)">
+            <span class="num">DAY 1</span>
+            <span class="meta">7/4（六）<br/>抵達・租車・熟成到</span>
+          </div>
+          <div class="day-body">
+            <div>
+              <span class="tag">已預約晚餐</span>
+              <div class="slot"><div class="slot-label"><svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M2 16h20M5 16l2-10h10l2 10" stroke="#e85d4a" stroke-width="2"/></svg> 上午</div>
+                <ul><li>10:40 機場接送</li><li>11:40 桃園 T1・德威 TW688</li><li>14:25 起飛 — 17:30 抵達（2h05m）</li></ul></div>
+              <div class="slot"><div class="slot-label"><svg class="icon" viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="18" height="12" rx="2" stroke="#e85d4a" stroke-width="2"/><path d="M8 8V6a4 4 0 018 0v2" stroke="#e85d4a" stroke-width="2"/></svg> 傍晚</div>
+                <ul><li>18:30 租車</li><li>19:30 VENTIMO Check-in</li></ul></div>
+              <div class="slot"><div class="slot-label"><svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 10h16v8H4z M8 10V7h8v3" stroke="#e85d4a" stroke-width="2"/></svg> 晚餐</div>
+                <ul><li>20:30 熟成到（已預約）</li><li>車程 5 分 / 1.7km</li></ul></div>
+            </div>
+            <img class="day-photo" src="assets/scene-jeju-coast.png" alt="濟州海岸" />
+          </div>
+        </article>
+
+        <article class="day-card" data-editable="day2">
+          <div class="day-head" style="background:var(--d2)">
+            <span class="num">DAY 2</span>
+            <span class="meta">7/5（日）<br/>史努比・城邑民俗村</span>
+          </div>
+          <div class="day-body">
+            <div>
+              <div class="slot"><div class="slot-label">上午</div>
+                <ul><li>09:00 從 VENTIMO 酒店出發 → 10:00 史努比花園（9:00–19:00）</li></ul></div>
+              <div class="slot"><div class="slot-label">午餐</div><ul><li>園內用餐</li></ul></div>
+              <div class="slot"><div class="slot-label">下午</div>
+                <ul><li>14:00 離開 → 14:30 城邑民俗村</li><li>免費中文導覽約 40 分</li><li>16:00 回飯店</li></ul></div>
+              <div class="slot"><div class="slot-label">晚上</div><ul><li>超市採買</li></ul></div>
+              <div class="drive"><strong>車程</strong><br/>40分/30km · 20分/13km · 50分/35km</div>
+            </div>
+            <img class="day-photo" src="assets/scene-snoopy.png" alt="史努比花園" />
+          </div>
+        </article>
+
+        <article class="day-card" data-editable="day3">
+          <div class="day-head" style="background:var(--d3)">
+            <span class="num">DAY 3</span>
+            <span class="meta">7/6（一）<br/>9.81 Park・神話主題公園</span>
+          </div>
+          <div class="day-body">
+            <div>
+              <div class="slot"><div class="slot-label">上午</div>
+                <ul><li>09:00 從 VENTIMO 酒店出發 → 09:30 9.81 Park</li><li>11:30 離開</li></ul></div>
+              <div class="slot"><div class="slot-label">午餐</div><ul><li>12:00 神話主題公園商業街</li></ul></div>
+              <div class="slot"><div class="slot-label">下午</div><ul><li>17:00 離開 → 18:00 回飯店</li></ul></div>
+              <div class="drive"><strong>車程</strong><br/>21分/18km · 13分/13km · 35分/29km</div>
+            </div>
+            <img class="day-photo" src="assets/scene-jeju-coast.png" alt="主題公園" />
+          </div>
+        </article>
+
+        <article class="day-card" data-editable="day4">
+          <div class="day-head" style="background:var(--d4)">
+            <span class="num">DAY 4</span>
+            <span class="meta">7/7（二）<br/>牛島・城山日出峰</span>
+          </div>
+          <div class="day-body">
+            <div>
+              <span class="tag green">帶護照</span><span class="tag">暈船藥</span>
+              <div class="slot"><div class="slot-label">上午</div>
+                <ul><li>08:30 從 VENTIMO 酒店出發（1h/46km）</li><li>買船票・填表・船行 15 分</li><li>10:00 前到牛島租車</li></ul></div>
+              <div class="slot"><div class="slot-label">午餐</div>
+                <ul><li>Pungwon 風園漢拏山炒飯</li><li>黑豬肉主菜後炒成飯</li></ul></div>
+              <div class="slot"><div class="slot-label">下午</div>
+                <ul><li>14:00 離開牛島 → 城山日出峰</li><li>15:30 回飯店（1h10m）</li></ul></div>
+              <div class="slot"><div class="slot-label">晚上</div><ul><li>超市購物・晚餐</li></ul></div>
+            </div>
+            <img class="day-photo" src="assets/food-black-pork.png" alt="黑豬肉" />
+          </div>
+        </article>
+
+        <article class="day-card" data-editable="day5">
+          <div class="day-head" style="background:var(--d5)">
+            <span class="num">DAY 5</span>
+            <span class="meta">7/8（三）<br/>繞島・山房山・偶來市場</span>
+          </div>
+          <div class="day-body">
+            <div>
+              <div class="slot"><div class="slot-label">上午</div>
+                <ul><li>09:00 從 VENTIMO 酒店出發 → 11:30 前 山房山樂園</li><li>13:30 離開</li></ul></div>
+              <div class="slot"><div class="slot-label">下午</div>
+                <ul><li>14:30 西歸浦偶來市場</li><li>15:30 離開 → 17:00 回飯店</li></ul></div>
+              <span class="tag blue">滿足商會（帶魚）</span><span class="tag blue">Bon 本豬</span>
+              <div class="drive"><strong>車程</strong><br/>50分/37km · 45分/27km · 1h10/43km</div>
+            </div>
+            <img class="day-photo" src="assets/scene-jeju-coast.png" alt="繞島" />
+          </div>
+        </article>
+
+        <article class="day-card" data-editable="day6">
+          <div class="day-head" style="background:var(--d6)">
+            <span class="num">DAY 6</span>
+            <span class="meta">7/9（四）<br/>蓮洞商圈・亂打秀</span>
+          </div>
+          <div class="day-body">
+            <div>
+              <div class="slot"><div class="slot-label">白天</div>
+                <ul><li>從 VENTIMO 酒店出發 → 東門市場（8號出口近夜市）</li><li>七星購物街・中央地下街</li><li>AKKOMI（9、10 出口）可試吃、會中文</li><li>推薦：橘子乾、巧克力片</li></ul></div>
+              <div class="slot"><div class="slot-label">晚上</div><ul><li>亂打秀（可安排）</li></ul></div>
+            </div>
+            <img class="day-photo" src="assets/hallabong-mascot.png" alt="蓮洞" />
+          </div>
+        </article>
+
+        <article class="day-card" data-editable="day7">
+          <div class="day-head" style="background:var(--d7)">
+            <span class="num">DAY 7</span>
+            <span class="meta">7/10（五）<br/>咸德海灘・落火祭</span>
+          </div>
+          <div class="day-body">
+            <div>
+              <span class="tag">Flowave 已預約</span><span class="tag green">已付 5 萬韓元</span>
+              <div class="slot"><div class="slot-label">白天</div>
+                <ul><li>10:00 從 VENTIMO 酒店出發・咸德海灘咖啡廳巡禮</li><li>大蒜麵包・倫敦貝果博物館</li><li>15:00 回飯店休息 2h</li></ul></div>
+              <div class="slot"><div class="slot-label">晚上</div>
+                <ul><li>18:00 咖啡廳晚餐 / Flowave 落火祭</li></ul></div>
+            </div>
+            <img class="day-photo" src="assets/food-garlic-bread.png" alt="大蒜麵包" />
+          </div>
+        </article>
+
+        <article class="day-card" data-editable="day8">
+          <div class="day-head" style="background:var(--d8)">
+            <span class="num">DAY 8</span>
+            <span class="meta">7/11（六）<br/>環島・還車返程</span>
+          </div>
+          <div class="day-body">
+            <div>
+              <span class="tag blue">亂打秀可排</span>
+              <div class="slot"><div class="slot-label">上午</div>
+                <ul><li>11:00 從 VENTIMO 酒店退房・環島晃晃</li></ul></div>
+              <div class="slot"><div class="slot-label">傍晚</div>
+                <ul><li>19:00 加油 → 20:00 機場還車</li><li>LJ763 22:15 起飛 → 00:15 抵達 T1</li></ul></div>
+            </div>
+            <img class="day-photo" src="assets/scene-jeju-coast.png" alt="返程" />
+          </div>
+        </article>
+      </div>
+
+      <aside class="sidebar">
+        <div id="countdownAlert" class="countdown-alert" style="display:none;"></div>
+        <div class="side-card active">
+          <div class="side-head purple">行程快速總覽</div>
+          <div class="side-body">
+            <div class="overview-item"><span class="dot" style="background:var(--d1)">1</span>抵達・租車・熟成到</div>
+            <div class="overview-item"><span class="dot" style="background:var(--d2)">2</span>史努比・城邑民俗村</div>
+            <div class="overview-item"><span class="dot" style="background:var(--d3)">3</span>9.81・神話主題公園</div>
+            <div class="overview-item"><span class="dot" style="background:var(--d4)">4</span>牛島・城山日出峰</div>
+            <div class="overview-item"><span class="dot" style="background:var(--d5)">5</span>山房山・偶來市場</div>
+            <div class="overview-item"><span class="dot" style="background:var(--d6)">6</span>蓮洞商圈・亂打秀</div>
+            <div class="overview-item"><span class="dot" style="background:var(--d7)">7</span>咸德・落火祭</div>
+            <div class="overview-item"><span class="dot" style="background:var(--d8)">8</span>環島・還車返程</div>
+          </div>
+        </div>
+        <div class="side-card active">
+          <div class="side-head orange">自駕路線地圖</div>
+          <div class="side-body" style="padding: 12px;">
+            <div class="map-controls">
+              <button class="map-btn active" onclick="filterMapDay('all')">全部</button>
+              <button class="map-btn" onclick="filterMapDay(1)">D1</button>
+              <button class="map-btn" onclick="filterMapDay(2)">D2</button>
+              <button class="map-btn" onclick="filterMapDay(3)">D3</button>
+              <button class="map-btn" onclick="filterMapDay(4)">D4</button>
+              <button class="map-btn" onclick="filterMapDay(5)">D5</button>
+              <button class="map-btn" onclick="filterMapDay(6)">D6</button>
+              <button class="map-btn" onclick="filterMapDay(7)">D7</button>
+              <button class="map-btn" onclick="filterMapDay(8)">D8</button>
+            </div>
+            <div id="map" style="height: 300px; border-radius: 16px; border: 1px solid #f2e3d5; position: relative; z-index: 1;"></div>
+            <div class="no-print" style="font-size: 10px; color: #8c7d6f; margin-top: 8px; line-height: 1.4; display: flex; align-items: flex-start; gap: 4px;">
+              <span>💡</span>
+              <span>提示：地圖採用 Google Maps 圖資。點擊地圖景點標記彈出的視窗中，可一鍵開啟 Naver Map 進行韓國汽車自駕導航。</span>
+            </div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-head orange">小提醒</div>
+          <div class="side-body">
+            <ul class="tips" data-editable="tips">
+              <li>入境前完成韓國網路入境申辦</li>
+              <li>必帶：暈船藥、摩托車國際駕照、護照</li>
+              <li>牛島買船票需護照</li>
+              <li>雨天備室內方案（神話公園、地下街）</li>
+              <li>大型超市 E-MART 每月約兩天公休</li>
+            </ul>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-head orange">機場退稅</div>
+          <div class="side-body">
+            <ul class="tips" data-editable="tax-refund">
+              <li>5 號出口右轉</li>
+              <li>16 登機口對面領退稅</li>
+              <li>免稅精品 20 登機口領取</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="side-card no-print" id="weatherCard">
+          <div class="side-head purple">☀️ 濟州即時天氣預報</div>
+          <div class="side-body" style="padding: 14px;">
+            <div id="weatherContent">
+              <!-- 骨架加載動畫 -->
+              <div class="weather-skeleton">
+                <div class="skeleton-line" style="width: 60%; height: 24px; margin: 8px auto 12px auto; border-radius: 4px;"></div>
+                <div class="skeleton-line" style="width: 80%; height: 16px; margin: 0 auto 8px auto; border-radius: 4px;"></div>
+                <div class="skeleton-line" style="width: 100%; height: 36px; margin-top: 16px; border-radius: 6px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-card" id="restaurantCard">
+          <div class="side-head purple">🍽️ 餐廳預約與提醒</div>
+          <div class="side-body" style="padding: 14px;">
+            <!-- 開啟通知授權按鈕 -->
+            <button id="notiAuthBtn" class="noti-btn no-print" onclick="requestNotiPermission()">🔔 開啟餐廳提醒功能</button>
+          <p class="no-print" style="font-size:12px;line-height:1.6;margin:8px 0;color:var(--muted)">預約採韓國時間。網頁提醒需保持頁面開啟，背景執行可能延遲。也可以匯入手機行事曆。</p>
+          <button class="noti-btn no-print" onclick="exportBookingCalendar()">📅 匯出預約行事曆 (.ics)</button>
+            <!-- 預訂清單容器 -->
+            <div id="restaurantListContainer" class="restaurant-list">
+              <!-- JS 動態生成項目 -->
+            </div>
+
+            <!-- 新增預訂表單 -->
+            <div class="add-booking-box no-print" style="margin-top: 16px; border-top: 1px dashed var(--border-color); padding-top: 14px;">
+              <h4 style="font-size: 12.5px; margin-bottom: 10px; color: var(--purple);">➕ 新增預約餐廳</h4>
+              <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                <select id="bookingDay" style="flex: 1.2; padding: 6px; font-size: 12px; border: 1.5px solid var(--border-color); border-radius: 8px; font-family: inherit; background: #fffbf7;">
+                  <option value="1">Day 1</option>
+                  <option value="2">Day 2</option>
+                  <option value="3">Day 3</option>
+                  <option value="4">Day 4</option>
+                  <option value="5">Day 5</option>
+                  <option value="6">Day 6</option>
+                  <option value="7">Day 7</option>
+                  <option value="8">Day 8</option>
+                </select>
+              <input type="time" id="bookingTime" aria-label="韓國當地預約時間" required style="flex:1.8;min-width:0;padding:6px;font-size:12px;border:1.5px solid var(--border-color);border-radius:8px;font-family:inherit;background:#fffbf7" />
+              </div>
+              <input type="text" id="bookingName" placeholder="餐廳名稱" style="width: 100%; padding: 6px; font-size: 12px; border: 1.5px solid var(--border-color); border-radius: 8px; margin-bottom: 8px; font-family: inherit; background: #fffbf7;" />
+              <input type="text" id="bookingMemo" placeholder="備註 (如：已付訂金)" style="width: 100%; padding: 6px; font-size: 12px; border: 1.5px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; font-family: inherit; background: #fffbf7;" />
+
+              <div style="display: flex; gap: 8px;">
+                <button class="save-btn" onclick="saveNewBooking()" style="flex: 2; padding: 6px 12px; font-size: 11.5px; border-radius: 8px; font-family: inherit;">儲存預約</button>
+                <button class="cancel-btn" onclick="triggerTestBooking()" style="flex: 1.2; padding: 6px 4px; font-size: 11px; border-radius: 8px; white-space: nowrap; font-family: inherit;" title="10秒後測試系統通知">立即測試</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="bottom">
+      <div class="section-title">必吃美食推薦</div>
+      <div class="food-row" data-editable="food">
+        <div class="food-item"><img src="assets/food-black-pork.png" alt="" /><span>黑豬肉燒肉</span></div>
+        <div class="food-item"><img src="assets/food-abalone.png" alt="" /><span>鮑魚粥</span></div>
+        <div class="food-item"><img src="assets/food-garlic-bread.png" alt="" /><span>大蒜麵包</span></div>
+        <div class="food-item"><img src="assets/hallabong-mascot.png" alt="" /><span>濟州柑橘</span></div>
+        <div class="food-item"><img src="assets/scene-jeju-coast.png" alt="" /><span>帶魚・海鮮</span></div>
+      </div>
+
+      <div class="points-grid">
+        <div class="info-card" data-editable="ventimo">
+          <h3>VENTIMO 附近採買</h3>
+          <ul>
+            <li>CU 便利商店：飯店 1 樓隔壁，24h</li>
+            <li>中型超市：步行 3 分，蓮洞 290 巷 Mart</li>
+            <li>E-MART 新濟州店：車程 12 分，大採購首選</li>
+          </ul>
+        </div>
+        <div class="info-card" data-editable="highlights">
+          <h3>行程小重點</h3>
+          <div class="check-grid">
+            <div class="check-item">自駕彈性高</div>
+            <div class="check-item">熟成到已預約</div>
+            <div class="check-item">Flowave 已預約</div>
+            <div class="check-item">牛島需護照</div>
+            <div class="check-item">大蒜麵包 Day 4/7</div>
+            <div class="check-item">亂打秀 Day 6/8</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="closing">
+        <img src="assets/hallabong-mascot.png" alt="吉祥物" />
+        <div class="bubble" data-editable="closing">一起出發去濟州島吧！</div>
+      </div>
+
+      <div class="version-badge">
+        <span id="version-info"></span>
+      </div>
+    </section>
+  </div>
+
+  <!-- 編輯彈窗 -->
+  <div class="edit-overlay" id="editOverlay">
+    <div class="edit-modal">
+      <h3 id="modalTitle">編輯</h3>
+      <div id="modalBody"></div>
+      <div class="edit-actions">
+        <button class="cancel-btn" onclick="closeModal()">取消</button>
+        <button class="save-btn" onclick="saveEdit()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toastNotification" class="toast-notification no-print">
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- 分享行程確認彈窗 -->
+  <div class="edit-overlay" id="shareConfirmOverlay">
+    <div class="edit-modal" style="max-width: 420px; text-align: center; padding: 28px;">
+      <div style="font-size: 40px; margin-bottom: 16px;">📥</div>
+      <h3 class="share-confirm-title">偵測到分享行程！</h3>
+      <p style="font-size: 13.5px; line-height: 1.6; margin-bottom: 20px; text-align: left;">
+        這是來自家人的專屬行程分享。是否要載入此行程並應用到您的裝置？<br/>
+        <span style="color: #e53935; font-size: 12.5px; display: block; margin-top: 8px;">⚠️ 注意：載入後將會套用分享的內容，您目前的本地修改將會被覆蓋。</span>
+      </p>
+      <div class="edit-actions" style="justify-content: center; gap: 12px;">
+        <button class="cancel-btn" onclick="closeShareConfirm(false)">取消</button>
+        <button class="save-btn" style="background: var(--purple-grad);" onclick="closeShareConfirm(true)">確定載入</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="jeju-data.js"></script>
+  <script>
+    // 自動顯示最後更新日期時間（以瀏覽器本地時區呈現）
+    (function() {
+      var el = document.getElementById('version-info');
+      if (!el) return;
+      // 使用 build timestamp，每次匯出 PNG 或載入時自動更新
+      var now = new Date();
+      var pad = function(n) { return n < 10 ? '0' + n : n; };
+      var ts = now.getFullYear() + '/' +
+               pad(now.getMonth() + 1) + '/' +
+               pad(now.getDate()) + ' ' +
+               pad(now.getHours()) + ':' +
+               pad(now.getMinutes());
+      el.textContent = '最後更新：' + ts;
+    })();
+
+    // ====== 可編輯行程功能 ======
+    (function() {
+      'use strict';
+
+      var STORAGE_KEY = 'jeju-itinerary-edits';
+      var editMode = false;
+      var currentField = null;
+      let editingValue;
+      var originalDayPhotos = {
+        day1: 'assets/scene-jeju-coast.png',
+        day2: 'assets/scene-snoopy.png',
+        day3: 'assets/scene-jeju-coast.png',
+        day4: 'assets/food-black-pork.png',
+        day5: 'assets/scene-jeju-coast.png',
+        day6: 'assets/hallabong-mascot.png',
+        day7: 'assets/food-garlic-bread.png',
+        day8: 'assets/scene-jeju-coast.png'
+      };
+      var tempUploadedPhoto = null;
+
+      // 原始內容備份
+      var originalData = {
+        title: '濟州島 8天7夜行程攻略',
+        subtitle: '2026/7/4（六）～7/11（六）・自駕遊・VENTIMO・輕鬆放電之旅',
+        flight: {
+          depart: { label: '去程 TW688', time: '7/4 14:25→17:30' },
+          return: { label: '回程 LJ763', time: '7/11 22:15→00:15' }
+        },
+        tips: [
+          '入境前完成韓國網路入境申辦',
+          '必帶：暈船藥、摩托車國際駕照、護照',
+          '牛島買船票需護照',
+          '雨天備室內方案（神話公園、地下街）',
+          '大型超市 E-MART 每月約兩天公休'
+        ],
+        'tax-refund': [
+          '5 號出口右轉',
+          '16 登機口對面領退稅',
+          '免稅精品 20 登機口領取'
+        ],
+        ventimo: [
+          'CU 便利商店：飯店 1 樓隔壁，24h',
+          '中型超市：步行 3 分，蓮洞 290 巷 Mart',
+          'E-MART 新濟州店：車程 12 分，大採購首選'
+        ],
+        highlights: [
+          '自駕彈性高',
+          '熟成到已預約',
+          'Flowave 已預約',
+          '牛島需護照',
+          '大蒜麵包 Day 4/7',
+          '亂打秀 Day 6/8'
+        ],
+        closing: '一起出發去濟州島吧！',
+        day1: {
+          date: '7/4（六）',
+          title: '抵達・租車・熟成到',
+          tags: [
+            { text: '已預約晚餐', type: '' }
+          ],
+          slots: [
+            { label: '上午', items: ['10:40 機場接送', '11:40 桃園 T1・德威 TW688', '14:25 起飛 — 17:30 抵達（2h05m）'] },
+            { label: '傍晚', items: ['18:30 租車', '19:30 VENTIMO Check-in'] },
+            { label: '晚餐', items: ['20:30 熟成到（已預約）', '車程 5 分 / 1.7km'] }
+          ],
+          drive: ''
+        },
+        day2: {
+          date: '7/5（日）',
+          title: '史努比・城邑民俗村',
+          tags: [],
+          slots: [
+            { label: '上午', items: ['09:00 從 VENTIMO 酒店出發 → 10:00 史努比花園（9:00–19:00）'] },
+            { label: '午餐', items: ['園內用餐'] },
+            { label: '下午', items: ['14:00 離開 → 14:30 城邑民俗村', '免費中文導覽約 40 分', '16:00 回飯店'] },
+            { label: '晚上', items: ['超市採買'] }
+          ],
+          drive: '40分/30km · 20分/13km · 50分/35km'
+        },
+        day3: {
+          date: '7/6（一）',
+          title: '9.81 Park・神話主題公園',
+          tags: [],
+          slots: [
+            { label: '上午', items: ['09:00 從 VENTIMO 酒店出發 → 09:30 9.81 Park', '11:30 離開'] },
+            { label: '午餐', items: ['12:00 神話主題公園商業街'] },
+            { label: '下午', items: ['17:00 離開 → 18:00 回飯店'] }
+          ],
+          drive: '21分/18km · 13分/13km · 35分/29km'
+        },
+        day4: {
+          date: '7/7（二）',
+          title: '牛島・城山日出峰',
+          tags: [
+            { text: '帶護照', type: 'green' },
+            { text: '暈船藥', type: '' }
+          ],
+          slots: [
+            { label: '上午', items: ['08:30 從 VENTIMO 酒店出發（1h/46km）', '買船票・填表・船行 15 分', '10:00 前到牛島租車'] },
+            { label: '午餐', items: ['Pungwon 風園漢拏山炒飯', '黑豬肉主菜後炒成飯'] },
+            { label: '下午', items: ['14:00 離開牛島 → 城山日出峰', '15:30 回飯店（1h10m）'] },
+            { label: '晚上', items: ['超市購物・晚餐'] }
+          ],
+          drive: ''
+        },
+        day5: {
+          date: '7/8（三）',
+          title: '繞島・山房山・偶來市場',
+          tags: [
+            { text: '滿足商會（帶魚）', type: 'blue' },
+            { text: 'Bon 本豬', type: 'blue' }
+          ],
+          slots: [
+            { label: '上午', items: ['09:00 從 VENTIMO 酒店出發 → 11:30 前 山房山樂園', '13:30 離開'] },
+            { label: '下午', items: ['14:30 西歸浦偶來市場', '15:30 離開 → 17:00 回飯店'] }
+          ],
+          drive: '50分/37km · 45分/27km · 1h10/43km'
+        },
+        day6: {
+          date: '7/9（四）',
+          title: '蓮洞商圈・亂打秀',
+          tags: [],
+          slots: [
+            { label: '白天', items: ['從 VENTIMO 酒店出發 → 東門市場（8號出口近夜市）', '七星購物街・中央地下街', 'AKKOMI（9、10 出口）可試吃、會中文', '推薦：橘子乾、巧克力片'] },
+            { label: '晚上', items: ['亂打秀（可安排）'] }
+          ],
+          drive: ''
+        },
+        day7: {
+          date: '7/10（五）',
+          title: '咸德海灘・落火祭',
+          tags: [
+            { text: 'Flowave 已預約', type: '' },
+            { text: '已付 5 萬韓元', type: 'green' }
+          ],
+          slots: [
+            { label: '白天', items: ['10:00 從 VENTIMO 酒店出發・咸德海灘咖啡廳巡禮', '大蒜麵包・倫敦貝果博物館', '15:00 回飯店休息 2h'] },
+            { label: '晚上', items: ['18:00 咖啡廳晚餐 / Flowave 落火祭'] }
+          ],
+          drive: ''
+        },
+        day8: {
+          date: '7/11（六）',
+          title: '環島・還車返程',
+          tags: [
+            { text: '亂打秀可排', type: 'blue' }
+          ],
+          slots: [
+            { label: '上午', items: ['11:00 從 VENTIMO 酒店退房・環島晃晃'] },
+            { label: '傍晚', items: ['19:00 加油 → 20:00 機場還車', 'LJ763 22:15 起飛 → 00:15 抵達 T1'] }
+          ],
+          drive: ''
+        },
+        food: [
+          { name: '黑豬肉燒肉', img: 'assets/food-black-pork.png' },
+          { name: '鮑魚粥', img: 'assets/food-abalone.png' },
+          { name: '大蒜麵包', img: 'assets/food-garlic-bread.png' },
+          { name: '濟州柑橘', img: 'assets/hallabong-mascot.png' },
+          { name: '帶魚・海鮮', img: 'assets/scene-jeju-coast.png' }
+        ]
+      };
+
+      var fieldLabels = {
+        title: '主標題',
+        restaurants: '餐廳預約',
+        startDate: '出發日期',
+        subtitle: '副標題',
+        flight: '航班資訊',
+        tips: '小提醒',
+        'tax-refund': '機場退稅資訊',
+        ventimo: 'VENTIMO 附近採買',
+        highlights: '行程小重點',
+        closing: '結尾訊息',
+        day1: 'DAY 1 行程',
+        day2: 'DAY 2 行程',
+        day3: 'DAY 3 行程',
+        day4: 'DAY 4 行程',
+        day5: 'DAY 5 行程',
+        day6: 'DAY 6 行程',
+        day7: 'DAY 7 行程',
+        day8: 'DAY 8 行程',
+        'github-token': 'GitHub 存取 Token',
+        food: '必吃美食推薦'
+      };
+
+      // === 圖片壓縮與輔助函數 ===
+      function compressImage(file, callback) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var img = new Image();
+          img.onload = function() {
+            var canvas = document.createElement('canvas');
+            var maxLen = 800;
+            var width = img.width;
+            var height = img.height;
+
+            if (width > maxLen || height > maxLen) {
+              if (width > height) {
+                height = Math.round((height * maxLen) / width);
+                width = maxLen;
+              } else {
+                width = Math.round((width * maxLen) / height);
+                height = maxLen;
+              }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            var compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+            callback(compressedBase64);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      window.handleDayPhotoUpload = function(input) {
+        if (input.files && input.files[0]) {
+          compressImage(input.files[0], function(base64) {
+            tempUploadedPhoto = base64;
+            document.getElementById('photoPreviewImg').src = base64;
+            document.getElementById('photoResetBtn').style.display = 'block';
+          });
+        }
+      };
+
+      window.resetDayPhoto = function() {
+        tempUploadedPhoto = null;
+        var field = currentField;
+        document.getElementById('photoPreviewImg').src = originalDayPhotos[field] || 'assets/scene-jeju-coast.png';
+        document.getElementById('photoResetBtn').style.display = 'none';
+      };
+
+      window.handleFoodSelectChange = function(select) {
+        var thumb = select.parentElement.parentElement.parentElement.querySelector('.food-edit-thumb');
+        if (select.value === 'upload') {
+          select.nextElementSibling.click();
+        } else if (select.value && select.value !== 'upload') {
+          if (thumb) thumb.src = select.value;
+        }
+      };
+
+      window.handleFoodPhotoUpload = function(input) {
+        if (input.files && input.files[0]) {
+          var select = input.previousElementSibling;
+          var thumb = input.parentElement.parentElement.parentElement.querySelector('.food-edit-thumb');
+          compressImage(input.files[0], function(base64) {
+            var customOption = Array.from(select.options).find(function(opt) {
+              return opt.text === '📷 已上傳自訂圖片';
+            });
+
+            if (customOption) {
+              customOption.value = base64;
+              customOption.selected = true;
+            } else {
+              var opt = document.createElement('option');
+              opt.value = base64;
+              opt.text = '📷 已上傳自訂圖片';
+              opt.selected = true;
+              select.insertBefore(opt, select.options[select.options.length - 1]);
+            }
+
+            if (thumb) thumb.src = base64;
+          });
+        }
+      };
+
+      // === 歷史數據自動升級 ===
+      function upgradeLegacyEdits(edits) {
+
+
+        // Day 2
+        if (edits.day2 && edits.day2.slots) {
+          edits.day2.slots.forEach(function(slot) {
+            if (slot.label === '上午' && slot.items) {
+              slot.items.forEach(function(item, idx) {
+                if (item.indexOf('09:00 出發 →') === 0) {
+                  slot.items[idx] = item.replace('09:00 出發 →', '09:00 從 VENTIMO 酒店出發 →');
+
+                }
+              });
+            }
+          });
+        }
+        // Day 3
+        if (edits.day3 && edits.day3.slots) {
+          edits.day3.slots.forEach(function(slot) {
+            if (slot.label === '上午' && slot.items) {
+              slot.items.forEach(function(item, idx) {
+                if (item.indexOf('09:00 出發 →') === 0) {
+                  slot.items[idx] = item.replace('09:00 出發 →', '09:00 從 VENTIMO 酒店出發 →');
+
+                }
+              });
+            }
+          });
+        }
+        // Day 4
+        if (edits.day4 && edits.day4.slots) {
+          edits.day4.slots.forEach(function(slot) {
+            if (slot.label === '上午' && slot.items) {
+              slot.items.forEach(function(item, idx) {
+                if (item.indexOf('08:30 出發') === 0 && item.indexOf('VENTIMO') === -1) {
+                  slot.items[idx] = item.replace('08:30 出發', '08:30 從 VENTIMO 酒店出發');
+
+                }
+              });
+            }
+          });
+        }
+        // Day 5
+        if (edits.day5 && edits.day5.slots) {
+          edits.day5.slots.forEach(function(slot) {
+            if (slot.label === '上午' && slot.items) {
+              slot.items.forEach(function(item, idx) {
+                if (item.indexOf('09:00 出發 →') === 0) {
+                  slot.items[idx] = item.replace('09:00 出發 →', '09:00 從 VENTIMO 酒店出發 →');
+
+                }
+              });
+            }
+          });
+        }
+        // Day 6
+        if (edits.day6 && edits.day6.slots) {
+          edits.day6.slots.forEach(function(slot) {
+            if (slot.label === '白天' && slot.items) {
+              if (slot.items.length > 0 && slot.items[0].indexOf('東門市場') === 0) {
+                slot.items[0] = '從 VENTIMO 酒店出發 → ' + slot.items[0];
+
+              }
+            }
+          });
+        }
+        // Day 7
+        if (edits.day7 && edits.day7.slots) {
+          edits.day7.slots.forEach(function(slot) {
+            if (slot.label === '白天' && slot.items) {
+              slot.items.forEach(function(item, idx) {
+                if (item.indexOf('10:00 出發') === 0 && item.indexOf('VENTIMO') === -1) {
+                  slot.items[idx] = item.replace('10:00 出發', '10:00 從 VENTIMO 酒店出發');
+
+                }
+              });
+            }
+          });
+        }
+        // Day 8
+        if (edits.day8 && edits.day8.slots) {
+          edits.day8.slots.forEach(function(slot) {
+            if (slot.label === '上午' && slot.items) {
+              slot.items.forEach(function(item, idx) {
+                if (item.indexOf('環島晃晃・11:00 退房') === 0) {
+                  slot.items[idx] = '11:00 從 VENTIMO 酒店退房・環島晃晃';
+
+                }
+              });
+            }
+          });
+        }
+
+
+        return edits;
+      }
+
+      // === 工具函數 ===
+      const J = window.Jeju;
+      let stored = null;
+      let state = { version: 2, base: {}, draft: {}, pending: false };
+      let latest = {};
+      let readOnly = false;
+      let syncBusy = false;
+
+      function restoreState() {
+        try {
+          stored = localStorage.getItem(STORAGE_KEY);
+          if (!stored) return;
+          const saved = JSON.parse(stored);
+          if (saved?.version === 2) {
+            J.validate(saved.base);
+            J.validate(saved.draft);
+            state = saved;
+          } else {
+            // Earlier versions mixed local edits and the last downloaded fields.
+            state.draft = upgradeLegacyEdits(J.validate(saved));
+          }
+          latest = state.base;
+        } catch (err) {
+          readOnly = true;
+          alert('無法讀取本機行程，原資料已保留。請先匯出備份，再檢查瀏覽器儲存權限或行程格式。');
+        }
+      }
+
+      function persist(next) {
+        try {
+          if (readOnly) throw new Error('請先備份並檢查本機資料。');
+          if (localStorage.getItem(STORAGE_KEY) !== stored) throw new Error('另一分頁已更新行程，請重新整理後再試。');
+          const json = JSON.stringify(next);
+          localStorage.setItem(STORAGE_KEY, json);
+          stored = json;
+          state = next;
+          updateResetBtn();
+          return true;
+        } catch (err) {
+          alert('本機未儲存。' + (err.name === 'QuotaExceededError' ? '空間不足，請縮小圖片或先匯出備份。' : err.message));
+          return false;
+        }
+      }
+
+      function getSavedEdits() {
+        return { ...state.base, ...state.draft };
+      }
+
+      function saveToStorage(changes, replace = false) {
+        const draft = replace ? {} : { ...state.draft };
+        for (const [key, value] of Object.entries(changes)) {
+          if (J.same(value, state.base[key])) delete draft[key];
+          else draft[key] = value;
+        }
+        return persist({ ...state, draft });
+      }
+
+      function updateResetBtn() {
+        const count = Object.keys(state.draft).length;
+        document.getElementById('resetBtn').disabled = !count;
+        const btn = document.getElementById('syncBtn');
+        btn.disabled = syncBusy || readOnly || !count;
+        btn.textContent = syncBusy ? '⏳ 同步中…' : count ? '☁️ 同步到 GitHub（' + count + '）' : '☁️ 無待同步修改';
+      }
+
+      function renderChanges(before) {
+        const edits = getSavedEdits();
+        const keys = new Set([...Object.keys(before), ...Object.keys(edits)]);
+        for (const key of keys) {
+          if (Object.hasOwn(originalData, key) && !J.same(before[key], edits[key])) {
+            applyFieldEdit(key, edits[key] ?? originalData[key]);
+          }
+        }
+        updateResetBtn();
+        updateTripDates();
+        updateBookingListUI();
+      }
+
+      function loadBackup(data) {
+        const before = getSavedEdits();
+        if (!saveToStorage(J.validate(data), true)) return false;
+        renderChanges(before);
+        showToast('已載入行程，尚未變更 GitHub。');
+        return true;
+      }
+
+      function applyFieldEdit(field, value) {
+        var el = document.querySelector('[data-editable="' + field + '"]');
+        if (!el) return;
+
+        if (/^day\d+$/.test(field)) {
+          // 1. 更新 day-head
+          var metaEl = el.querySelector('.day-head .meta');
+          if (metaEl) {
+            metaEl.innerHTML = escapeHtml(value.date) + '<br/>' + escapeHtml(value.title);
+          }
+
+          // 更新主圖
+          var imgEl = el.querySelector('.day-photo');
+          if (imgEl) {
+            imgEl.src = value.photo || originalDayPhotos[field] || 'assets/scene-jeju-coast.png';
+          }
+
+          // 2. 更新 day-body
+          var bodyEl = el.querySelector('.day-body');
+          if (bodyEl) {
+            var contentDiv = bodyEl.querySelector(':scope > div');
+            if (contentDiv) {
+              contentDiv.innerHTML = ''; // 清空
+
+              // 渲染 tags
+              if (value.tags && value.tags.length > 0) {
+                value.tags.forEach(function(tag) {
+                  var tagSpan = document.createElement('span');
+                  tagSpan.className = 'tag' + (tag.type ? ' ' + tag.type : '');
+                  tagSpan.textContent = tag.text;
+                  contentDiv.appendChild(tagSpan);
+                });
+              }
+
+              // 渲染 slots
+              if (value.slots && value.slots.length > 0) {
+                value.slots.forEach(function(slot) {
+                  var slotDiv = document.createElement('div');
+                  slotDiv.className = 'slot';
+
+                  var labelDiv = document.createElement('div');
+                  labelDiv.className = 'slot-label';
+
+                  var svgHtml = '';
+                  if (slot.label === '上午') {
+                    svgHtml = '<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M2 16h20M5 16l2-10h10l2 10" stroke="#e85d4a" stroke-width="2"/></svg> ';
+                  } else if (slot.label === '傍晚') {
+                    svgHtml = '<svg class="icon" viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="18" height="12" rx="2" stroke="#e85d4a" stroke-width="2"/><path d="M8 8V6a4 4 0 018 0v2" stroke="#e85d4a" stroke-width="2"/></svg> ';
+                  } else if (slot.label === '晚餐' || slot.label === '午餐') {
+                    svgHtml = '<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 10h16v8H4z M8 10V7h8v3" stroke="#e85d4a" stroke-width="2"/></svg> ';
+                  }
+
+                  labelDiv.innerHTML = svgHtml + escapeHtml(slot.label);
+                  slotDiv.appendChild(labelDiv);
+
+                  var ul = document.createElement('ul');
+                  if (slot.items && slot.items.length > 0) {
+                    slot.items.forEach(function(item) {
+                      var li = document.createElement('li');
+                      li.textContent = item;
+                      ul.appendChild(li);
+                    });
+                  }
+                  slotDiv.appendChild(ul);
+                  contentDiv.appendChild(slotDiv);
+                });
+              }
+
+              // 渲染 drive
+              if (value.drive) {
+                var driveDiv = document.createElement('div');
+                driveDiv.className = 'drive';
+                driveDiv.innerHTML = '<strong>車程</strong><br/>' + escapeHtml(value.drive);
+                contentDiv.appendChild(driveDiv);
+              }
+            }
+          }
+
+          // 3. 更新側邊欄總覽
+          var dayNum = field.replace('day', '');
+          var overviewItems = document.querySelectorAll('.overview-item');
+          overviewItems.forEach(function(item) {
+            var dot = item.querySelector('.dot');
+            if (dot && dot.textContent.trim() === dayNum) {
+              item.innerHTML = '';
+              item.appendChild(dot);
+              item.appendChild(document.createTextNode(value.title));
+            }
+          });
+          // 重新繪製地圖以反映最新編輯內容
+          if (typeof map !== 'undefined' && map) {
+            renderMapDay(currentActiveDay);
+          }
+          return;
+        }
+
+        switch(field) {
+          case 'title':
+          case 'subtitle':
+          case 'closing':
+            el.textContent = value;
+            break;
+          case 'flight':
+            var rows = el.querySelectorAll('.flight-row');
+            if (rows[0]) {
+              rows[0].children[0].textContent = value.depart.label;
+              rows[0].children[1].textContent = value.depart.time;
+            }
+            if (rows[1]) {
+              rows[1].children[0].textContent = value.return.label;
+              rows[1].children[1].textContent = value.return.time;
+            }
+            break;
+          case 'tips':
+          case 'tax-refund':
+            var ul = el;
+            ul.innerHTML = '';
+            value.forEach(function(txt) {
+              var li = document.createElement('li');
+              li.textContent = txt;
+              ul.appendChild(li);
+            });
+            break;
+          case 'ventimo':
+            var list = el.querySelector('ul');
+            if (list) {
+              list.innerHTML = '';
+              value.forEach(function(txt) {
+                var li = document.createElement('li');
+                li.textContent = txt;
+                list.appendChild(li);
+              });
+            }
+            break;
+          case 'highlights':
+            var grid = el.querySelector('.check-grid');
+            if (grid) {
+              grid.innerHTML = '';
+              value.forEach(function(txt) {
+                var div = document.createElement('div');
+                div.className = 'check-item';
+                div.textContent = txt;
+                grid.appendChild(div);
+              });
+            }
+            break;
+          case 'food':
+            el.innerHTML = '';
+            value.forEach(function(item) {
+              var itemDiv = document.createElement('div');
+              itemDiv.className = 'food-item';
+
+              var img = document.createElement('img');
+              img.src = item.img;
+              img.alt = item.name;
+
+              var span = document.createElement('span');
+              span.textContent = item.name;
+
+              itemDiv.appendChild(img);
+              itemDiv.appendChild(span);
+              el.appendChild(itemDiv);
+            });
+            break;
+        }
+      }
+
+      // === 編輯模式切換 ===
+      window.toggleEditMode = function() {
+        editMode = !editMode;
+        document.body.classList.toggle('edit-mode', editMode);
+        document.getElementById('editToggle').classList.toggle('active', editMode);
+      };
+
+      // === 重置功能 ===
+      window.resetEdits = function() {
+        if (syncBusy || !confirm('捨棄本機尚未同步的修改，還原為最近取得的共用行程？')) return;
+        const before = getSavedEdits();
+        if (persist({ version: 2, base: latest, draft: {}, pending: state.pending })) renderChanges(before);
+      };
+
+      // === Modal 操作 ===
+      function openModal(field) {
+        currentField = field;
+        editingValue = getSavedEdits()[field];
+        var overlay = document.getElementById('editOverlay');
+        var title = document.getElementById('modalTitle');
+        var body = document.getElementById('modalBody');
+
+        title.textContent = '編輯「' + fieldLabels[field] + '」';
+        body.innerHTML = '';
+
+        var edits = getSavedEdits();
+        var current = edits[field] ?? originalData[field];
+
+        if (/^day\d+$/.test(field)) {
+          var dayData = current;
+          var html = '';
+
+          // 日期與標題
+          html += '<div class="edit-day-header" style="display:flex; gap:12px; margin-bottom:16px;">' +
+            '<div class="edit-field" style="flex: 1;">' +
+            '<label>日期（調整整趟行程）</label>' +
+            '<input type="date" id="editDayDate" value="' + dateForDay(Number(field.slice(3))).toISOString().slice(0, 10) + '" />' +
+            '</div>' +
+            '<div class="edit-field" style="flex: 2;">' +
+              '<label>本日重點主題</label>' +
+              '<input type="text" id="editDayTitle" value="' + escapeHtml(dayData.title) + '" />' +
+            '</div>' +
+          '</div>';
+
+          // 標籤編輯
+          html += '<div class="edit-field" style="margin-bottom:20px;">' +
+            '<label>標籤 (Tags)</label>' +
+            '<div id="editDayTagsContainer" style="display:flex; flex-direction:column; gap:8px; margin-bottom:8px;">';
+          (dayData.tags || []).forEach(function(tag) {
+            html += '<div class="edit-tag-item" style="display:flex; gap:8px; align-items:center;">' +
+              '<input type="text" placeholder="標籤文字" value="' + escapeHtml(tag.text) + '" style="flex:2;" />' +
+              '<select style="flex:1; padding:10px; border:2px solid #ecd9c8; border-radius:12px; font-family:inherit; background:#fffbf7;">' +
+                '<option value=""' + (tag.type === '' ? ' selected' : '') + '>預設顏色</option>' +
+                '<option value="green"' + (tag.type === 'green' ? ' selected' : '') + '>綠色</option>' +
+                '<option value="blue"' + (tag.type === 'blue' ? ' selected' : '') + '>藍色</option>' +
+              '</select>' +
+              '<button class="remove-item" onclick="this.parentElement.remove()" style="width:32px; height:32px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer;">×</button>' +
+            '</div>';
+          });
+          html += '</div>' +
+            '<button class="add-item-btn" type="button" onclick="addDayTagItem()" style="font-size:12px; padding:6px 12px; width:auto;">＋ 新增標籤</button>' +
+          '</div>';
+
+          // 時段編輯
+          html += '<div class="edit-field">' +
+            '<label>行程時段 (Slots)</label>' +
+            '<div id="editDaySlotsContainer" style="display:flex; flex-direction:column; gap:16px; margin-bottom:12px;">';
+
+          (dayData.slots || []).forEach(function(slot) {
+            html += '<div class="edit-slot-group" style="border: 1px solid #f2e3d5; padding: 14px; border-radius: 16px; background:#faf6f2; position:relative;">' +
+              '<button class="remove-item" onclick="this.parentElement.remove()" style="position:absolute; top:10px; right:10px; width:28px; height:28px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer;" title="刪除時段">×</button>' +
+              '<div style="width:75%; margin-bottom:10px;">' +
+                '<label style="font-size:11px; color:var(--muted); font-weight:bold; margin-bottom:4px; display:block;">時段名稱</label>' +
+                '<input type="text" class="slot-label-input" value="' + escapeHtml(slot.label) + '" placeholder="例如: 上午, 下午, 晚餐..." style="padding:8px 12px; border-radius:8px;" />' +
+              '</div>' +
+              '<label style="font-size:11px; color:var(--muted); font-weight:bold; margin-bottom:4px; display:block;">時段內行程項目</label>' +
+              '<div class="slot-items-container" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">';
+
+              (slot.items || []).forEach(function(item) {
+                html += '<div style="display:flex; gap:6px; align-items:center;">' +
+                  '<input type="text" class="slot-item-input" value="' + escapeHtml(item) + '" placeholder="行程內容..." style="padding:8px 12px; border-radius:8px; flex:1;" />' +
+                  '<button class="remove-item" onclick="this.parentElement.remove()" style="width:24px; height:24px; font-size:14px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer;">×</button>' +
+                '</div>';
+              });
+
+              html += '</div>' +
+              '<button class="add-item-btn" type="button" onclick="addSlotActivityItem(this)" style="font-size:11px; padding:6px; border-radius:8px; color:#7b5ea7; border-color:#d5c3ea;">＋ 新增行程項目</button>' +
+            '</div>';
+          });
+
+          html += '</div>' +
+            '<button class="add-item-btn" type="button" onclick="addDaySlotGroup()" style="border-color:#7b5ea7; color:#7b5ea7;">＋ 新增時段</button>' +
+          '</div>';
+
+          // 車程資訊
+          html += '<div class="edit-field" style="margin-top:16px;">' +
+            '<label>車程資訊 (Drive)</label>' +
+            '<input type="text" id="editDayDrive" value="' + escapeHtml(dayData.drive || '') + '" placeholder="例如: 30分/20km · 15分/10km" />' +
+          '</div>';
+
+          // 圖片上傳資訊
+          tempUploadedPhoto = dayData.photo || null;
+          var currentPhotoSrc = tempUploadedPhoto || originalDayPhotos[field] || 'assets/scene-jeju-coast.png';
+
+          html += '<div class="edit-field" style="margin-top:16px;">' +
+            '<label>卡片主圖片</label>' +
+            '<div id="photoPreviewContainer" class="image-upload-preview">' +
+            '<img id="photoPreviewImg" src="' + escapeHtml(currentPhotoSrc) + '" />' +
+              '<div class="image-upload-actions">' +
+                '<button type="button" class="primary" onclick="document.getElementById(\'dayPhotoFileInput\').click()">📷 上傳圖片</button>' +
+                '<button type="button" id="photoResetBtn" class="danger" style="display:' + (tempUploadedPhoto ? 'block' : 'none') + ';" onclick="resetDayPhoto()">❌ 還原預設圖</button>' +
+              '</div>' +
+            '</div>' +
+            '<div id="photoDragArea" class="image-upload-area" onclick="document.getElementById(\'dayPhotoFileInput\').click()">' +
+              '<div style="font-size: 24px; opacity:0.6;">📥</div>' +
+              '<div style="font-size:12px; font-weight:bold; color:var(--muted);">點擊或拖曳圖片到此處上傳</div>' +
+              '<div style="font-size:10px; color:#aaa;">(支援 JPG/PNG，將自動在前端進行高清品質壓縮)</div>' +
+            '</div>' +
+            '<input type="file" id="dayPhotoFileInput" accept="image/*" style="display:none;" onchange="handleDayPhotoUpload(this)" />' +
+          '</div>';
+
+          body.innerHTML = html;
+
+          // 綁定拖曳上傳事件
+          setTimeout(function() {
+            var dragArea = document.getElementById('photoDragArea');
+            if (dragArea) {
+              dragArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                dragArea.classList.add('drag-over');
+              });
+              dragArea.addEventListener('dragleave', function(e) {
+                dragArea.classList.remove('drag-over');
+              });
+              dragArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                dragArea.classList.remove('drag-over');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                  var file = e.dataTransfer.files[0];
+                  compressImage(file, function(base64) {
+                    tempUploadedPhoto = base64;
+                    document.getElementById('photoPreviewImg').src = base64;
+                    document.getElementById('photoResetBtn').style.display = 'block';
+                  });
+                }
+              });
+            }
+          }, 50);
+
+          // 顯示 modal
+          overlay.style.display = 'flex';
+          requestAnimationFrame(function() {
+            overlay.classList.add('show');
+          });
+
+          // 自動聚焦第一個 input
+          setTimeout(function() {
+            var firstInput = body.querySelector('input, textarea');
+            if (firstInput) firstInput.focus();
+          }, 100);
+          return;
+        }
+
+        var edits = getSavedEdits();
+        var current;
+        if (field === 'github-token') {
+          current = localStorage.getItem('jeju-github-token') || '';
+        } else {
+          current = field === 'subtitle' ? document.querySelector('.subtitle').textContent : edits[field] ?? originalData[field];
+        }
+
+        switch(field) {
+          case 'github-token':
+            body.innerHTML = '<div class="edit-field">' +
+              '<label>GitHub Personal Access Token (PAT)</label>' +
+              '<input type="password" id="editTokenInput" placeholder="請貼上您的 ghp_ 開頭 Token..." value="' + escapeHtml(current || '') + '" />' +
+              '<div style="font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.4;">' +
+                '請填入具備此 repository 寫入權限 (Contents: Read and Write) 的 Fine-grained Token 或 Classic Token。<br/>' +
+                '此 Token 僅保存在您本機的瀏覽器中，不會傳送給任何第三方。' +
+              '</div>' +
+              '</div>';
+            break;
+          case 'title':
+          case 'subtitle':
+          case 'closing':
+            body.innerHTML = '<div class="edit-field">' +
+              '<label>' + fieldLabels[field] + '</label>' +
+              '<input type="text" id="editInput" value="' + escapeHtml(current) + '" />' +
+              '</div>' + (field === 'subtitle' ?
+                '<div class="edit-field"><label for="tripStartDate">出發日期（連動八天行程與韓國時間預約）</label>' +
+                '<input type="date" id="tripStartDate" value="' + tripStart.toISOString().slice(0, 10) + '" /></div>' : '');
+            break;
+          case 'flight':
+            const flightRows = document.querySelectorAll('.flight-row');
+            current = {
+              depart: { label: current.depart.label, time: flightRows[0].children[1].textContent },
+              return: { label: current.return.label, time: flightRows[1].children[1].textContent }
+            };
+            body.innerHTML = '<div class="edit-field">' +
+              '<label>去程航班</label>' +
+              '<input type="text" id="editFlightDL" value="' + escapeHtml(current.depart.label) + '" />' +
+              '</div>' +
+              '<div class="edit-field">' +
+              '<label>去程時間</label>' +
+              '<input type="text" id="editFlightDT" value="' + escapeHtml(current.depart.time) + '" />' +
+              '</div>' +
+              '<div class="edit-field">' +
+              '<label>回程航班</label>' +
+              '<input type="text" id="editFlightRL" value="' + escapeHtml(current.return.label) + '" />' +
+              '</div>' +
+              '<div class="edit-field">' +
+              '<label>回程時間</label>' +
+              '<input type="text" id="editFlightRT" value="' + escapeHtml(current.return.time) + '" />' +
+              '</div>';
+            break;
+          case 'tips':
+          case 'tax-refund':
+          case 'ventimo':
+          case 'highlights':
+            var items = Array.isArray(current) ? current : [];
+            var listHtml = '<div id="editListContainer">';
+            items.forEach(function(item) {
+              listHtml += '<div class="edit-list-item">' +
+                '<input type="text" value="' + escapeHtml(item) + '" />' +
+                '<button class="remove-item" onclick="removeListItem(this)" title="刪除">×</button>' +
+                '</div>';
+            });
+            listHtml += '</div>' +
+              '<button class="add-item-btn" onclick="addListItem()">＋ 新增項目</button>';
+            body.innerHTML = listHtml;
+            break;
+          case 'food':
+            var items = Array.isArray(current) ? current : [];
+            var html = '<div id="editFoodContainer" style="display:flex; flex-direction:column; gap:12px; margin-bottom:12px;">';
+            items.forEach(function(item) {
+              var isCustomImg = item.img && item.img.indexOf('data:image/') === 0;
+              html += '<div class="edit-food-item" style="display:flex; gap:8px; align-items:center; background:#faf6f2; padding:8px; border-radius:12px; border:1px solid #f2e3d5;">' +
+                '<img src="' + escapeHtml(item.img) + '" style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid #ecd9c8;" class="food-edit-thumb" />' +
+                '<div style="display:flex; flex-direction:column; flex:1; gap:4px;">' +
+                  '<input type="text" placeholder="美食名稱" value="' + escapeHtml(item.name) + '" style="padding:6px 10px; font-size:12px;" />' +
+                  '<div style="display:flex; gap:6px; align-items:center;">' +
+                    '<select onchange="handleFoodSelectChange(this)" style="flex:1; padding:6px; border:2px solid #ecd9c8; border-radius:8px; font-family:inherit; font-size:11px; background:#fff;">' +
+                      '<option value="assets/food-black-pork.png"' + (item.img === 'assets/food-black-pork.png' ? ' selected' : '') + '>黑豬肉燒肉圖</option>' +
+                      '<option value="assets/food-abalone.png"' + (item.img === 'assets/food-abalone.png' ? ' selected' : '') + '>鮑魚粥圖</option>' +
+                      '<option value="assets/food-garlic-bread.png"' + (item.img === 'assets/food-garlic-bread.png' ? ' selected' : '') + '>大蒜麵包圖</option>' +
+                      '<option value="assets/hallabong-mascot.png"' + (item.img === 'assets/hallabong-mascot.png' ? ' selected' : '') + '>濟州柑橘圖</option>' +
+                      '<option value="assets/scene-jeju-coast.png"' + (item.img === 'assets/scene-jeju-coast.png' ? ' selected' : '') + '>帶魚海鮮圖</option>' +
+                      '<option value="assets/scene-snoopy.png"' + (item.img === 'assets/scene-snoopy.png' ? ' selected' : '') + '>史努比花園圖</option>' +
+                      (isCustomImg ? '<option value="' + escapeHtml(item.img) + '" selected>📷 已上傳自訂圖片</option>' : '') +
+                      '<option value="upload">📷 上傳自訂圖片...</option>' +
+                    '</select>' +
+                    '<input type="file" accept="image/*" style="display:none;" onchange="handleFoodPhotoUpload(this)" />' +
+                    '<button type="button" onclick="this.previousElementSibling.click()" style="padding:4px 8px; font-size:11px; border-radius:6px; cursor:pointer; background:#fff; border:1px solid #ecd9c8;">📷 上傳</button>' +
+                  '</div>' +
+                '</div>' +
+                '<button class="remove-item" onclick="this.parentElement.remove()" style="width:28px; height:28px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer; font-size:16px;">×</button>' +
+                '</div>';
+            });
+            html += '</div>' +
+              '<button class="add-item-btn" type="button" onclick="addFoodItem()">＋ 新增美食</button>';
+            body.innerHTML = html;
+            break;
+        }
+
+        // 顯示 modal
+        overlay.style.display = 'flex';
+        requestAnimationFrame(function() {
+          overlay.classList.add('show');
+        });
+
+        // 自動聚焦第一個 input
+        setTimeout(function() {
+          var firstInput = body.querySelector('input, textarea');
+          if (firstInput) firstInput.focus();
+        }, 100);
+      }
+
+      window.addDayTagItem = function() {
+        var container = document.getElementById('editDayTagsContainer');
+        var div = document.createElement('div');
+        div.className = 'edit-tag-item';
+        div.style.display = 'flex';
+        div.style.gap = '8px';
+        div.style.alignItems = 'center';
+        div.innerHTML = '<input type="text" placeholder="標籤文字" value="" style="flex:2;" />' +
+          '<select style="flex:1; padding:10px; border:2px solid #ecd9c8; border-radius:12px; font-family:inherit; background:#fffbf7;">' +
+            '<option value="">預設顏色</option>' +
+            '<option value="green">綠色</option>' +
+            '<option value="blue">藍色</option>' +
+          '</select>' +
+          '<button class="remove-item" onclick="this.parentElement.remove()" style="width:32px; height:32px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer;">×</button>';
+        container.appendChild(div);
+        div.querySelector('input').focus();
+      };
+
+      window.addSlotActivityItem = function(btn) {
+        var container = btn.previousElementSibling;
+        var div = document.createElement('div');
+        div.style.display = 'flex';
+        div.style.gap = '6px';
+        div.style.alignItems = 'center';
+        div.innerHTML = '<input type="text" class="slot-item-input" value="" placeholder="行程內容..." style="padding:8px 12px; border-radius:8px; flex:1;" />' +
+          '<button class="remove-item" onclick="this.parentElement.remove()" style="width:24px; height:24px; font-size:14px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer;">×</button>';
+        container.appendChild(div);
+        div.querySelector('input').focus();
+      };
+
+      window.addDaySlotGroup = function() {
+        var container = document.getElementById('editDaySlotsContainer');
+        var div = document.createElement('div');
+        div.className = 'edit-slot-group';
+        div.style.cssText = 'border: 1px solid #f2e3d5; padding: 14px; border-radius: 16px; background:#faf6f2; position:relative;';
+        div.innerHTML = '<button class="remove-item" onclick="this.parentElement.remove()" style="position:absolute; top:10px; right:10px; width:28px; height:28px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer;" title="刪除時段">×</button>' +
+          '<div style="width:75%; margin-bottom:10px;">' +
+            '<label style="font-size:11px; color:var(--muted); font-weight:bold; margin-bottom:4px; display:block;">時段名稱</label>' +
+            '<input type="text" class="slot-label-input" value="" placeholder="例如: 上午, 下午..." style="padding:8px 12px; border-radius:8px;" />' +
+          '</div>' +
+          '<label style="font-size:11px; color:var(--muted); font-weight:bold; margin-bottom:4px; display:block;">時段內行程項目</label>' +
+          '<div class="slot-items-container" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">' +
+            '<div style="display:flex; gap:6px; align-items:center;">' +
+              '<input type="text" class="slot-item-input" value="" placeholder="行程內容..." style="padding:8px 12px; border-radius:8px; flex:1;" />' +
+              '<button class="remove-item" onclick="this.parentElement.remove()" style="width:24px; height:24px; font-size:14px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer;">×</button>' +
+            '</div>' +
+          '</div>' +
+          '<button class="add-item-btn" type="button" onclick="addSlotActivityItem(this)" style="font-size:11px; padding:6px; border-radius:8px; color:#7b5ea7; border-color:#d5c3ea;">＋ 新增行程項目</button>';
+        container.appendChild(div);
+        div.querySelector('.slot-label-input').focus();
+      };
+
+      window.closeModal = function() {
+        var overlay = document.getElementById('editOverlay');
+        overlay.classList.remove('show');
+        setTimeout(function() {
+          overlay.style.display = 'none';
+        }, 250);
+        currentField = null;
+      };
+
+      window.saveEdit = function() {
+        if (!currentField) return;
+        var edits = getSavedEdits();
+        if (!J.same(edits[currentField], editingValue) &&
+            !confirm('編輯期間這個欄位已更新，確定要用目前輸入的內容取代嗎？')) return;
+        var value;
+
+        if (/^day\d+$/.test(currentField)) {
+          var date = document.getElementById('editDayDate').value.trim();
+          var title = document.getElementById('editDayTitle').value.trim();
+          var drive = document.getElementById('editDayDrive').value.trim();
+
+          var tagElements = document.querySelectorAll('#editDayTagsContainer .edit-tag-item');
+          var tags = [];
+          tagElements.forEach(function(el) {
+            var text = el.querySelector('input').value.trim();
+            var type = el.querySelector('select').value;
+            if (text) {
+              tags.push({ text: text, type: type });
+            }
+          });
+
+          var slotElements = document.querySelectorAll('#editDaySlotsContainer .edit-slot-group');
+          var slots = [];
+          slotElements.forEach(function(el) {
+            var label = el.querySelector('.slot-label-input').value.trim();
+            var itemInputs = el.querySelectorAll('.slot-items-container .slot-item-input');
+            var items = [];
+            itemInputs.forEach(function(inp) {
+              var itemVal = inp.value.trim();
+              if (itemVal) items.push(itemVal);
+            });
+            if (label || items.length > 0) {
+              slots.push({ label: label, items: items });
+            }
+          });
+
+          value = {
+            date: date,
+            title: title,
+            tags: tags,
+            slots: slots,
+            drive: drive,
+            photo: tempUploadedPhoto
+          };
+        } else {
+          switch(currentField) {
+            case 'title':
+            case 'subtitle':
+            case 'closing':
+              value = document.getElementById('editInput').value.trim();
+              break;
+            case 'github-token':
+              var val = document.getElementById('editTokenInput').value.trim();
+              if (val) {
+                localStorage.setItem('jeju-github-token', val);
+                if (Object.keys(state.draft).length && confirm('Token 已儲存。要把本機修改同步到 GitHub 嗎？')) performGitHubSync(val);
+              } else {
+                localStorage.removeItem('jeju-github-token');
+                alert('Token 已從本機清除。');
+              }
+              break;
+            case 'flight':
+              value = {
+                depart: {
+                  label: document.getElementById('editFlightDL').value.trim(),
+                  time: document.getElementById('editFlightDT').value.trim()
+                },
+                return: {
+                  label: document.getElementById('editFlightRL').value.trim(),
+                  time: document.getElementById('editFlightRT').value.trim()
+                }
+              };
+              break;
+            case 'tips':
+            case 'tax-refund':
+            case 'ventimo':
+            case 'highlights':
+              var inputs = document.querySelectorAll('#editListContainer input');
+              value = [];
+              inputs.forEach(function(inp) {
+                var v = inp.value.trim();
+                if (v) value.push(v);
+              });
+              break;
+            case 'food':
+              var itemElements = document.querySelectorAll('#editFoodContainer .edit-food-item');
+              value = [];
+              itemElements.forEach(function(el) {
+                var name = el.querySelector('input').value.trim();
+                var img = el.querySelector('select').value;
+                if (name) {
+                  value.push({ name: name, img: img });
+                }
+              });
+              break;
+          }
+        }
+
+        if (value !== undefined) {
+          const changes = { [currentField]: value };
+          if (currentField === 'subtitle' || /^day[1-8]$/.test(currentField) || currentField === 'flight') {
+            const year = tripStart.getUTCFullYear();
+            const raw = currentField === 'subtitle' ? value : currentField.startsWith('day') ? value.date : value.depart.time;
+            const picker = document.getElementById('tripStartDate');
+            let chosen = picker && picker.value !== picker.defaultValue ? J.parseDate(picker.value) : J.parseDate(raw, year);
+            if (currentField.startsWith('day')) {
+              if (!chosen) return showToast('請選擇有效的行程日期。');
+              chosen = J.dateAt(chosen, 2 - Number(currentField.slice(3)));
+            }
+            if (chosen && chosen.getTime() !== tripStart.getTime()) changes.startDate = chosen.toISOString().slice(0,10);
+            if (!chosen && currentField === 'subtitle' && J.parseDate(edits.subtitle)) {
+              changes.startDate = tripStart.toISOString().slice(0,10);
+            }
+          }
+          if (!saveToStorage(changes)) return;
+          renderChanges(edits);
+        }
+        closeModal();
+      };
+
+      window.addListItem = function() {
+        var container = document.getElementById('editListContainer');
+        var div = document.createElement('div');
+        div.className = 'edit-list-item';
+        div.innerHTML = '<input type="text" value="" placeholder="輸入新項目..." />' +
+          '<button class="remove-item" onclick="removeListItem(this)" title="刪除">×</button>';
+        container.appendChild(div);
+        div.querySelector('input').focus();
+      };
+
+      window.removeListItem = function(btn) {
+        var item = btn.parentElement;
+        item.remove();
+      };
+
+      window.addFoodItem = function() {
+        var container = document.getElementById('editFoodContainer');
+        var div = document.createElement('div');
+        div.className = 'edit-food-item';
+        div.style.cssText = 'display:flex; gap:8px; align-items:center; background:#faf6f2; padding:8px; border-radius:12px; border:1px solid #f2e3d5;';
+        div.innerHTML = '<img src="assets/food-black-pork.png" style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid #ecd9c8;" class="food-edit-thumb" />' +
+          '<div style="display:flex; flex-direction:column; flex:1; gap:4px;">' +
+            '<input type="text" placeholder="美食名稱" value="" style="padding:6px 10px; font-size:12px;" />' +
+            '<div style="display:flex; gap:6px; align-items:center;">' +
+              '<select onchange="handleFoodSelectChange(this)" style="flex:1; padding:6px; border:2px solid #ecd9c8; border-radius:8px; font-family:inherit; font-size:11px; background:#fff;">' +
+                '<option value="assets/food-black-pork.png">黑豬肉燒肉圖</option>' +
+                '<option value="assets/food-abalone.png">鮑魚粥圖</option>' +
+                '<option value="assets/food-garlic-bread.png">大蒜麵包圖</option>' +
+                '<option value="assets/hallabong-mascot.png">濟州柑橘圖</option>' +
+                '<option value="assets/scene-jeju-coast.png">帶魚海鮮圖</option>' +
+                '<option value="assets/scene-snoopy.png">史努比花園圖</option>' +
+                '<option value="upload">📷 上傳自訂圖片...</option>' +
+              '</select>' +
+              '<input type="file" accept="image/*" style="display:none;" onchange="handleFoodPhotoUpload(this)" />' +
+              '<button type="button" onclick="this.previousElementSibling.click()" style="padding:4px 8px; font-size:11px; border-radius:6px; cursor:pointer; background:#fff; border:1px solid #ecd9c8;">📷 上傳</button>' +
+            '</div>' +
+          '</div>' +
+          '<button class="remove-item" onclick="this.parentElement.remove()" style="width:28px; height:28px; border-radius:50%; border:none; background:#fee; color:#e53935; cursor:pointer; font-size:16px;">×</button>';
+        container.appendChild(div);
+        div.querySelector('input').focus();
+      };
+
+      window.exportItineraryData = function() {
+        var edits = readOnly && stored ? stored : JSON.stringify(getSavedEdits());
+        if (!edits || edits === '{}') {
+          if (!confirm('您目前尚未編輯任何行程內容，確定要匯出預設的行程檔案嗎？')) {
+            return;
+          }
+          edits = '{}';
+        }
+        downloadFile(edits, 'application/json', 'jeju_itinerary_export.json');
+      };
+
+      function downloadFile(content, type, filename) {
+        var blob = new Blob([content], { type });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      window.triggerImportData = function() {
+        document.getElementById('importFileInput').click();
+      };
+
+      window.importItineraryData = function(e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(evt) {
+          try {
+            const data = J.validate(JSON.parse(evt.target.result));
+            if (confirm('載入備份並取代尚未同步的本機修改？')) loadBackup(data);
+          } catch (err) {
+            alert('匯入失敗，原行程已保留。' + err.message);
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      };
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      // === 事件綁定 ===
+      document.addEventListener('click', function(e) {
+        if (!editMode) return;
+        var target = e.target.closest('[data-editable]');
+        if (!target) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openModal(target.getAttribute('data-editable'));
+      });
+
+      // ESC 關閉 modal
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      // 點擊遮罩關閉
+      document.getElementById('editOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+      });
+
+      window.syncToGitHub = function() {
+        var token = localStorage.getItem('jeju-github-token');
+        if (!token) {
+          showGitHubTokenModal();
+          return;
+        }
+        performGitHubSync(token);
+      };
+
+      window.showGitHubTokenSettings = showGitHubTokenModal;
+      function showGitHubTokenModal() {
+        openModal('github-token');
+      }
+
+      const contentsUrl = 'https://api.github.com/repos/kuoyuan111/jeju-2026-itinerary/contents/itinerary-data.json';
+
+      async function readGitHub(token) {
+        const headers = { Accept: 'application/vnd.github+json' };
+        if (token) headers.Authorization = 'Bearer ' + token;
+        const res = await fetch(contentsUrl + '?ref=main', { headers, cache: 'no-store', signal: AbortSignal.timeout(15000) });
+        if (!res.ok) throw new Error('無法讀取 main 上的行程（HTTP ' + res.status + '）。');
+        const file = await res.json();
+        if (!file.sha) throw new Error('無法取得遠端行程版本，已停止同步。');
+        let data;
+        if (file.encoding === 'base64' && file.content) {
+          data = JSON.parse(safeAtob(file.content));
+        } else if (file.encoding === 'none') {
+          // Large photo backups require a raw read. The PUT is still conditional on the original SHA.
+          const raw = await fetch(contentsUrl + '?ref=main', {
+            headers: { ...headers, Accept: 'application/vnd.github.raw+json' },
+            cache: 'no-store', signal: AbortSignal.timeout(20000)
+          });
+          if (!raw.ok) throw new Error('無法取得完整的遠端行程，已停止同步。');
+          data = await raw.json();
+        } else throw new Error('無法取得行程內容，已停止同步。');
+        return { sha: file.sha, data: J.validate(data) };
+      }
+
+      async function performGitHubSync(token) {
+        if (syncBusy || !Object.keys(state.draft).length) return;
+        syncBusy = true;
+        updateResetBtn();
+        try {
+          await initialLoad;
+          const snapshot = state;
+          const { sha, data } = await readGitHub(token);
+          if (snapshot !== state || localStorage.getItem(STORAGE_KEY) !== stored) {
+            throw new Error('同步時本機行程已變更，請確認後再試。');
+          }
+          latest = data;
+          const { result, conflicts } = J.merge(snapshot, data);
+          if (conflicts.length) {
+            const labels = conflicts.map(key => fieldLabels[key] || key).join('、');
+            const discard = confirm('同步已暫停，雙方都修改了「' + labels + '」。\n確定：改用這些欄位的遠端版本，保留其他本機修改。\n取消：保留本機版本，可先匯出備份。');
+            if (discard) {
+              const draft = { ...state.draft };
+              conflicts.forEach(key => delete draft[key]);
+              const before = getSavedEdits();
+              if (persist(J.refresh({ ...state, draft }, data))) renderChanges(before);
+            }
+            return;
+          }
+          if (!J.same(data, result)) {
+            const response = await fetch(contentsUrl, {
+              method: 'PUT',
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                message: 'Update Jeju itinerary via web interface',
+                content: safeBtoa(JSON.stringify(result)), sha, branch: 'main'
+              })
+            });
+            if (response.status === 409) throw new Error('寫入前遠端又有更新，本機修改已保留，請再同步一次。');
+            if (!response.ok) throw new Error('GitHub 寫入失敗（HTTP ' + response.status + '），請確認檔案大小及 Token 權限。');
+          }
+          // A later edit made while the PUT was in flight must remain a draft.
+          const before = getSavedEdits();
+          const sent = { ...snapshot.base, ...snapshot.draft };
+          const draft = {};
+          for (const key of Object.keys(before)) {
+            if (!J.same(before[key], sent[key]) && !J.same(before[key], result[key])) draft[key] = before[key];
+          }
+          latest = result;
+          if (!persist({ version: 2, base: result, draft, pending: true })) {
+            alert('GitHub 已有這份行程，但本機記錄未更新。請重新整理後確認。');
+            return;
+          }
+          renderChanges(before);
+          alert('GitHub 已同步。' + (Object.keys(draft).length ? '同步期間新增的修改仍保留在本機。' : '網站部署可能需要幾分鐘。'));
+        } catch (err) {
+          alert('同步未完成。' + err.message);
+        } finally {
+          syncBusy = false;
+          updateResetBtn();
+        }
+      }
+
+      async function loadRemoteEdits() {
+        try {
+          const response = await fetch('itinerary-data.json', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          let remote = J.validate(await response.json());
+          // A Pages deployment may still serve the version before the last write.
+          const waiting = state.pending && !J.same(state.base, remote);
+          if (waiting) remote = (await readGitHub()).data;
+          latest = remote;
+          const before = getSavedEdits();
+          const next = J.refresh(state, remote);
+          next.pending = waiting;
+          if (readOnly || !persist(next)) state = next;
+          renderChanges(before);
+        } catch (err) {
+          if (location.protocol !== 'file:') showToast('無法更新遠端行程，顯示本機版本。');
+        }
+      }
+
+      window.toggleDropdown = function(e) {
+        e.stopPropagation();
+        var dropdown = document.getElementById('manageDropdown');
+        if (dropdown) dropdown.classList.toggle('active');
+      };
+
+      document.addEventListener('click', function() {
+        var dropdown = document.getElementById('manageDropdown');
+        if (dropdown) dropdown.classList.remove('active');
+      });
+
+      // ====== 地圖邏輯 (Leaflet) ======
+      var map, markerGroup, lineGroup;
+      var currentActiveDay = 'all';
+
+      // 景點經緯度與搜尋名稱對照表 (點位資料庫)
+      var placeDictionary = [
+        { name: '濟州國際機場', search: '제주국제공항', lat: 33.5113, lng: 126.4930, keywords: ['濟州國際機場', '機場', '제주국제공항'] },
+        { name: 'VENTIMO 飯店', search: '벤티모 호텔', lat: 33.4890, lng: 126.4851, keywords: ['VENTIMO', '벤티모', '飯店', '酒店', '退房'] },
+        { name: '熟成到 (老衡店)', search: '숙성도 노형점', lat: 33.4839, lng: 126.4795, keywords: ['熟成到', '숙성도'] },
+        { name: '史努比花園', search: '스누피가든', lat: 33.4542, lng: 126.7791, keywords: ['史努比花園', '史努比', '스누피가든'] },
+        { name: '城邑民俗村', search: '성읍민속마을', lat: 33.3838, lng: 126.7995, keywords: ['城邑民俗村', '民俗村', '성읍민속마을'] },
+        { name: '9.81 Park', search: '9.81 파크', lat: 33.3643, lng: 126.3576, keywords: ['9.81 Park', '9.81 파크', '9.81'] },
+        { name: '神話主題公園', search: '신화테麻파크', lat: 33.3061, lng: 126.3154, keywords: ['神話主題公園', '神話公園', '神話', '신화테마파크', '신화테麻파크'] },
+        { name: '城山港 (牛島渡輪)', search: '성산항', lat: 33.4733, lng: 126.9328, keywords: ['城山港', '성산항'] },
+        { name: '牛島', search: '우도', lat: 33.5065, lng: 126.9538, keywords: ['牛島', '우도'] },
+        { name: '城山日出峰', search: '성산일출봉', lat: 33.4590, lng: 126.9421, keywords: ['城山日出峰', '日出峰', '성산일출봉'] },
+        { name: '山房山樂園', search: '산방산랜드', lat: 33.2438, lng: 126.3142, keywords: ['山房山樂園', '山房山', '산방산랜드'] },
+        { name: '西歸浦偶來市場', search: '서귀포매일올레시장', lat: 33.2501, lng: 126.5645, keywords: ['西歸浦偶來市場', '偶來市場', '서귀포매일올레시장'] },
+        { name: '東門市場', search: '동문재래시장', lat: 33.5126, lng: 126.5283, keywords: ['東門市場', '東門', '동문재래시장'] },
+        { name: '濟州亂打秀劇場', search: '제주난타극장', lat: 33.5042, lng: 126.5410, keywords: ['亂打秀', '난타'] },
+        { name: '咸德海灘', search: '함덕해수욕장', lat: 33.5430, lng: 126.6682, keywords: ['咸德海灘', '咸德', '함덕해수욕장'] },
+        { name: 'Flowave 落火祭', search: '플로우웨이브', lat: 33.5398, lng: 126.6710, keywords: ['Flowave', '落火祭', '落火', '플로우웨이브'] }
+      ];
+
+      var mapData = {
+        1: { color: '#e85d4a' },
+        2: { color: '#3d8fd4' },
+        3: { color: '#f5a623' },
+        4: { color: '#5cb85c' },
+        5: { color: '#9b6fd4' },
+        6: { color: '#e87aab' },
+        7: { color: '#f07840' },
+        8: { color: '#4a9fd8' }
+      };
+
+      // 動態從 DOM 的行程中提取景點點位
+      function getDayPointsFromDom(dayNum) {
+        var card = document.querySelector('[data-editable="day' + dayNum + '"]');
+        if (!card) return [];
+
+        var points = [];
+        var lis = card.querySelectorAll('.day-body ul li');
+        lis.forEach(function(li) {
+          var text = li.textContent || '';
+          var matches = [];
+
+          placeDictionary.forEach(function(place) {
+            place.keywords.forEach(function(kw) {
+              var idx = -1;
+              while ((idx = text.indexOf(kw, idx + 1)) !== -1) {
+                matches.push({
+                  place: place,
+                  start: idx,
+                  end: idx + kw.length
+                });
+              }
+            });
+          });
+
+          // 過濾重疊的匹配（優先保留較長的匹配，長度相同則以先出現者優先）
+          matches.sort(function(a, b) {
+            var lenA = a.end - a.start;
+            var lenB = b.end - b.start;
+            if (lenA !== lenB) return lenB - lenA;
+            return a.start - b.start;
+          });
+
+          var selected = [];
+          matches.forEach(function(m) {
+            var overlap = selected.some(function(s) {
+              return !(m.end <= s.start || m.start >= s.end);
+            });
+            if (!overlap) {
+              selected.push(m);
+            }
+          });
+
+          // 排序 (依出現在句子中的先後順序)
+          selected.sort(function(a, b) {
+            return a.start - b.start;
+          });
+
+          selected.forEach(function(s) {
+            var lastPt = points[points.length - 1];
+            // 避免完全相鄰的重複點，但若中間有隔其他景點則允許重複（以反映真實繞道）
+            if (!lastPt || lastPt.name !== s.place.name) {
+              points.push({
+                name: s.place.name,
+                search: s.place.search,
+                lat: s.place.lat,
+                lng: s.place.lng
+              });
+            }
+          });
+        });
+
+        return points;
+      }
+
+      function getDayInfoFromDom(dayNum) {
+        var el = document.querySelector('[data-editable="day' + dayNum + '"]');
+        if (!el) return null;
+
+        var title = '';
+        var metaEl = el.querySelector('.day-head .meta');
+        if (metaEl) {
+          var htmlParts = metaEl.innerHTML.split(/<br\s*\/?>/i);
+          title = htmlParts[1] ? htmlParts[1].trim() : (metaEl.textContent || '');
+        }
+
+        var descList = [];
+        var slots = el.querySelectorAll('.slot');
+        slots.forEach(function(slot) {
+          var labelEl = slot.querySelector('.slot-label');
+          var labelText = labelEl ? labelEl.textContent.trim() : '';
+
+          var items = [];
+          var lis = slot.querySelectorAll('ul li');
+          lis.forEach(function(li) {
+            items.push(li.textContent.trim());
+          });
+
+          if (labelText || items.length > 0) {
+            descList.push('<strong>' + escapeHtml(labelText) + '</strong>: ' + items.map(escapeHtml).join(', '));
+          }
+        });
+
+        return {
+          title: title || ('DAY ' + dayNum),
+          desc: descList.length > 0 ? descList.join('<br/>') : '暫無行程內容'
+        };
+      }
+
+      function initItineraryMap() {
+        var mapContainer = document.getElementById('map');
+        if (!mapContainer) return;
+        if (!window.L) {
+          mapContainer.textContent = '地圖暫時無法載入，仍可查看每日行程。';
+          return;
+        }
+
+        map = L.map('map', {
+          center: [33.38, 126.63],
+          zoom: 10,
+          zoomControl: true
+        });
+
+        L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=zh-TW&x={x}&y={y}&z={z}', {
+          attribution: '&copy; <a href="https://www.google.com/maps">Google Maps</a>',
+          maxZoom: 20
+        }).addTo(map);
+
+        markerGroup = L.featureGroup().addTo(map);
+        lineGroup = L.featureGroup().addTo(map);
+
+        renderMapDay('all');
+      }
+
+      window.filterMapDay = function(day) {
+        currentActiveDay = day;
+
+        var buttons = document.querySelectorAll('.map-btn');
+        buttons.forEach(function(btn) {
+          btn.classList.remove('active');
+        });
+
+        var activeBtn = Array.from(buttons).find(function(btn) {
+          var onclickVal = btn.getAttribute('onclick');
+          return onclickVal && (onclickVal.indexOf("'" + day + "'") !== -1 || onclickVal.indexOf("(" + day + ")") !== -1);
+        });
+        if (activeBtn) activeBtn.classList.add('active');
+
+        renderMapDay(day);
+      };
+
+      function renderMapDay(day) {
+        if (!map) return;
+        markerGroup.clearLayers();
+        lineGroup.clearLayers();
+
+        var bounds = [];
+
+        if (day === 'all') {
+          var allLatLngs = [];
+          Object.keys(mapData).forEach(function(d) {
+            var dayInfo = mapData[d];
+            var dayLatLngs = [];
+            var domInfo = getDayInfoFromDom(d) || { title: 'DAY ' + d, desc: '' };
+
+            var points = getDayPointsFromDom(d);
+            points.forEach(function(pt) {
+              var latlng = [pt.lat, pt.lng];
+              dayLatLngs.push(latlng);
+              allLatLngs.push(latlng);
+              bounds.push(latlng);
+
+              var markerHtml = '<div style="background-color:' + dayInfo.color + '; width:22px; height:22px; border-radius:50%; border:2px solid #fff; display:flex; align-items:center; justify-content:center; color:#fff; font-size:10px; font-weight:bold; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">' + d + '</div>';
+
+              var icon = L.divIcon({
+                html: markerHtml,
+                className: 'custom-div-icon',
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+              });
+
+              var naverUrl = 'https://map.naver.com/v5/search/' + encodeURIComponent(pt.search || pt.name);
+              var marker = L.marker(latlng, { icon: icon }).addTo(markerGroup);
+              var popupContent = '<div style="font-family: inherit; line-height: 1.4; padding: 2px;">' +
+                '<strong>DAY ' + d + ' - ' + pt.name + '</strong><br/>' +
+                '<span style="font-size:11px; color:#666; display:block; margin-bottom:6px;">本日重點: ' + domInfo.title + '</span>' +
+                '<a href="' + naverUrl + '" target="_blank" class="naver-popup-btn">🟢 喚起 Naver 導航</a>' +
+                '</div>';
+              marker.bindPopup(popupContent);
+            });
+
+            if (dayLatLngs.length > 1) {
+              L.polyline(dayLatLngs, {
+                color: dayInfo.color,
+                weight: 4,
+                opacity: 0.8,
+                dashArray: '5, 5'
+              }).addTo(lineGroup);
+            }
+          });
+
+          if (allLatLngs.length > 1) {
+            L.polyline(allLatLngs, {
+              color: '#f07840',
+              weight: 2,
+              opacity: 0.4
+            }).addTo(lineGroup);
+          }
+
+        } else {
+          var dayInfo = mapData[day];
+          if (!dayInfo) return;
+
+          var domInfo = getDayInfoFromDom(day) || { title: 'DAY ' + day, desc: '暫無行程內容' };
+          var dayLatLngs = [];
+
+          var points = getDayPointsFromDom(day);
+          points.forEach(function(pt, idx) {
+            var latlng = [pt.lat, pt.lng];
+            dayLatLngs.push(latlng);
+            bounds.push(latlng);
+
+            var markerHtml = '<div style="background-color:' + dayInfo.color + '; width:26px; height:26px; border-radius:50%; border:2px solid #fff; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:bold; box-shadow: 0 3px 10px rgba(0,0,0,0.3);">' + (idx + 1) + '</div>';
+
+            var icon = L.divIcon({
+              html: markerHtml,
+              className: 'custom-div-icon',
+              iconSize: [26, 26],
+              iconAnchor: [13, 13]
+            });
+
+            var naverUrl = 'https://map.naver.com/v5/search/' + encodeURIComponent(pt.search || pt.name);
+            var marker = L.marker(latlng, { icon: icon }).addTo(markerGroup);
+            var popupContent = '<div style="max-width:200px; font-family: inherit; line-height: 1.4; padding: 2px;">' +
+              '<strong>' + pt.name + ' (D' + day + '-' + (idx + 1) + ')</strong><br/>' +
+              '<div style="font-size:11px; margin-top:4px; border-top:1px solid #eee; padding-top:4px; line-height:1.4; margin-bottom:8px;">' +
+              domInfo.desc +
+              '</div>' +
+              '<a href="' + naverUrl + '" target="_blank" class="naver-popup-btn">🟢 喚起 Naver 導航</a>' +
+              '</div>';
+
+            if (idx === 0) {
+              marker.bindPopup(popupContent).addTo(markerGroup).openPopup();
+            } else {
+              marker.bindPopup(popupContent);
+            }
+          });
+
+          if (dayLatLngs.length > 1) {
+            L.polyline(dayLatLngs, {
+              color: dayInfo.color,
+              weight: 5,
+              opacity: 0.9
+            }).addTo(lineGroup);
+          }
+        }
+
+        if (bounds.length > 0) {
+          map.fitBounds(bounds, { padding: [30, 30] });
+        }
+      }
+
+      function bindOverviewInteraction() {
+        document.querySelectorAll('.overview-item').forEach(function(item) {
+          item.style.cursor = 'pointer';
+          item.addEventListener('click', function(e) {
+            var dot = this.querySelector('.dot');
+            if (dot) {
+              var dayNum = dot.textContent.trim();
+              filterMapDay(parseInt(dayNum, 10));
+
+              var targetCard = document.querySelector('[data-editable="day' + dayNum + '"]');
+              if (targetCard) {
+                targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          });
+        });
+      }
+
+      // === 倒計時邏輯 ===
+      let tripStart, departureTime, endTime;
+      function dateForDay(day) {
+        return J.dateAt(tripStart, day);
+      }
+
+      function updateTripDates() {
+        const edits = getSavedEdits();
+        tripStart = J.tripStart(edits, originalData);
+        const first = J.dayLabel(tripStart), last = J.dayLabel(dateForDay(8));
+        const subtitle = edits.subtitle ?? originalData.subtitle;
+        document.querySelector('.subtitle').textContent = subtitle.replace(
+          /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:（.）)?[～~](?:\d{4}[-/])?\d{1,2}[-/]\d{1,2}(?:（.）)?/,
+          tripStart.getUTCFullYear() + '/' + first + '～' + last
+        );
+        for (let day = 1; day <= 8; day++) {
+          const meta = document.querySelector('[data-editable="day' + day + '"] .meta');
+          if (meta.firstChild?.nodeType === Node.TEXT_NODE) meta.firstChild.nodeValue = J.dayLabel(dateForDay(day));
+        }
+        const flight = edits.flight || originalData.flight;
+        const rows = document.querySelectorAll('.flight-row');
+        [flight.depart, flight.return].forEach((leg, index) => {
+          const date = (index ? last : first).split('（')[0];
+          rows[index].children[1].textContent = leg.time.replace(/^(?:\d{4}[-/])?\d{1,2}[-/]\d{1,2}/, date);
+        });
+        const times = str => str.match(/(?:[01]\d|2[0-3]):[0-5]\d/g) || [];
+        const depart = times(flight.depart.time)[0] || times(originalData.flight.depart.time)[0];
+        const back = times(flight.return.time);
+        const arrival = back[1] || times(originalData.flight.return.time)[1];
+        departureTime = J.atTime(tripStart, depart, 8);
+        endTime = J.atTime(dateForDay(8), arrival, 8);
+        if (endTime < J.atTime(dateForDay(8), back[0] || '00:00')) endTime += J.dayMs;
+        updateCountdown();
+      }
+
+      function updateCountdown() {
+          const el = document.getElementById('tripCountdown');
+          var now = new Date().getTime();
+          var diff = departureTime - now;
+
+          if (diff > 0) {
+            var days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            var hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            var seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            el.innerHTML = '✈️ 濟州島之旅倒計時：D-' + days + ' 天 ' +
+                           (hours < 10 ? '0' + hours : hours) + ' 小時 ' +
+                           (minutes < 10 ? '0' + minutes : minutes) + ' 分 ' +
+                           (seconds < 10 ? '0' + seconds : seconds) + ' 秒';
+          } else if (now >= departureTime && now <= endTime) {
+            var dayNum = Math.min(8, Math.floor((now + 9 * 3600000 - tripStart.getTime()) / J.dayMs) + 1);
+            el.innerHTML = '🌴 濟州島度假中！正在享受美好的第 ' + dayNum + ' 天！';
+          } else {
+            el.innerHTML = '✨ 濟州島自駕之旅已圓滿結束，留下滿滿的美好回憶！';
+          }
+        }
+
+
+      // === 手機端側邊欄摺疊控制 ===
+      function initMobileAccordion() {
+        var heads = document.querySelectorAll('.side-head');
+        heads.forEach(function(head) {
+          head.addEventListener('click', function() {
+            if (window.innerWidth <= 720) {
+              var card = this.parentElement;
+              if (card) {
+                card.classList.toggle('active');
+
+                if (card.classList.contains('active') && card.querySelector('#map')) {
+                  setTimeout(function() {
+                    if (typeof map !== 'undefined' && map) {
+                      map.invalidateSize();
+                    }
+                  }, 300);
+                }
+              }
+            }
+          });
+        });
+
+        window.addEventListener('resize', function() {
+          if (window.innerWidth > 720) {
+            document.querySelectorAll('.side-card').forEach(function(card) {
+              card.classList.remove('active');
+            });
+          } else {
+            var cards = document.querySelectorAll('.side-card');
+            if (cards[0]) cards[0].classList.add('active');
+            if (cards[1]) cards[1].classList.add('active');
+          }
+        });
+      }
+
+      // === UTF-8 安全的 Base64 編解碼工具 ===
+      function safeBtoa(str) {
+        return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+          return String.fromCharCode(parseInt(p1, 16));
+        }));
+      }
+
+      function safeAtob(str) {
+        try {
+          return decodeURIComponent(Array.prototype.map.call(atob(str), function(c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+          }).join(''));
+        } catch (e) {
+          console.error('Base64 decode error:', e);
+          return null;
+        }
+      }
+
+      // === 分享行程連結邏輯 ===
+      window.shareItineraryLink = async function() {
+        const data = JSON.stringify(getSavedEdits());
+        if (data === '{}') return showToast('目前使用預設行程，尚無可分享的修改。');
+        const link = new URL(location.href);
+        link.searchParams.set('share', safeBtoa(data));
+        if (link.protocol === 'file:' || link.href.length > 8000) {
+          if (confirm('本機網址或過長的分享連結不方便轉傳，是否改為匯出 JSON 行程檔？')) exportItineraryData();
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(link.href);
+          showToast('行程連結已複製，分享前請留意預約備註。');
+        } catch {
+          prompt('請複製行程連結，分享前請留意預約備註。', link.href);
+        }
+      };
+
+      // === Toast 提示 ===
+      function showToast(msg) {
+        var toast = document.getElementById('toastNotification');
+        var msgEl = document.getElementById('toastMessage');
+        if (!toast || !msgEl) return;
+
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+
+        if (window.toastTimer) clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(function() {
+          toast.classList.remove('show');
+        }, 3500);
+      }
+
+      // === 檢測分享連結與確認彈窗 ===
+      var pendingShareData = null;
+
+      function checkSharedLink() {
+        var urlParams = new URLSearchParams(window.location.search);
+        var shareData = urlParams.get('share');
+        if (!shareData) return;
+
+        try {
+          // URLSearchParams decodes literal '+' in links produced by older versions as a space.
+          const decoded = safeAtob(shareData.replace(/ /g, '+'));
+          pendingShareData = J.validate(JSON.parse(decoded));
+          const modal = document.getElementById('shareConfirmOverlay');
+          modal.style.display = 'flex';
+          modal.classList.add('show');
+        } catch (e) {
+          showToast('無法解析分享連結，原行程已保留。');
+        }
+      }
+
+      window.closeShareConfirm = function(approved) {
+        if (approved && pendingShareData && !loadBackup(pendingShareData)) return;
+        const modal = document.getElementById('shareConfirmOverlay');
+        modal.classList.remove('show');
+        modal.style.display = 'none';
+        pendingShareData = null;
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('share');
+        history.replaceState({}, document.title, cleanUrl);
+      };
+
+      // ====== 濟州島即時天氣預報 ======
+      function initWeatherForecast() {
+        var contentEl = document.getElementById('weatherContent');
+        if (!contentEl) return;
+
+        var url = 'https://api.open-meteo.com/v1/forecast?latitude=33.38&longitude=126.63&daily=weathercode,temperature_2m_max,temperature_2m_min,rain_sum&timezone=Asia/Seoul';
+
+        fetch(url)
+          .then(function(res) {
+            return res.json();
+          })
+          .then(function(data) {
+            if (!data || !data.daily) {
+              throw new Error('Invalid weather data');
+            }
+
+            var daily = data.daily;
+            var html = '';
+
+            // WMO 天氣代碼對應表
+            var weatherMap = {
+              0: { text: '晴朗', icon: '☀️', tips: '陽光充沛，紫外線較強，自駕請戴太陽眼鏡並做好防曬。' },
+              1: { text: '晴時多雲', icon: '🌤️', tips: '氣候宜人，視野清晰，非常適合戶外景點自駕。' },
+              2: { text: '多雲', icon: '⛅', tips: '多雲舒適，適合拍照與戶外徒步。' },
+              3: { text: '陰天', icon: '☁️', tips: '光線柔和，溫度舒適，建議隨身攜帶薄外套。' },
+              45: { text: '霧氣', icon: '🌫️', tips: '山路（如1100道路）易有濃霧，自駕請開啟霧燈並減速慢行！' },
+              48: { text: '濃霧', icon: '🌫️', tips: '局部地區濃霧，山區自駕能見度低，請注意行車安全！' },
+              51: { text: '毛毛雨', icon: '🌧️', tips: '有細雨，建議攜帶雨具，注意路面濕滑。' },
+              53: { text: '小雨', icon: '🌧️', tips: '局部降雨，戶外活動建議備妥雨傘或雨衣。' },
+              55: { text: '細雨', icon: '🌧️', tips: '持續性細雨，路面濕滑，駕車請保持安全車距。' },
+              61: { text: '雨天', icon: '🌧️', tips: '陰雨綿綿，自駕請慢行，可考慮移至室內景點。' },
+              63: { text: '中雨', icon: '🌧️', tips: '雨勢明顯，路面濕滑，山區道路請減速並注意落石。' },
+              65: { text: '大雨', icon: '🌧️', tips: '雨勢強勁，容易積水，自駕請開大燈並放慢車速！' },
+              71: { text: '小雪', icon: '❄️', tips: '氣溫寒冷，路面易結冰，請注意防滑。' },
+              73: { text: '中雪', icon: '❄️', tips: '路面易積雪結冰，車輛行駛需小心打滑。' },
+              75: { text: '大雪', icon: '❄️', tips: '大雪紛飛，行車極易打滑，自駕請特別注意安全。' },
+              80: { text: '小陣雨', icon: '🌦️', tips: '陣雨來去匆匆，建議帶傘，隨時留意天氣變化。' },
+              81: { text: '陣雨', icon: '🌦️', tips: '有短暫陣雨，雨天自駕請開啟雨刷並減速。' },
+              82: { text: '強陣雨', icon: '🌦️', tips: '陣雨強烈，建議在室內稍作歇息再出發。' },
+              95: { text: '雷陣雨', icon: '⛈️', tips: '有雷雨，避免前往海邊或高地，建議啟動室內行程備案！' },
+              96: { text: '雷雨伴有冰雹', icon: '⛈️', tips: '天氣惡劣，建議留在室內避雨，自駕請靠邊停靠。' },
+              99: { text: '強雷陣雨', icon: '⛈️', tips: '雷雨極強，建議完全避免戶外活動，轉往室內商業街。' }
+            };
+
+            var daysOfWeek = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+
+            // 1. 今天的天氣 (Daily Index 0)
+            var todayCode = daily.weathercode[0];
+            var todayWeather = weatherMap[todayCode] || { text: '多雲', icon: '⛅', tips: '自駕出遊請注意安全。' };
+            var todayMaxTemp = Math.round(daily.temperature_2m_max[0]);
+            var todayMinTemp = Math.round(daily.temperature_2m_min[0]);
+
+            html += '<div class="weather-today">';
+            html += '  <div class="weather-today-icon">' + todayWeather.icon + '</div>';
+            html += '  <div class="weather-today-desc">今日濟州島：' + todayWeather.text + '</div>';
+            html += '  <div class="weather-today-temp">' + todayMinTemp + '°C ~ ' + todayMaxTemp + '°C</div>';
+            html += '  <div class="weather-today-tips">💡 ' + todayWeather.tips + '</div>';
+            html += '</div>';
+
+            // 2. 未來 5 天預報 (Index 0 ~ 4)
+            html += '<div class="weather-forecast-list">';
+            var hasHeavyRain = false;
+            var hasFog = false;
+
+            for (var i = 0; i < 5; i++) {
+              var dateStr = daily.time[i];
+              var date = new Date(dateStr);
+              var dayName = daysOfWeek[date.getDay()];
+              if (i === 0) dayName = '今天';
+              else if (i === 1) dayName = '明天';
+
+              var code = daily.weathercode[i];
+              var weather = weatherMap[code] || { text: '多雲', icon: '⛅' };
+              var maxTemp = Math.round(daily.temperature_2m_max[i]);
+              var minTemp = Math.round(daily.temperature_2m_min[i]);
+              var rain = daily.rain_sum[i];
+
+              if (rain >= 5.0) hasHeavyRain = true;
+              if (code === 45 || code === 48) hasFog = true;
+
+              html += '<div class="weather-row">';
+              html += '  <span class="weather-row-day">' + dayName + '</span>';
+              html += '  <span class="weather-row-icon" title="' + weather.text + '">' + weather.icon + '</span>';
+              if (rain > 0) {
+                html += '  <span class="weather-row-rain">☔ ' + rain.toFixed(1) + 'mm</span>';
+              } else {
+                html += '  <span class="weather-row-rain" style="color:#bbb; font-weight:normal;">-</span>';
+              }
+              html += '  <span class="weather-row-temp">' + minTemp + '° ~ ' + maxTemp + '°</span>';
+              html += '</div>';
+            }
+            html += '</div>';
+
+            // 3. 雨天/霧天警示標籤
+            if (hasHeavyRain) {
+              html += '<div class="weather-alert">';
+              html += '  <span>⚠️</span>';
+              html += '  <div>預報未來幾天雨勢明顯，若雨天建議啟動室內行程備案（如神話公園商業街、亂打秀或地下商街）！</div>';
+              html += '</div>';
+            } else if (hasFog) {
+              html += '<div class="weather-alert" style="background:#f0f5ff; border-color:#d0e0ff; color:#1a6fb5;">';
+              html += '  <span>🌫️</span>';
+              html += '  <div>預報有霧。漢拏山山區道路能見度低，開車請開大燈並放慢車速。</div>';
+              html += '</div>';
+            }
+
+            contentEl.innerHTML = html;
+          })
+          .catch(function(err) {
+            console.error('Failed to load weather:', err);
+            contentEl.innerHTML = '<div style="text-align:center; font-size:12px; color:#c62828; padding:20px 0;">' +
+              '❌ 天氣載入失敗<br/>' +
+              '<span style="font-size:11px; color:#888;">請檢查網路連線或稍後再試</span>' +
+              '</div>';
+          });
+      }
+
+      // === 餐廳預約與提醒邏輯 ===
+      var defaultBookings = [
+        { id: 1, day: 1, time: '20:30', name: '熟成到 (老衡店)', memo: '已預約晚餐，車程 5 分' },
+        { id: 2, day: 7, time: '18:00', name: 'Flowave 落火祭咖啡廳', memo: '已付 5 萬韓元訂金' }
+      ];
+
+      var sentReminders = {}; // 記憶體中已發送提醒記錄，防範重覆發送
+
+      function getBookings() {
+        return (getSavedEdits().restaurants ?? defaultBookings).slice();
+      }
+
+      window.exportBookingCalendar = function() {
+        const bookings = getBookings();
+        if (!bookings.length) return showToast('目前沒有可匯出的預約。');
+        downloadFile(J.calendar(bookings, dateForDay), 'text/calendar;charset=utf-8', 'jeju-restaurants.ics');
+      };
+
+      function updateBookingListUI() {
+        var container = document.getElementById('restaurantListContainer');
+        if (!container) return;
+
+        var bookings = getBookings();
+        if (bookings.length === 0) {
+          container.innerHTML = '<div style="text-align:center; font-size:12px; color:#999; padding:12px 0;">📋 目前無餐廳預約。</div>';
+          return;
+        }
+
+        // 依天數與時間排序
+        bookings.sort(function(a, b) {
+          if (a.day !== b.day) return a.day - b.day;
+          return a.time.localeCompare(b.time);
+        });
+
+        var html = '';
+        bookings.forEach(function(booking, idx) {
+          var naverUrl = 'https://map.naver.com/v5/search/' + encodeURIComponent(booking.name);
+          html += '<div class="booking-item">';
+          html += '  <div class="booking-item-meta">';
+          html += '    <span class="booking-day-badge">Day ' + booking.day + ' · ' + J.dayLabel(dateForDay(booking.day)) + '</span>';
+          html += '    <span class="booking-time">' + booking.time + '</span>';
+          html += '  </div>';
+          html += '  <div class="booking-name">' + escapeHtml(booking.name) + '</div>';
+          if (booking.memo) {
+            html += '  <div class="booking-memo">' + escapeHtml(booking.memo) + '</div>';
+          }
+          html += '  <div class="booking-item-actions">';
+          html += '    <a href="' + naverUrl + '" target="_blank" class="booking-nav-btn" title="喚起 Naver 導航">🟢</a>';
+          html += '    <button onclick="deleteBooking(' + booking.id + ')" class="booking-del-btn" title="刪除預約">❌</button>';
+          html += '  </div>';
+          html += '</div>';
+        });
+
+        container.innerHTML = html;
+      }
+
+      window.requestNotiPermission = function() {
+        if (!('Notification' in window)) {
+          showToast('❌ 您的瀏覽器不支援桌面通知功能。');
+          return;
+        }
+
+        Notification.requestPermission().then(function(permission) {
+          updateNotiBtnUI();
+          if (permission === 'granted') {
+            showToast('✅ 餐廳預約系統桌面提醒功能已啟用！');
+            // 發送測試通知
+            new Notification('🍽️ 濟州島自駕餐廳提醒', {
+              body: '桌面通知已啟用！系統會在餐廳預約前 2 小時與 30 分鐘發送提醒。',
+              icon: 'assets/hallabong-mascot.png'
+            });
+          } else {
+            showToast('⚠️ 未能取得通知權限，您將無法收到桌面提醒。');
+          }
+        });
+      };
+
+      function updateNotiBtnUI() {
+        var btn = document.getElementById('notiAuthBtn');
+        if (!btn) return;
+
+        if (!('Notification' in window)) {
+          btn.style.display = 'none';
+          return;
+        }
+
+        if (Notification.permission === 'granted') {
+          btn.textContent = '✅ 已開啟預約通知提醒';
+          btn.classList.add('authorized');
+          btn.onclick = null;
+        } else {
+          btn.textContent = '🔔 開啟餐廳提醒功能';
+          btn.classList.remove('authorized');
+          btn.onclick = requestNotiPermission;
+        }
+      }
+
+      window.saveNewBooking = function() {
+        var daySelect = document.getElementById('bookingDay');
+        var timeInput = document.getElementById('bookingTime');
+        var nameInput = document.getElementById('bookingName');
+        var memoInput = document.getElementById('bookingMemo');
+
+        if (!timeInput || !nameInput) return;
+
+        var day = parseInt(daySelect.value, 10);
+        var time = timeInput.value.trim();
+        var name = nameInput.value.trim();
+        var memo = memoInput.value.trim();
+
+        if (!time || !name) {
+          showToast('⚠️ 請輸入時間與餐廳名稱。');
+          return;
+        }
+
+        if (!J.clock.test(time)) {
+          showToast('⚠️ 時間格式錯誤，請使用 24 小時制（如 18:30）。');
+          return;
+        }
+
+        var bookings = getBookings();
+        var maxId = 0;
+        bookings.forEach(function(b) {
+          if (b.id > maxId) maxId = b.id;
+        });
+
+        var newBooking = {
+          id: maxId + 1,
+          day: day,
+          time: time,
+          name: name,
+          memo: memo
+        };
+
+        bookings.push(newBooking);
+
+        if (!saveToStorage({ restaurants: bookings })) return;
+
+        // 清空輸入
+        timeInput.value = '';
+        nameInput.value = '';
+        memoInput.value = '';
+
+        updateBookingListUI();
+        showToast('✨ 餐廳預約新增成功！');
+      };
+
+      window.deleteBooking = function(id) {
+        if (!confirm('確定要刪除此筆餐廳預約？')) return;
+
+        var bookings = getBookings();
+        var updated = bookings.filter(function(b) {
+          return b.id !== id;
+        });
+
+        if (!saveToStorage({ restaurants: updated })) return;
+
+        updateBookingListUI();
+        showToast('❌ 預約項目已刪除。');
+      };
+
+      // === 立即測試通知 (10秒後觸發) ===
+      window.triggerTestBooking = function() {
+        if (!('Notification' in window) || Notification.permission !== 'granted') {
+          showToast('⚠️ 請先開啟「系統通知提醒」授權。');
+          return;
+        }
+
+        showToast('🚀 測試通知已送出！請將瀏覽器縮小或切換至其他分頁，10 秒後會收到桌面通知。');
+        setTimeout(function() {
+          new Notification('🍽️ 餐廳預約測試提醒 (10s)', {
+            body: '這是您的濟州島餐廳預訂測試通知！點擊可回到自駕行程網頁。',
+            icon: 'assets/hallabong-mascot.png'
+          });
+        }, 10000);
+      };
+
+      // === 後台定時檢查餐廳提醒 (每60秒執行一次) ===
+      function checkRestaurantReminders() {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+        var bookings = getBookings();
+        if (bookings.length === 0) return;
+
+        const now = Date.now();
+        bookings.forEach(function(booking) {
+          const bookingTime = J.atTime(dateForDay(booking.day), booking.time);
+          const diffMin = Math.ceil((bookingTime - now) / 60000);
+
+          // 在 2 小時前 (120 分鐘) 或 30 分鐘前發送通知
+          if (diffMin === 120 || diffMin === 30) {
+            var reminderKey = booking.id + '_' + bookingTime + '_' + diffMin;
+            if (!sentReminders[reminderKey]) {
+              sentReminders[reminderKey] = true;
+
+              var title = '🍽️ 濟州島自駕餐廳預約提醒';
+              var body = '您預約了 ' + (diffMin === 120 ? '2 小時後' : '30 分鐘後') + ' (' + booking.time + ') 的『' + booking.name + '』。' +
+                         (booking.memo ? '\n備註: ' + booking.memo : '') + '\n請提早準備出發！';
+
+              new Notification(title, {
+                body: body,
+                icon: 'assets/hallabong-mascot.png',
+                tag: 'booking_' + booking.id
+              });
+            }
+          }
+        });
+      }
+
+      function initRestaurantScheduler() {
+        updateBookingListUI();
+        updateNotiBtnUI();
+
+        // 啟動定時檢查器 (每分鐘一次)
+        setInterval(checkRestaurantReminders, 60000);
+        // 初始也立即檢查一次
+        checkRestaurantReminders();
+      }
+
+      // === 初始化 ===
+      restoreState();
+      renderChanges({});
+      const initialLoad = loadRemoteEdits();
+      setInterval(updateCountdown, 1000);
+      initMobileAccordion();
+      checkSharedLink();
+      initWeatherForecast();
+      bindOverviewInteraction();
+      initialLoad.finally(function() {
+        initRestaurantScheduler();
+        initItineraryMap();
+        document.documentElement.dataset.itineraryReady = 'true';
+      });
+
+      // 解決 iOS Safari 事件委派不冒泡的 Bug
+      document.querySelectorAll('[data-editable]').forEach(function(el) {
+        el.onclick = function() {};
+      });
+
+      // ====== v2.4 UI 美化：Scroll-driven 入場動畫 ======
+      (function initRevealAnimations() {
+        // 為所有需要動畫的元素加上 .reveal class
+        var selectors = '.day-card, .side-card, .food-row, .info-card, .closing, .section-title, .points-grid';
+        document.querySelectorAll(selectors).forEach(function(el) {
+          el.classList.add('reveal');
+        });
+
+        // IntersectionObserver 驅動入場
+        if ('IntersectionObserver' in window) {
+          var observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target); // 只觸發一次
+              }
+            });
+          }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+          document.querySelectorAll('.reveal').forEach(function(el) {
+            observer.observe(el);
+          });
+        } else {
+          // Fallback：直接顯示
+          document.querySelectorAll('.reveal').forEach(function(el) {
+            el.classList.add('visible');
+          });
+        }
+      })();
+
+      // ====== v2.4 Toolbar 滾動加深陰影 ======
+      (function initToolbarScroll() {
+        var toolbar = document.querySelector('.toolbar');
+        if (!toolbar) return;
+        var lastScrollY = 0;
+        function onScroll() {
+          var y = window.pageYOffset || document.documentElement.scrollTop;
+          if (y > 30 && lastScrollY <= 30) {
+            toolbar.classList.add('scrolled');
+          } else if (y <= 30 && lastScrollY > 30) {
+            toolbar.classList.remove('scrolled');
+          }
+          lastScrollY = y;
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      })();
+
+    })();
+  </script>
+</body>
+</html>

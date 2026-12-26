@@ -19,7 +19,7 @@ try {
     if (url.host === 'api.open-meteo.com') return route.abort();
     return route.continue();
   });
-  await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto(origin + '/jeju-2026-original/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('html[data-itinerary-ready="true"]');
   await page.addStyleTag({ content: [
     '*, *::before, *::after { animation: none !important; transition: none !important; }',
