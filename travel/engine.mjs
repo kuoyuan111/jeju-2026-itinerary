@@ -69,7 +69,10 @@ export function journeyEngine() {
       const place = places[s.place];
       const fields = [
         s.name, s.slot, s.at, s.end, time, s.timeLabel, s.calendar?.title, s.calendar?.location,
-        place?.name, place?.local, place?.en, place?.address, place?.query, s.query,
+        place?.name, place?.local, place?.en, place?.address, place?.query,
+        // The transfer and its destination can share a map query. A ride is still
+        // searchable by its own title, clock and calendar, not the next stop's pin.
+        s.journey ? null : s.query,
         ...(details ? [s.note, d.title] : []),
       ].filter(Boolean).map((v) => norm(v).replace(/\s+/g, ''));
       return terms.length > 0 && terms.every((part) => {

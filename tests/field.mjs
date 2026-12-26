@@ -485,3 +485,22 @@ field('booking-tabs', async ({ go, ctx, p, loc, fill }) => {
     assert.equal(await loc(flight).inputValue(), 'BOOKING');
   }
 });
+
+field('search-card', async ({ go, p, fill, loc, text, click }) => {
+  for (const plan of ['', '~early', '~dual', '~science']) {
+    await go(mac, '#home' + plan);
+    await fill('#stop-query', 'Ｄ２ 熊貓');
+    assert.equal(await p.locator('#stop-results li').count(), 1);
+    await loc('#stop-results [aria-label*="給司機看"]').click();
+    assert.match(await text('#taxi-main'), /大熊貓/);
+    await click('#taxi-close');
+    await fill('#stop-query', '威尼斯人至石排灣');
+    assert.equal(await p.locator('#stop-results li').count(), 1);
+    await fill('#stop-query', 'team lab');
+    assert.equal(await p.locator('#stop-results li').count(), plan === '~dual' ? 2 : 1);
+  }
+  await go(jeju);
+  await fill('#stop-query', '우도');
+  await loc('#stop-results [aria-label*="地名卡"]').click();
+  assert.match(await text('#taxi-main'), /우도/);
+});

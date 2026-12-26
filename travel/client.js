@@ -329,6 +329,11 @@
       for (const x of hits) {
         const li = el('li');
         li.append(line(x));
+        if (x.s.place) {
+          const card = button('地名卡', () => place(x.s.place));
+          card.setAttribute('aria-label', '開啟地名卡 · ' + t.places[x.s.place].name);
+          li.append(card);
+        }
         list.append(li);
       }
     }
