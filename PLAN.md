@@ -658,3 +658,5 @@ hotfix/緊急修復       - 緊急修復
 ### 部署環境補正
 
 2026/12/26 第 30 輪後的 [首次部署](https://github.com/kuoyuan111/jeju-2026-itinerary/actions/runs/51923451985) 在安裝瀏覽器時中止。`ubuntu-latest` 當次使用 Ubuntu 26.04，鎖定的 Playwright 1.60.0 無法安裝該平台的 Chromium Headless Shell。建置工作改用已在本機 Ubuntu 24.04.3 驗證的 `ubuntu-24.04`，保留離線安裝、更新失敗與快取隔離測試。
+
+第二次[部署檢查](https://github.com/kuoyuan111/jeju-2026-itinerary/actions/runs/51923634373)成功安裝瀏覽器，更新測試在等待 `updatefound` 時逾時。修正測試對單次事件的依賴，改查該旅程的啟用狀態、新舊快取、另一趟快取是否保留，最後仍須斷網讀到新版頁面。無效更新的拒收測試繼續保留。

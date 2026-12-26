@@ -157,7 +157,8 @@ try {
     intro: '新版測試',
     art: 'island',
   });
-  const update = () =>
+  // A failed install must end in 'redundant' without losing the last complete cache.
+  const attemptBrokenUpdate = () =>
     page.evaluate(async (scope) => {
       const registration = await navigator.serviceWorker.getRegistration(scope);
       const result = new Promise((resolve, reject) => {
@@ -166,12 +167,15 @@ try {
           'updatefound',
           () => {
             const current = registration.installing;
-            current.addEventListener('statechange', () => {
+            if (!current) return;
+            const observe = () => {
               if (['redundant', 'activated'].includes(current.state)) {
                 clearTimeout(timer);
                 resolve(current.state);
               }
-            });
+            };
+            current.addEventListener('statechange', observe);
+            observe();
           },
           { once: true }
         );
@@ -180,7 +184,7 @@ try {
       return result;
     }, jeju);
   truncated = destination + '/index.html';
-  assert.equal(await update(), 'redundant');
+  assert.equal(await attemptBrokenUpdate(), 'redundant');
   assert.ok((await cachesAtPage()).includes(cacheKey(jeju, oldRevision)));
   assert.ok(!(await cachesAtPage()).includes(cacheKey(jeju, revision)));
   await context.setOffline(true);
@@ -191,7 +195,47 @@ try {
   await ready(destination);
   await context.setOffline(false);
   truncated = '';
-  assert.equal(await update(), 'activated');
+  // The browser can start an update automatically when the offline tab returns online.
+  // updatefound is not replayed if installation already started. Observe the durable
+  // result even when our explicit update joins the browser's existing update job.
+  const replacement = { scope: jeju, before: cacheKey(jeju, oldRevision), after: cacheKey(jeju, revision) };
+  await page.evaluate(async ({ scope, after }) => {
+    const reg = await navigator.serviceWorker.getRegistration(scope);
+    if (!reg || reg.scope !== scope) throw Error('Journey registration missing');
+    if (!(await caches.has(after))) await reg.update();
+  }, replacement);
+  const installed = async ({ scope, before, after }) => {
+    const reg = await navigator.serviceWorker.getRegistration(scope);
+    if (reg?.scope !== scope || reg.active?.state !== 'activated' || reg.installing || reg.waiting)
+      return false;
+    const names = await caches.keys();
+    return names.includes(after) && !names.includes(before);
+  };
+  try {
+    const deadline = Date.now() + 45000;
+    while (!(await page.evaluate(installed, replacement))) {
+      if (Date.now() > deadline) throw Error('New release did not activate');
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+  } catch (error) {
+    console.error(
+      'Upgrade state',
+      await page.evaluate(async (dir) => {
+        const reg = await navigator.serviceWorker.getRegistration(dir);
+        return {
+          scope: reg?.scope,
+          active: reg?.active?.state,
+          installing: reg?.installing?.state,
+          waiting: reg?.waiting?.state,
+          keys: await caches.keys(),
+        };
+      }, jeju),
+      history.slice(-10)
+    );
+    throw error;
+  }
+  // A second check intentionally has no updatefound event and must report the same release.
+  assert.equal(await page.evaluate(installed, replacement), true);
   const names = await cachesAtPage();
   assert.ok(names.includes(cacheKey(jeju, revision)));
   assert.ok(!names.includes(cacheKey(jeju, oldRevision)));
