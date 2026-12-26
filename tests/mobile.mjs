@@ -253,3 +253,23 @@ scenario('date', async () => {
     }
   }
 });
+
+scenario('cities', async () => {
+  await go(jeju, 'd4~rain');
+  await go(mac);
+  await tap('.travel-cities');
+  for (const width of [320, 390]) {
+    await view(width);
+    const sheet = await rect('#travel-picker');
+    assert.equal(Math.round(sheet.height + sheet.y), 844);
+    await target('.travel-all');
+    assert.equal(await p.locator('.destination-stamp:visible').count(), 2);
+    assert.ok(await one('#travel-picker').evaluate((el) => el.scrollWidth <= el.clientWidth));
+  }
+  await shot('cities');
+  await tap('[data-guide=jeju-2026] .destination-stamp');
+  await p.waitForURL('**/jeju-2026/index.html#d4~rain');
+  await tap('.travel-switch');
+  await tap('.travel-all');
+  await one('.shelf').waitFor();
+});

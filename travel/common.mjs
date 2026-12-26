@@ -29,6 +29,15 @@ export const travelNav = `<nav class="wrap travel-nav" aria-label="城市導覽"
   <a class="travel-cities" ${pickerLink}>${switchIcon}切換城市${icon('angle')}</a>
 </nav>`;
 export const switchLink = `<a class="travel-switch" ${pickerLink}>${switchIcon}<span>換旅程</span></a>`;
+function destinationStamp(art) {
+  const coast = art === 'island' || art === 'mountain';
+  return `<svg class="destination-stamp" aria-hidden="true" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="26" cy="26" r="24" fill="var(--wash)"/><circle cx="26" cy="26" r="20.5" stroke-width="1" stroke-dasharray="1 3"/>
+    ${coast
+      ? '<circle cx="32" cy="18" r="4"/><path d="M11 31l10-13 7 10 4-4 9 7zM19 22l3 1 2-1M16 35h20m-15 3h9"/>'
+      : '<path d="M11 34h30M15 34V22h22v12M12 22l14-9 14 9zM21 26v4m10-4v4m-7 4v-5a2 2 0 014 0v5M18 37h16"/><circle cx="26" cy="18.5" r="1.2"/>'}
+    </svg>`;
+}
 export function picker(trips, active) {
   return `<dialog id="travel-picker" aria-labelledby="travel-label">
   <header><h2 id="travel-label">切換城市</h2><button type="button" aria-label="關閉旅程選單">關閉</button></header>
@@ -37,7 +46,7 @@ export function picker(trips, active) {
       (
         t
       ) => `<a class="travel-option" data-guide="${t.id}" data-count="${t.count}" href="../${t.id}/index.html#home" ${t.id === active ? 'aria-current="true"' : ''}>
-    <span><b>${escapeText(t.destination)}</b> · ${t.count} 天${t.nights ? ' ' + t.nights + ' 夜' : ''} <small>${range(t)}</small><small class="resume-hint"></small></span>
+    ${destinationStamp(t.homeArt || t.art)}<span><b>${escapeText(t.destination)}</b> · ${t.count} 天${t.nights ? ' ' + t.nights + ' 夜' : ''} <small>${range(t)}</small><small class="resume-hint"></small></span>
     ${t.id === active ? '<em>目前</em>' : icon('next')}</a>`
     )
     .join('')}
