@@ -97,3 +97,23 @@ scenario('harbour', async () => {
   await view();
   await shot('harbour');
 });
+
+scenario('tickets', async () => {
+  await go('', '');
+  for (const width of [320, 390, 640]) {
+    await view(width);
+    for (const id of [mac, jeju]) {
+      const card = '[data-trip="' + id + '"] ';
+      const cover = await rect(card + '.picture'), title = await rect(card + 'h3');
+      const badge = await rect(card + '.trip-state'), code = await rect(card + '.picture span');
+      assert.ok(title.y > badge.y + badge.height && title.y + title.height <= cover.y + cover.height);
+      assert.ok(code.x + code.width < badge.x);
+      await target(card + '.stub strong');
+    }
+    await fit();
+  }
+  await view();
+  await shot('tickets');
+  await tap('[data-trip="macao-2027"] h3');
+  await p.waitForURL('**/macao-2027/index.html#home');
+});

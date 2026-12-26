@@ -196,6 +196,7 @@ function portalShortcuts(catalog) {
       const days = Math.round((Date.parse(iso) - Date.parse(trip.start)) / 86400000);
       const badge = document.querySelector('[data-trip="' + trip.id + '"] .trip-state');
       badge.hidden = false;
+      badge.dataset.period = days < 0 ? 'before' : days < trip.count ? 'during' : 'after';
       badge.textContent = days < 0 ? '還有 ' + -days + ' 天出發' : days < trip.count ? '旅程第 ' + (days + 1) + ' 天' : '已結束';
       const progress = checked(trip, jump);
       const latest = trip.id === last?.trip && checked(trip, last.page);

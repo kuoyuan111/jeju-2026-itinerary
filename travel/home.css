@@ -899,3 +899,68 @@ footer.wrap {
     gap: 0.32rem; padding: 0.45rem 0.62rem;
   }
 }
+
+/* Travel tickets: reserve the bottom of the picture for a legible title */
+@media screen and (max-width: 640px) {
+  .shelf { gap: 1.15rem; }
+  .ticket {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 20px;
+    box-shadow: 0 6px 18px #113e470c, 0 1px 3px #102f3a07;
+  }
+  .content { display: contents; }
+  .picture, .line { grid-area: 1 / 1; }
+  .picture {
+    min-height: clamp(138px, 38vw, 196px);
+    height: auto;
+    overflow: hidden;
+  }
+  .picture::after {
+    background: linear-gradient(180deg, #07233040, transparent 27%, #071e2a24 41%, #051e2bef 100%);
+  }
+  .picture span, .picture .trip-state {
+    top: 12px; bottom: auto;
+    line-height: 1.4;
+    padding: 0.38rem 0.62rem;
+    border-radius: 9px;
+  }
+  .picture span {
+    left: 12px; gap: 0.42rem; font-size: 0.73rem;
+    max-width: 48%; overflow-wrap: anywhere;
+  }
+  .picture i { width: 0.8rem; flex: none; }
+  .picture .trip-state {
+    right: 12px;
+    background: #ffe3a7; color: #173a3e;
+    font-size: 0.8rem; font-weight: 760;
+  }
+  .picture .trip-state[data-period='after'] { background: #10313fef; color: #e4f3ed; }
+  .picture .trip-state[data-period='during'] { background: #b6f0d9; }
+  .line {
+    align-self: end; align-items: baseline;
+    z-index: 1; padding: 4.25rem 1.05rem 0.8rem;
+    color: white; text-shadow: 0 1px 4px #021d29a3;
+  }
+  .line h3 { font-size: 1.76rem; line-height: 1.28; overflow-wrap: anywhere; }
+  .line b { font-size: 0.97rem; color: #fff6e1; }
+  .ticket .dates { margin: 0.9rem 1.05rem 0.24rem; font-size: 0.97rem; }
+  .ticket .intro { margin: 0 1.05rem 0.82rem; font-size: 0.92rem; }
+  .stub {
+    position: relative; margin: 0 1.05rem;
+    padding: 0.55rem 0 0.67rem; gap: 0.5rem;
+  }
+  .stub strong { border-radius: 12px; padding: 0.55rem 0.9rem; flex: none; }
+  .stub span { min-width: 0; overflow-wrap: anywhere; }
+  .stub .ico { flex: none; }
+  .stub::before, .stub::after {
+    content: ""; position: absolute; top: -8px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #f8f8f5; box-shadow: 0 0 0 1px #cbded9;
+  }
+  .stub::before { left: calc(-1.05rem - 8px); }
+  .stub::after { right: calc(-1.05rem - 8px); }
+  @media (prefers-color-scheme: dark) {
+    .stub::before, .stub::after { background: #10272e; box-shadow: 0 0 0 1px #30565c; }
+  }
+}
