@@ -778,3 +778,17 @@ footer.wrap {
   margin: 0;
 }
 @media print { .trip-state, #resume-trips, #today-trips { display: none !important; } }
+
+#offline-batch:not([hidden]) {
+  display: flex;
+  gap: 0.55rem 0.9rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+@media (max-width: 560px) {
+  #offline-all { width: 100%; }
+}

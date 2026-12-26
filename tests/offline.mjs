@@ -82,6 +82,14 @@ try {
   await context.setOffline(true);
   await page.goto(url + 'index.html?reload=1');
   await ready(mac);
+  await page.evaluate(() => {
+    localStorage.setItem('family-guide:last', JSON.stringify({ trip: 'jeju-2026', page: '#d4~rain' }));
+    window.dispatchEvent(new Event('storage'));
+  });
+  await click('#continue');
+  await page.locator('#offline-home').filter({ hasText: '無法離線開啟' }).waitFor();
+  assert.equal(page.url(), url + 'index.html?reload=1');
+  await page.evaluate(() => { document.getElementById('offline-home').textContent = ''; });
   await click('[data-trip="jeju-2026"]');
   await page.locator('#offline-home').filter({ hasText: '無法離線開啟' }).waitFor();
   await button(mac).click();
@@ -99,13 +107,20 @@ try {
     'No eager download. Scoped migration, old preferences, private data and uncached travel warnings passed.'
   );
   await context.setOffline(false);
+  const batch = page.locator('#offline-all');
+  await batch.filter({ hasText: /其餘 1 趟.*MB/ }).waitFor();
+  const macDownloads = () => history.filter((f) => f === mac + '/index.html').length;
+  const before = macDownloads();
   missing = destination + '/icon-192.png';
-  await button(destination).click();
+  await batch.click();
   await button(destination).filter({ hasText: '重試' }).waitFor();
   assert.ok(!(await cachesAtPage()).some((k) => k.startsWith(cacheKey(jeju))));
   missing = '';
-  await button(destination).click();
+  await batch.click();
   await ready(destination);
+  await page.locator('#offline-progress').filter({ hasText: /2 \/ 2.*MB/ }).waitFor();
+  assert.equal(await batch.isVisible(), false);
+  assert.equal(macDownloads(), before, 'Skip current journeys when retrying a batch');
   await page.evaluate(
     async (key) => {
       await (await caches.open(key)).delete('./jeju-2026/icon-512.png');
@@ -151,6 +166,23 @@ try {
   );
 
   await context.setOffline(false);
+  // Failing the first install must not cancel the next journey in a batch.
+  const fresh = await browser.newContext();
+  try {
+    const other = await fresh.newPage();
+    other.on('pageerror', (e) => errors.push(e.message));
+    await other.goto(url);
+    await other.locator('#offline-home').filter({ hasText: '首頁可離線' }).waitFor();
+    missing = mac + '/icon-512.png';
+    await other.locator('#offline-all').filter({ hasText: '全部存到離線' }).click();
+    await other.locator('[data-state="ready"] ' + selector(destination)).waitFor();
+    assert.match(await other.locator(selector(mac)).textContent(), /重試/);
+    assert.match(await other.locator('#offline-progress').textContent(), /1 \/ 2/);
+    console.log('Batch skips current downloads, continues after the first failure and shows remaining size.');
+  } finally {
+    missing = '';
+    await fresh.close();
+  }
   changes.set(
     destination + '/index.html',
     read(destination + '/index.html')
@@ -258,6 +290,13 @@ try {
     localStorage.getItem('macao-2027-theme-v1'),
   ]);
   assert.deepEqual(personal, ['untouched', 'dark']);
+  await page.goto(url);
+  await page.locator('[data-state="outdated"] ' + selector(destination)).waitFor();
+  assert.equal(await button(destination).textContent(), '開啟');
+  await button(destination).click();
+  await page.waitForURL(jeju + 'index.html#home');
+  assert.match(await page.title(), /更新測試/);
+  await page.goto(jeju + 'index.html?again#d8');
   // A missing portal must not strand someone who still has a working guide.
   const portalCache = names.find((k) => k.startsWith(cacheKey(url)));
   await page.evaluate(

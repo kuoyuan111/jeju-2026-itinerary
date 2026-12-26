@@ -129,7 +129,10 @@ export function landing(trips, symbols, css, skyline, starter = false) {
     <div id="resume-trips"></div>
     <section id="offline-shelf" hidden aria-labelledby="offline-heading"><div class="shelf-head"><h2 id="offline-heading">${icon('check')} 離線行程</h2>
       <span id="offline-home" role="status">準備首頁中…</span><button id="offline-retry" type="button" hidden>重試</button></div>
-      <ul id="offline-list"></ul><p>建議出發前連上 Wi-Fi 儲存。天氣、線上地圖與外部連結仍需網路。</p></section>
+      <ul id="offline-list"></ul>
+      <div id="offline-batch" hidden><span id="offline-progress" role="status"></span>
+        <button id="offline-all" type="button" disabled>儲存全部</button></div>
+      <p>建議出發前連上 Wi-Fi 儲存。天氣、線上地圖與外部連結仍需網路。</p></section>
     ${creator(e, icon, starter)}
     </main>
     <footer class="wrap">家庭旅行手帳 v3.0 · 行程內可隨時換旅程</footer>

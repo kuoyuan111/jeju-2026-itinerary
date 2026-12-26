@@ -19,6 +19,8 @@ export async function downloads(trips, extras) {
   const home = new URL('./', location.href).href;
   const root = { dir: home, revision: document.querySelector('meta[name="travel-release"]').content, extras };
   const list = id('offline-list');
+  const batch = id('offline-all');
+  let saving = false;
   const all = trips.map((t) => {
     const row = document.createElement('li'),
       heading = document.createElement('strong');
@@ -46,8 +48,8 @@ export async function downloads(trips, extras) {
       generation: 0,
     };
     button.onclick = () => {
-      if (item.ready) location.assign(new URL('index.html#home', item.dir));
-      else download(item);
+      if (canOpen(item)) location.assign(new URL('index.html#home', item.dir));
+      else if (!saving && navigator.onLine) download(item);
     };
     return item;
   });
@@ -66,6 +68,44 @@ export async function downloads(trips, extras) {
     message.textContent = item.label + ' 目前無法離線開啟。連網後請先儲存這趟旅程。';
     shelf.scrollIntoView({ block: 'center' });
   });
+  function canOpen(item) {
+    return item.ready || (!navigator.onLine && item.row.dataset.state === 'outdated');
+  }
+  function mb(items) {
+    const bytes = items.reduce((sum, item) => sum + item.bytes, 0);
+    return (bytes / 1000000).toFixed(1) + ' MB';
+  }
+  function summary() {
+    if (all.some((item) => !item.row.dataset.state)) return;
+    const ready = all.filter((item) => item.ready);
+    const pending = all.filter((item) => !item.ready);
+    const active = all.find((item) => item.busy);
+    id('offline-batch').hidden = all.length < 2;
+    const report = '最新版已備妥 ' + ready.length + ' / ' + all.length;
+    id('offline-progress').textContent = report + (active ? ' · 正在儲存' + active.label :
+      ready.length ? ' · 約 ' + mb(ready) : '');
+    batch.hidden = !pending.length || !navigator.onLine;
+    batch.disabled = saving || !!active;
+    const action = ready.length ? '儲存其餘 ' + pending.length + ' 趟' : '全部存到離線';
+    batch.textContent = saving ? '儲存中…' : action + ' · 約 ' + mb(pending);
+    for (const item of all) {
+      item.button.disabled = item.busy || (!canOpen(item) && (saving || !navigator.onLine));
+    }
+  }
+  batch.onclick = async () => {
+    if (saving || !navigator.onLine || all.some((item) => item.busy)) return;
+    saving = true;
+    summary();
+    try {
+      for (const item of all) {
+        if (!navigator.onLine) break;
+        if (!item.ready) await download(item);
+      }
+    } finally {
+      saving = false;
+      summary();
+    }
+  };
   async function check(item) {
     try {
       const reg = await worker.getRegistration(item.dir);
@@ -134,7 +174,7 @@ export async function downloads(trips, extras) {
     if (token !== item.generation || item.busy) return;
     const ready = kind === 'ready',
       stale = kind === 'outdated';
-    const size = (item.bytes / 1000000).toFixed(1) + ' MB';
+    const size = mb([item]);
     item.ready = ready;
     item.row.dataset.state = kind;
     item.status.textContent = ready
@@ -148,8 +188,7 @@ export async function downloads(trips, extras) {
             : kind === 'unavailable'
               ? '無法讀取離線資料'
               : '尚未下載 · ' + size;
-    item.button.disabled = !ready && !navigator.onLine;
-    item.button.textContent = ready
+    item.button.textContent = canOpen(item)
       ? '開啟'
       : stale
         ? '更新'
@@ -159,6 +198,7 @@ export async function downloads(trips, extras) {
             ? '修復'
             : '存到離線';
     item.button.setAttribute('aria-label', item.button.textContent + ' ' + item.label + ' 行程');
+    summary();
   }
   async function download(item) {
     if (item.busy || item.ready) return;
@@ -167,6 +207,7 @@ export async function downloads(trips, extras) {
     item.button.textContent = '下載中…';
     item.status.textContent = '正在核對內容';
     item.row.dataset.state = 'busy';
+    summary();
     let failed = false;
     try {
       await install(item);
