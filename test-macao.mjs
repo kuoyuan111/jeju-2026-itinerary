@@ -625,13 +625,39 @@ try {
     await page.locator('#cash-list li .cash-del').first().click();
     assert.equal(await page.locator('#cash-list li').count(), 1);
 
+    // Editing a receipt moves it between day totals without double charging cash.
+    await page.locator('#cash-filter').selectOption('D2');
+    await page.locator('#cash-list .cash-name').click();
+    await page.locator('#cash-form [name=pay]').selectOption('card');
+    await page.locator('#cash-form [name=day]').selectOption('D3');
+    await page.locator('#cash-form [name=amt]').fill('66.25');
+    await page.locator('#cash-form [type=submit]').click();
+    assert.match(await page.locator('#cash-total').innerText(), /D3 · 1 筆 · MOP 66.25/);
+    assert.match(await page.locator('#cash-summary').innerText(), /MOP 1,200/);
+    await page.locator('#cash-filter').selectOption('D2');
+    assert.equal(await page.locator('#cash-list li').count(), 0);
+    await page.reload();
+    await page.locator('#cash-list .cash-name').click();
+    await page.locator('#cash-form [name=amt]').fill('9');
+    await page.locator('#cash-cancel').click();
+    assert.match(await page.locator('#cash-total').innerText(), /刷卡 66.25/);
+
+    await page.setViewportSize({ width: 320, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.emulateMedia({media:'print'});
+    assert.ok(await page.locator('#cash-box').isHidden());
+    await page.emulateMedia({media:'screen'});
+    await page.setViewportSize({ width: 390, height: 844 });
+
     // Offline currency converter
     await page.locator('#calcBtn').click();
     await page.locator('#calc').waitFor();
     await page.locator('#calc [data-mop="500"]').click();
     assert.equal(await page.locator('#calc-mop').inputValue(), '500');
     assert.match(await page.locator('#calc-tip').textContent(), /多花約 MOP/);
+    await page.locator('#rate-mop-twd').fill('4');
     await page.locator('#calc-close').click();
+    assert.match(await page.locator('#cash-total').innerText(), /NT\$ 265/);
 
     // Taxi driver full-screen card from stop & from Leaflet popup
     await nav('d2');
@@ -689,6 +715,7 @@ try {
 
     // Today Mode live stop highlight (?now=2027-01-30T11:15) & pure h4 textContent
     await page.goto(url + '?now=2027-01-30T11:15#home');
+    assert.equal(await page.locator('#cash-form select[name=day]').inputValue(), 'D2');
     await page.locator('#today-banner').waitFor();
     assert.match(await page.locator('#today-banner').textContent(), /今天是 Day 2（1\/30 週六）.*澳門大熊貓館/);
     await page.locator('#today-banner a').click();
@@ -737,6 +764,7 @@ try {
     ]);
     const exportedText = fs.readFileSync(await dlHtml.path(), 'utf8');
     assert.ok(!exportedText.includes('JX205-IMPORTED'), 'Vault secret leaked into exported HTML');
+    assert.ok(!exportedText.includes('66.25（約 NT$ 265'), 'Daily total leaked');
     assert.ok(!exportedText.includes('MOP 234'), 'Cash balance leaked into exported HTML');
     assert.ok(!exportedText.includes('data-live='), 'Live stop state leaked into exported HTML');
     assert.match(exportedText, /id="weather-card"[^>]*hidden/);
