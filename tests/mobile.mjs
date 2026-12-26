@@ -294,3 +294,22 @@ scenario('finder', async () => {
   await target('#stop-clear');
   await target('#stop-results button');
 });
+
+scenario('album-entry', async () => {
+  for (const trip of [mac, jeju]) {
+    const first = trip === mac;
+    await go(trip);
+    const entry = first ? '.postcard-book' : '.album-launch';
+    for (const width of [320,390]) {
+      await view(width);
+      if (first) assert.ok((await rect('#trip-total')).height < 90);
+      await target(entry);
+      await target('#home .quick-open');
+      await fit();
+    }
+    await shot('intro-' + trip, '#home .pagehead', 125);
+    await tap(entry);
+    await one(first ? '#postcards' : '#guide-album').waitFor();
+    await p.keyboard.press('Escape');
+  }
+});
