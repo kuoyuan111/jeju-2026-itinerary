@@ -813,6 +813,7 @@ a.loc:hover{transform:scale(1.15)}
 #quick #quick-days [aria-pressed=true]{background:#156e65;color:white}
 #quick-list .quick-live{border-left:5px solid #d99032;background:var(--sky)}
 #quick-list button+button{background:var(--sky);font-size:.9rem;flex:none}
+#quick-deadline:not(:empty){border-left:4px solid #cf8836;padding:.45rem .7rem;margin-bottom:.8rem;font-weight:700;background:var(--sky)}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -1598,6 +1599,7 @@ a.loc:hover{transform:scale(1.15)}
   <div class="quick-body">
    <div id="quick-days" role="group" aria-label="快覽日期"></div>
    <p id="quick-date"></p>
+   <p id="quick-deadline" role="status"></p>
    <div id="quick-actions"></div>
    <ol id="quick-list"></ol>
    <!-- Quick tools end -->
@@ -2996,7 +2998,7 @@ function makeFile(){
  const root=doc.documentElement.cloneNode(true);
  clearPersonalTimes(root);
  root.querySelectorAll('.quick-open').forEach(el=>el.remove());
- root.querySelectorAll('#quick-days,#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
+ root.querySelectorAll('#quick-deadline,#quick-days,#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
  root.className='';root.removeAttribute('data-theme');root.querySelector('body').dataset.open=hashFor(dest,plan).slice(1);root.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));
  root.querySelectorAll('[data-vault]').forEach(el=>{el.value='';el.removeAttribute('value');el.textContent=''});
  if(root.querySelector('#vault-status'))root.querySelector('#vault-status').textContent='輸入後自動存於本機瀏覽器。';
@@ -3544,6 +3546,7 @@ function quickRows(){
 }
 function drawQuick(){
  const rows=quickRows();
+ updateDeadline(rows);
  id('quick-days').replaceChildren();
  for(const [day,date] of Object.entries(dayDates)){
   const b=control(date,()=>{
@@ -3585,6 +3588,21 @@ for(const day of ['home',...Object.keys(dayDates)]){
 }
 id('quick-close').onclick=()=>quick.close();
 window.addEventListener('hashchange',()=>quick.close());
+function updateDeadline(rows){
+ const cur=getMacaoDateObj(),now=cur.h*60+cur.min;
+ const label=id('quick-deadline');label.textContent='';
+ if(tripIsoDates[cur.iso]!==quickDay)return;
+ for(const {stop} of rows){
+  const {slot,until}=stop.dataset;
+  if(!slot&&!until)continue;
+  const original=originalTimes[stop.querySelector('.when').dataset.original];
+  const time=original.querySelectorAll('time')[slot?0:1].textContent;
+  const left=minutesOf(time)-now;
+  if(left<0)continue;
+  label.textContent='原訂 '+time+' '+(slot||until)+' · '+(left?'還有 '+left+' 分鐘':'時間到了')+'（以票券為準）';
+  break;
+ }
+}
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){
@@ -3616,7 +3634,7 @@ async function checkOffline(){
 checkOffline();
 
 countdown();
-function refreshTripTime(){countdown();updateLiveTrip()}
+function refreshTripTime(){countdown();updateLiveTrip();if(quick.open)drawQuick()}
 setInterval(refreshTripTime,60000);
 doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)refreshTripTime()});
 window.addEventListener('pageshow',refreshTripTime);

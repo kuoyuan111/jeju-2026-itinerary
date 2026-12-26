@@ -607,6 +607,12 @@ try {
         await page.waitForSelector('#d4 .route-map:focus');
         assert.ok(page.url().endsWith('#d4~dual'));
       },
+      async function run06() {
+        await open('d3~early','2027-01-31T16:20');await quick();
+        assert.match(await page.innerText('#quick-deadline'),/16:30.*10 分鐘/);
+        await page.click('#quick-days button:first-child');
+        assert.equal(await page.innerText('#quick-deadline'),'');
+      },
     ];
     for (const run of cases) {
       await run();
