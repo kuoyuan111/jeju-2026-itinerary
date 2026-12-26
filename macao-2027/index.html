@@ -3714,6 +3714,11 @@ id('quick-share').append(control('複製文字',()=>copyQuick([
  ...quickRows().map(r=>r.time+' '+r.name),
  '依目前時間表，請核對票券原訂時間。'
 ].join('\n'))));
+if(hosted)id('quick-share').append(control('複製連結',()=>{
+ const url=new URL(location.pathname,location.origin);
+ url.hash=hashFor(quickDay,plan);
+ copyQuick(url.href);
+}));
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){

@@ -650,6 +650,12 @@ try {
         const text=await page.evaluate(()=>navigator.clipboard.readText());
         assert.match(text,/旋轉餐廳/);assert.doesNotMatch(text,/PRIVATE-D2|TEST99|司機卡/);
       },
+      async function run13() {
+        await open('d3~early');await quick();
+        await page.locator('#quick-share').getByText('複製連結').click();
+        await page.locator('#quick-status').getByText(/已複製/).waitFor();
+        assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),url+'#d3~early');
+      },
     ];
     for (const run of cases) {
       await run();
