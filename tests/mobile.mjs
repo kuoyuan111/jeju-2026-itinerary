@@ -83,3 +83,17 @@ scenario('reading', async () => {
     await fit();
   }
 });
+
+scenario('harbour', async () => {
+  await go('', '');
+  for (const width of [320,390,560,640]) {
+    await view(width);
+    const art = await rect('.skyline'), copy = await rect('.mast p'), plane = await rect('.flight-path');
+    assert.ok(art.x >= copy.x + copy.width - 1);
+    assert.ok(plane.y + plane.height <= art.y + 8);
+    await target('.jump-create');
+    await fit();
+  }
+  await view();
+  await shot('harbour');
+});

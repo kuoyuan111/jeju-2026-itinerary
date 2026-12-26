@@ -113,6 +113,10 @@ export function landing(trips, symbols, css, skyline, starter = false) {
     <header class="banner"><div class="wrap mast">
       <div><div class="brand">${icon('map')} 家庭旅行手帳</div>
       <h1>這次，去哪裡？</h1><p>選一趟，查看每天的安排。</p></div>
+      <svg class="flight-path" aria-hidden="true" viewBox="0 0 130 68" fill="none">
+        <path d="M1 62Q28 28 66 41C101 53 93 9 72 23C48 39 106 50 115 10" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/>
+        <path d="M117 2l-5 9-10 3-1 3 10-1-2 7-4 2v2l6-1 5 3 1-2-3-4 3-7 8 7 1-3-7-10 1-7z" fill="currentColor" transform="rotate(21 115 13)"/>
+      </svg>
       ${skyline}
     </div></header>
     <main class="wrap"><div class="row"><h2>我的旅程</h2><a href="#create-trip" class="jump-create">${icon('plus')} 建立新旅程</a></div>

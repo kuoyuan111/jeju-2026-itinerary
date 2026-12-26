@@ -854,3 +854,48 @@ footer.wrap {
   text-underline-offset: 0.22em;
 }
 .prompt-files button[hidden] { display: none; }
+
+.flight-path { display: none; }
+
+/* Illustrated harbour on small screens */
+@media screen and (max-width: 640px) {
+  :root {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei UI",
+      "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, h2, h3 { font-family: inherit; font-weight: 790; letter-spacing: 0.01em; }
+  .banner {
+    background: radial-gradient(ellipse at 80% 88%, #27887c 0, transparent 58%),
+      linear-gradient(119deg, #0b2f3d, #105456);
+  }
+  .mast {
+    min-height: calc(5.5rem + 18.5vw + env(safe-area-inset-top));
+    padding: calc(1.22rem + env(safe-area-inset-top)) 0 1.45rem;
+    isolation: isolate;
+  }
+  .brand { font-size: 0.84rem; gap: 0.6rem; letter-spacing: 0.18em; }
+  .brand .ico { width: 1.45rem; height: 1.45rem; }
+  .mast h1 { font-size: clamp(1.75rem, 8.2vw, 2.4rem); margin: 0.58rem 0 0.42rem; }
+  .mast p { font-size: 0.92rem; line-height: 1.55; max-width: 37%; text-wrap: balance; }
+  .mast .skyline { width: 66%; bottom: 5%; right: -3%; }
+  .mast::before {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: 0 -5%;
+    background: repeating-radial-gradient(circle at 79% 76%,transparent 0 30px,#e2ffe809 31px,transparent 32px);
+    z-index: -1;
+  }
+  .flight-path {
+    display: block; position: absolute; color: #ffe0a5;
+    right: 3%; top: calc(0.72rem + env(safe-area-inset-top)); width: 27%; max-width: 119px;
+  }
+  .row { margin: 1.12rem 0 0.85rem; }
+  .row h2 { font-size: 1.32rem; }
+  .row .jump-create {
+    border: 0; min-height: 44px; font-size: 0.94rem;
+    gap: 0.32rem; padding: 0.45rem 0.62rem;
+  }
+}
