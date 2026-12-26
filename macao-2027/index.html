@@ -828,6 +828,7 @@ a.loc:hover{transform:scale(1.15)}
 #quick-share{display:flex;gap:.4rem;flex-wrap:wrap}
 #quick-share button{background:#156e65;color:white}
 #quick-status{display:block;margin-top:.4rem}
+#quick-status{white-space:pre-wrap;overflow-wrap:anywhere}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -3024,7 +3025,7 @@ function makeFile(){
  const root=doc.documentElement.cloneNode(true);
  clearPersonalTimes(root);
  root.querySelectorAll('.quick-open').forEach(el=>el.remove());
- root.querySelectorAll('#meet-tools,#meet-status,#meet-stop,#meet-card,#quick-deadline,#quick-days,#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
+ root.querySelectorAll('#quick-status,#meet-tools,#meet-status,#meet-stop,#meet-card,#quick-deadline,#quick-days,#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
  root.className='';root.removeAttribute('data-theme');root.querySelector('body').dataset.open=hashFor(dest,plan).slice(1);root.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));
  root.querySelectorAll('[data-vault]').forEach(el=>{el.value='';el.removeAttribute('value');el.textContent=''});
  if(root.querySelector('#vault-status'))root.querySelector('#vault-status').textContent='輸入後自動存於本機瀏覽器。';
@@ -3572,7 +3573,7 @@ function quickRows(){
 }
 function drawQuick(){
  const rows=quickRows();
- updateDeadline(rows);
+ updateDeadline(rows);id('quick-status').textContent='';
  id('quick-days').replaceChildren();
  for(const [day,date] of Object.entries(dayDates)){
   const b=control(date,()=>{
@@ -3704,6 +3705,15 @@ id('meet-tools').append(control('下載集合圖',()=>{
 id('day-image').onclick=()=>saveTripImage('macao-'+quickDay+'-'+plan+'.png',
  tripDayNames[quickDay],planNames[plan]+' · 依目前時間表，票券以原訂為準',
  quickRows().map(r=>[r.time,r.name]));
+async function copyQuick(value){
+ try{await navigator.clipboard.writeText(value);id('quick-status').textContent='已複製，可貼給家人。'}
+ catch{id('quick-status').textContent='無法存取剪貼簿。可長按選取下列文字。\n'+value}
+}
+id('quick-share').append(control('複製文字',()=>copyQuick([
+ tripDayNames[quickDay]+' · '+planNames[plan],
+ ...quickRows().map(r=>r.time+' '+r.name),
+ '依目前時間表，請核對票券原訂時間。'
+].join('\n'))));
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){

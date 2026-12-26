@@ -643,6 +643,13 @@ try {
         const png=await download('#day-image');
         assert.equal(png.readUInt32BE(16),1080);assert.ok(png.readUInt32BE(20)>1600);
       },
+      async function run12() {
+        await open('d3~dual');await quick();
+        await page.getByText('複製文字',{exact:true}).click();
+        await page.locator('#quick-status').getByText(/已複製/).waitFor();
+        const text=await page.evaluate(()=>navigator.clipboard.readText());
+        assert.match(text,/旋轉餐廳/);assert.doesNotMatch(text,/PRIVATE-D2|TEST99|司機卡/);
+      },
     ];
     for (const run of cases) {
       await run();
