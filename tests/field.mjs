@@ -132,3 +132,29 @@ field('place-image', async ({ p, go, click }) => {
     assert.match(rows.map(([v]) => v).join(''), trip === mac ? /永利皇宮.*唔係澳門半島/ : /벤티모/);
   }
 });
+
+field('overnight', async ({ go, p, text, click, loc, fill }) => {
+  await p.clock.setFixedTime(new Date('2026-07-11T16:00:00Z'));
+  await go(jeju);
+  assert.match(await text('#today-banner'), /跨日接續[\s\S]*Day 8[\s\S]*LJ763/);
+  await click('#today-banner button');
+  await loc('#d8 .is-now:focus').waitFor();
+  await p.clock.setFixedTime(new Date('2026-07-11T16:16:00Z'));
+  await p.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await click('.nav a[href="#home"]');
+  assert.equal(await loc('#today-banner').isVisible(), false);
+  await p.clock.setFixedTime(new Date('2027-01-29T16:05:00Z'));
+  await go(mac, '#d1');
+  await p.locator('#d1 .clock-edit').last().click();
+  await fill('#clock-in', '23:55');
+  await fill('#clock-out', '00:25');
+  await click('#recordTime [type=submit]');
+  await click('.nav a[href="#home"]');
+  assert.match(await text('#today-banner'), /跨日接續.*Day 1/);
+  await click('#home .quick-open');
+  assert.match(await text('#quick-date'), /Day 1/);
+  await click('#quick-close');
+  await p.clock.setFixedTime(new Date('2027-01-29T16:26:00Z'));
+  await p.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  assert.match(await text('#today-banner'), /今天是 Day 2/);
+});

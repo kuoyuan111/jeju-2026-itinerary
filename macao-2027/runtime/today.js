@@ -17,10 +17,16 @@ function countdown(){
  const label=doc.createElement('span');label.textContent=n>0?'出發倒數':'旅程第';
  counter.replaceChildren(label,number,'天');
 }
-const liveUpdaters=[];
+const liveUpdaters=[],overnightChecks=[];
+function liveDate(){
+ const cur=getMacaoDateObj(), minute=cur.h*60+cur.min;
+ const previous=new Date(Date.UTC(cur.y,cur.mo-1,cur.d-1)).toISOString().slice(0,10);
+ const day=tripIsoDates[previous];
+ if(day&&overnightChecks.some(check=>check(day,minute+1440)))return {day,minute:minute+1440,overnight:true};
+ return {day:tripIsoDates[cur.iso],minute,overnight:false};
+}
 function updateLiveTrip(){
- const cur=getMacaoDateObj(), todayId=tripIsoDates[cur.iso];
- const nowMin=cur.h*60+cur.min;
+ const {day:todayId,minute:nowMin,overnight}=liveDate();
  const banner=id('today-banner');
  let summaryText='';
  for(const fn of liveUpdaters){
@@ -36,7 +42,7 @@ function updateLiveTrip(){
  banner.replaceChildren();
  const copy=doc.createElement('div');
  const strong=doc.createElement('strong');
- strong.textContent='📍 今天是 '+tripDayNames[todayId];
+ strong.textContent=(overnight?'跨日接續 · ':'📍 今天是 ')+tripDayNames[todayId];
  const span=doc.createElement('span');
  span.textContent=summaryText||'點擊直接查看今天的即時時間表與路線。';
  copy.append(strong,span);

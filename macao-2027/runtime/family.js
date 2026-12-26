@@ -61,7 +61,7 @@ function drawQuick(){
 }
 for(const day of ['home',...Object.keys(dayDates)]){
  const launch=control('家人快覽',()=>{
-  quickDay=day==='home'?(tripIsoDates[getMacaoDateObj().iso]||'d1'):day;
+  quickDay=day==='home'?(liveDate().day||'d1'):day;
   drawQuick();quick.showModal();quick.scrollTop=0;
  });
  launch.insertAdjacentHTML('afterbegin','<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.5"/><path d="M2 20v-2a7 6 0 0 1 14 0v2M16 4a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 4 6"/></svg>');

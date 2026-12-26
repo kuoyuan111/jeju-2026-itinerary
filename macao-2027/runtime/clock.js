@@ -306,6 +306,8 @@ function setupDayClock(schedule,number){
    dwellReport.textContent='預估 '+tripTime(targetAt)+' '+targetLabel+'，留置約 '+fmtDur(elapsed)+'（期限 '+tripTime(deadline)+'，尚餘 '+fmtDur(left)+'）。'+(day==='d5'?'請另加計航程與返家路程。':'');
   }
  }
+ overnightChecks.push((id,minute)=>day===id&&!schedule.closest('.variant[hidden]')&&
+  lastProjected.some(({start,end})=>start<=minute&&minute<end));
  liveUpdaters.push((todayId,nowMin)=>{
   const activeDay=todayId===day&&!schedule.closest('.variant[hidden]');
   let picked='';

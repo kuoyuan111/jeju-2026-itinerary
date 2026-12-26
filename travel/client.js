@@ -149,14 +149,19 @@
     let todayIndex = -1;
     function updateToday() {
       const today = tripDate();
-      todayIndex = days.findIndex((d) => d.date === today);
+      const previous = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
+      const carry = days.findIndex((d, i) => d.date === previous && blocks[i].timed.some((x) => {
+        const minute = (Date.now() - x.rule.origin) / 60000;
+        return x.projected.start <= minute && minute < x.projected.end;
+      }));
+      todayIndex = carry >= 0 ? carry : days.findIndex((d) => d.date === today);
       const banner = id('today-banner');
       banner.hidden = todayIndex < 0;
       banner.replaceChildren();
       if (todayIndex >= 0) {
         const a = el('a', label(days[todayIndex], todayIndex) + ' →');
         a.href = '#d' + (todayIndex + 1) + suffix;
-        banner.append(el('b', '今天的行程'), a);
+        banner.append(el('b', carry >= 0 ? '跨日接續' : '今天的行程'), a);
       }
       const left = Math.round((Date.parse(t.start) - Date.parse(today)) / 86400000);
       id('countdown').replaceChildren(
