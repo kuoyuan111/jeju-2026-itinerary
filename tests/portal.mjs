@@ -218,6 +218,19 @@ try{
  const sizes=[320,360,390,430,540,620,621,768,820,931,1024,1320];
  for(const rel of ['index.html','jeju-2026/index.html','macao-2027/index.html']){
    await visit(local(rel));
+   const media=await page.evaluate(async()=>{
+     const source=document.getElementById('art-data');
+     const album=document.getElementById('poster-files')?.content;
+     const all=new Set([...(source?Object.values(JSON.parse(source.textContent)):[]),
+       ...[...document.images,...album?.querySelectorAll('img')||[]].map(img=>img.getAttribute('src')).filter(Boolean)]);
+     for(const src of all){
+       if(!src.startsWith('data:image/'))return 'External media';
+       const img=new Image();img.src=src;await img.decode();
+       if(!img.naturalWidth||!img.naturalHeight)return 'Missing dimensions';
+     }
+     return all.size;
+   });
+   assert.ok(media>=2,rel+' media check '+media);
    const portal=rel==='index.html',isJeju=rel.startsWith('jeju');
    for(const width of sizes){
     await page.setViewportSize({width,height:844});

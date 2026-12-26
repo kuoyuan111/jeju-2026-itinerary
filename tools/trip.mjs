@@ -2,12 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
+import {mediaFiles} from '../travel/art.mjs';
 import {reviewTrip} from '../travel/evidence.mjs';
 import {validate} from '../travel/schema.mjs';
 import {readTrips} from '../travel/core.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const flags=['id','city','code','start','days','nights','mode','zone','currency','home','from'];
+const flags=['id','city','code','start','days','nights','mode','art','zone','currency','home','from'];
 const options=Object.fromEntries(flags.map(key=>[key,{type:'string'}]));
 function validId(id){
   if(!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id||'')||id.length>48)throw Error('請指定小寫英文、數字和短橫線組成的旅程 ID');
@@ -24,7 +25,7 @@ export function skeleton(args,previous){
   return validate({
     schemaVersion:1,id,destination:args.city,code:args.code??id.split('-')[0].toUpperCase().slice(0,20),
     title:args.city+'，家庭旅行',subtitle:'草稿 · 時間與地點待確認',intro:'共 '+days+' 天，每日安排待確認',
-    travelMode:args.mode||'待確認',zone:args.zone,localTime:[...args.city].slice(0,15).join('')+'時間',currency:args.currency,
+    travelMode:args.mode||'待確認',art:args.art||'city',zone:args.zone,localTime:[...args.city].slice(0,15).join('')+'時間',currency:args.currency,
     homeCurrency:args.home||'TWD',start:args.start,nights,places:{},personalTimer:true,
     reminders:['確認來回交通與當地時間','確認住宿、營業時間和休息日'],
     days:Array.from({length:days},(_,i)=>({
@@ -101,7 +102,7 @@ export async function run(args){
     return;
   }
   if(t.days.some(d=>d.stops.some(s=>s.id==='plan'&&s.name==='行程待確認')))throw Error('請先補齊每日行程，草稿尚未收錄');
-  const assets=new Set([t.cover,...t.days.map(d=>d.image),...t.gallery?.map(g=>g.image)||[],...t.foods?.map(f=>f.image)||[]].filter(Boolean));
+  const assets=mediaFiles(t);
   const target=path.join(root,'trips',id);
   if(assets.size)createDir(target);
   for(const name of assets){

@@ -54,7 +54,7 @@ export function landing(trips,symbols,css,skyline,starter=false){
     </div></header>
     <main class="wrap"><div class="row"><h2>我的旅程</h2><span>${pad(trips.length)} TRIPS</span></div>
     <div class="shelf">${trips.map((t,i)=>`<a class="ticket" data-trip="${t.id}" href="./${t.id}/index.html#home">
-       <div class="picture" data-art="${t.art==='island'?'island':'standard'}">${t.coverURL?`<img alt="" src="${t.coverURL}">`:icon("map")}<span>${e(t.code)} <i></i> ${t.start.slice(0,4)}</span></div>
+       <div class="picture" data-art="${!t.illustrated&&t.art==='island'?'island':'standard'}">${t.coverURL?`<img alt="" src="${t.coverURL}">`:icon("map")}<span>${e(t.code)} <i></i> ${t.start.slice(0,4)}</span></div>
        <div class="content"><div class="line"><h3>${e(t.destination)}</h3><b>${t.count} 天${t.nights?' '+t.nights+' 夜':''}</b></div>
        <p class="dates">${icon('calendar')} ${range(t)}</p>
        <p class="intro">${e(t.intro)}</p></div>

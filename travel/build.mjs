@@ -1,5 +1,6 @@
 import {captureGuide} from './sharing.mjs';
 import {forecastTools,showForecast} from './conditions.mjs';
+import {readPicture} from './art.mjs';
 import {evidencePanel} from './evidence.mjs';
 import {starterArchive} from '../tools/starter.mjs';
 import {journeyEngine} from './engine.mjs';
@@ -19,7 +20,7 @@ export const root=fileURLToPath(new URL('../',import.meta.url));
 const read=name=>fs.readFileSync(path.join(root,name),'utf8').trimEnd();
 const symbols=read('travel/icons.svg'),sky=read('macao-2027/skyline.svg'),skin=read('travel/skin.css');
 const source=read('macao-2027/chapters.html');
-const image=name=>'data:image/jpeg;base64,'+fs.readFileSync(path.join(root,'macao-2027/art',name)).toString('base64');
+const image=name=>readPicture(path.join(root,'macao-2027/art'),name);
 const parts=["places","estimates","routes","browse","today","gallery","clock","sharing","theme","money","backup","calendar","weather","family","journal","offline","start"];
 const switchStyle=fs.readFileSync(path.join(root,'travel/picker.css'),'utf8');
 function macao(trips,trip){

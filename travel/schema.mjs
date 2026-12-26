@@ -9,6 +9,7 @@ const iso = text(25, {pattern:'^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0
 const numeric=(minimum,maximum)=>({type:'number',minimum,maximum});
 const range={type:'array',minItems:2,maxItems:2,items:numeric(0,1e9)};
 const fees=list(object({label:text(72),amount:range,quantity:{type:'integer',minimum:1,maximum:250}},['label','amount']));
+const scene={enum:['city','mountain','island','generic']};
 const clock=text(5,{pattern:'^([01][0-9]|2[0-3]):[0-5][0-9]$'});
 const dateField=text(10,{pattern:'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'});
 const evidence=list(object({
@@ -22,7 +23,7 @@ export const schema = {
     schemaVersion:{const:1}, id, destination:text(24), code:text(20,{pattern:'^[A-Z0-9 -]+$'}),
     title:text(40), subtitle:text(90), intro:text(100), travelMode:text(12), zone:text(64), localTime:text(20),
     currency, homeCurrency:currency, referenceRate:numeric(.00000001,1e8), start:dateField,
-    nights:{type:'integer',minimum:0,maximum:90}, cover:file, art:{enum:['island','generic']}, hotel:id,
+    nights:{type:'integer',minimum:0,maximum:90}, cover:file, art:scene, homeArt:scene, hotel:id,
     plans:list(object({id,name:text(50),choices:{type:'object',propertyNames:id,additionalProperties:id}},['id','name','choices']),1,24),
     map:{enum:['naver','google']}, places:{type:'object',propertyNames:id,additionalProperties:ref('place')},
     weather:object({lat:numeric(-90,90),lng:numeric(-180,180),recent:{type:'boolean'}},['lat','lng']),
@@ -33,7 +34,7 @@ export const schema = {
   },['schemaVersion','id','destination','code','title','subtitle','intro','travelMode','zone','localTime','currency','homeCurrency','start','nights','places','days']),
   $defs:{
     place:object({fees,evidence,name:text(64),local:text(96),address:text(120),en:text(130),caution:text(180),lat:numeric(-90,90),lng:numeric(-180,180),query:text(120),search:text(120)},['name','local']),
-    day:object({id,costs:fees,events:list(ref('stop')),startPlace:id,lead:{type:"integer",minimum:0,maximum:720},hotel:id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),alternatives:list(object({id,costs:fees,hotel:id,title:text(48),summary:text(120),kit:list(text(96)),drive:text(160),stops:list(ref('stop'),1,90)},['id','stops'])),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
+    day:object({id,scene,costs:fees,events:list(ref('stop')),startPlace:id,lead:{type:"integer",minimum:0,maximum:720},hotel:id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),alternatives:list(object({id,costs:fees,hotel:id,title:text(48),summary:text(120),kit:list(text(96)),drive:text(160),stops:list(ref('stop'),1,90)},['id','stops'])),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
     stop:{...object({id,pending:text(100),calendar:object({uid:id,title:text(120),location:text(160),note:text(260),alarms:list({type:'integer',minimum:1,maximum:10080},0,12)},[]),costs:fees,name:text(80),at:clock,end:clock,tip:text(120),zone:text(64),availability:object({open:list(list(clock,2,2),1,12),lastEntry:clock,message:text(160)},['open','message']),number:text(8),style:{enum:['rest','show']},fixed:text(36),until:text(24),departure:{type:'boolean'},journey:{type:'boolean'},firstBus:{type:'boolean'},approach:{type:'integer',minimum:0,maximum:1440},query:text(120),search:text(120),taxi:range,by:{type:'boolean'},timeLabel:text(24),slot:text(12),place:id,optional:{type:'boolean'},note:text(240),flight:ref('flight')},['id','name']),
       oneOf:['at','slot','flight'].map(k=>({required:[k]})),dependentRequired:{by:['at'],timeLabel:['at'],end:['at'],fixed:['at'],until:['end']}},
     flight:object({start:iso,end:iso,from:text(36),to:text(36)},['start','end','from','to'])

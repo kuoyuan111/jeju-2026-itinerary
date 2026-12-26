@@ -396,7 +396,6 @@
       "id": "park",
       "title": "9.81 Park・神話主題公園",
       "summary": "上午玩 9.81 Park，午餐後在神話園區慢慢逛。",
-      "image": "scene-jeju-coast.png",
       "kit": [
         "確認園區票券",
         "確認停車位置"
@@ -438,13 +437,13 @@
           "name": "回到飯店",
           "place": "ventimo"
         }
-      ]
+      ],
+      "scene": "city"
     },
     {
       "id": "udo",
       "title": "牛島・城山日出峰",
       "summary": "搭船到牛島，午餐吃漢拏山炒飯，再去城山日出峰。",
-      "image": "food-black-pork.png",
       "kit": [
         "護照",
         "確認渡輪班次",
@@ -526,13 +525,13 @@
             }
           ]
         }
-      ]
+      ],
+      "scene": "island"
     },
     {
       "id": "south",
       "title": "繞島・山房山・偶來市場",
       "summary": "山房山樂園、偶來市場，傍晚回飯店。",
-      "image": "scene-jeju-coast.png",
       "kit": [
         "確認樂園營業時間",
         "採買清單"
@@ -576,13 +575,13 @@
           "name": "回到飯店",
           "place": "ventimo"
         }
-      ]
+      ],
+      "scene": "mountain"
     },
     {
       "id": "market",
       "title": "蓮洞商圈・亂打秀",
       "summary": "東門市場和地下街自由逛。晚上可考慮亂打秀。",
-      "image": "hallabong-mascot.png",
       "kit": [
         "採買清單",
         "確認是否看秀"
@@ -662,13 +661,13 @@
             }
           ]
         }
-      ]
+      ],
+      "scene": "city"
     },
     {
       "id": "beach",
       "title": "咸德海灘・落火祭",
       "summary": "咖啡廳巡禮，下午回房，傍晚去 Flowave。",
-      "image": "food-garlic-bread.png",
       "kit": [
         "確認晚餐訂位",
         "確認活動時間"
@@ -707,7 +706,8 @@
           },
           "pending": "再訪需重新確認場次與訂位"
         }
-      ]
+      ],
+      "scene": "island"
     },
     {
       "id": "departure",
@@ -778,5 +778,6 @@
         "market": "free"
       }
     }
-  ]
+  ],
+  "homeArt": "island"
 }

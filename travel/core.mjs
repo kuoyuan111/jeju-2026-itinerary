@@ -1,3 +1,4 @@
+import {mediaFiles,readPicture,scene} from './art.mjs';
 import {captureGuide,shareOptions} from './sharing.mjs';
 import {attachPersonalData,personalData} from './private.mjs';
 import {attachTimer,forecastTools,showForecast} from './conditions.mjs';
@@ -20,10 +21,7 @@ const file=name=>read(path.join(kit,name));
 function imageURL(t,name,extras){
   if(!name)return '';
   const folder=extras?.assetRoot?.(t) || path.join(lab,'trips',t.id);
-  const media=path.join(folder,name);
-  if(!fs.existsSync(media)||fs.lstatSync(media).isSymbolicLink()||fs.lstatSync(folder).isSymbolicLink()||!fs.statSync(media).isFile())throw Error('缺圖片或不是普通檔案 '+name);
-  const ext=path.extname(media).slice(1).replace(/^jpg$/,'jpeg');
-  return 'data:image/'+ext+';base64,'+fs.readFileSync(media).toString('base64');
+  return readPicture(folder,name);
 }
 export function generatePages(input,dir,extras={}){
   const legacy=extras.legacy||[];
@@ -37,7 +35,7 @@ export function generatePages(input,dir,extras={}){
     ids.add(t.id);
     return {...t,count:t.days.length,end:dayDate(t,t.days.length-1)};
   });
-  const trips=[...legacy,...incoming.map(t=>({id:t.id,destination:t.destination,code:t.code,count:t.count,nights:t.nights,start:t.start,end:t.end,intro:t.intro,travelMode:t.travelMode,plans:t.plans,art:t.art,coverURL:dataURL(t,t.cover)}))];
+  const trips=[...legacy,...incoming.map(t=>({id:t.id,destination:t.destination,code:t.code,count:t.count,nights:t.nights,start:t.start,end:t.end,intro:t.intro,travelMode:t.travelMode,plans:t.plans,art:t.art,coverURL:t.homeArt||!t.cover?scene(t,t.homeArt||t.art):dataURL(t,t.cover),illustrated:!!t.homeArt||!t.cover}))];
   if(!trips.length)throw Error('請在 trips 中至少放一份旅程 JSON');
   const pages=new Map([['index.html',landing(trips,symbols,file('home.css'),sky,extras.starter)]]);
   if(extras.decorate)extras.decorate(trips,pages);
@@ -45,9 +43,19 @@ export function generatePages(input,dir,extras={}){
   const helpers=[storageNamespace,attachTimeline,attachLedger,setupAlbum,routeTools,attachMaps,forecastTools,showForecast,attachTimer,personalData,attachPersonalData,captureGuide,shareOptions];
   const script=['{','const engine=('+journeyEngine.toString()+')();',...helpers.map(fn=>fn.toString()),file('client.js'),'}'].join('\n');
   for(const t of incoming){
-    const names=new Set([t.cover,...(t.gallery||[]).map(g=>g.image),...t.days.map(d=>d.image),...(t.foods||[]).map(f=>f.image)].filter(Boolean));
+    const names=mediaFiles(t);
     const images=Object.fromEntries([...names].map(n=>[n,dataURL(t,n)]));
-    const art=t.art==='island'?file('island.svg'):'<span class="travel-mark" aria-hidden="true">'+t.code+'</span>';
+    const art=t.art==='island'?file('island.svg'):scene(t,t.art,0,true);
+    if(!t.cover){
+      t.cover='@cover';
+      images[t.cover]=scene(t,t.art);
+    }
+    t.days=t.days.map((d,i)=>{
+      if(d.image||(!d.scene&&t.cover!=='@cover'))return d;
+      const image='@day-'+i;
+      images[image]=scene(t,d.scene||t.art,i+1);
+      return {...d,image};
+    });
     pages.set(t.id+'/index.html',render(t,trips,{symbols,style,script,art,images}));
   }
   for(const [name,page] of pages){
