@@ -380,4 +380,20 @@ export function alternateStars(trip, engine, parent, saved, visible, identify) {
   return found;
 }
 
-export const companions = [alternateStars, familyChecklist, offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit, bookingFields, packingList];
+// The date in progress is independent of the page being read.
+export function markTravelDay(day, overnight) {
+  for (const link of document.querySelectorAll('.nav .dates a[href^="#d"]')) {
+    const current = day && link.hash.slice(1).split('~')[0] === day;
+    if (!current && !link.hasAttribute('data-trip-day')) continue;
+    if (current) {
+      const label = overnight ? '接續' : '今天';
+      link.dataset.tripDay = label;
+      link.setAttribute('aria-description', overnight ? '跨日行程接續中' : '今天的行程');
+    } else {
+      delete link.dataset.tripDay;
+      link.removeAttribute('aria-description');
+    }
+  }
+}
+
+export const companions = [markTravelDay, alternateStars, familyChecklist, offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit, bookingFields, packingList];

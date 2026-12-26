@@ -156,6 +156,7 @@
       }));
       todayIndex = carry >= 0 ? carry : days.findIndex((d) => d.date === today);
       const banner = id('today-banner');
+      markTravelDay(todayIndex >= 0 ? 'd' + (todayIndex + 1) : '', carry >= 0);
       banner.hidden = todayIndex < 0;
       banner.replaceChildren();
       if (todayIndex >= 0) {

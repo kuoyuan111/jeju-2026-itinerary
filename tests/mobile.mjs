@@ -231,3 +231,25 @@ scenario('dock', async () => {
     await tap('#travel-picker button');
   }
 });
+
+scenario('date', async () => {
+  for (const [trip, time, hash] of [[mac,'2027-01-30T14:00+08:00','d4~dual'], [jeju,'2026-07-05T14:00+09:00','d4~rain']]) {
+    await p.clock.setFixedTime(new Date(time));
+    await view();
+    await go(trip, hash);
+    const now = '.dates a[data-trip-day]';
+    assert.equal(await p.locator(now).count(), 1);
+    assert.match(await one(now).getAttribute('href'), /^#d2/);
+    assert.equal(await css(now, 'content', '::after'), '"今天"');
+    assert.match(await one('.dates [aria-current]').getAttribute('href'), /^#d4/);
+    await shot('date-' + trip);
+    await tap(now);
+    await one('#d2').waitFor();
+    assert.equal(await one(now).getAttribute('aria-current'), 'page');
+    for (const w of [320, 390, 440, 480]) {
+      await view(w);
+      await target(now);
+      assert.ok(await one('.dates').evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+    }
+  }
+});

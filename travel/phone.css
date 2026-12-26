@@ -139,3 +139,26 @@
   .nav .navrow .more a:active { background: var(--sky); }
   #msg { bottom: calc(var(--dock) + 0.9rem); max-width: 92%; }
 }
+
+/* A selected date and the actual travel day are distinct states */
+@media screen and (max-width: 760px) {
+  .nav .navrow { padding: 0.32rem 0; }
+  .nav .dates { gap: 3px; }
+  .nav .dates a { border-radius: 12px; line-height: 1.2; min-height: 46px; }
+  .nav .dates a small { display: block; margin: 0.12rem 0 0; color: var(--soft); font-weight: 540; }
+  .nav .dates a[aria-current=page] { background: #105c55; color: white; box-shadow: 0 2px 5px #0a443418; }
+  .nav .dates a[data-trip-day] { flex-direction: column; gap: 0.1rem; }
+  .nav .dates a[data-trip-day]:not([aria-current]) {
+    background: var(--wash); color: var(--jade); box-shadow: inset 0 0 0 1.5px var(--jade);
+  }
+  .nav .dates a[data-trip-day]::after {
+    content: attr(data-trip-day); font-size: 0.75rem; font-weight: 750; line-height: 1.2;
+  }
+  .nav .dates a[data-trip-day][aria-current]::after { color: #ffdf9f; }
+  .nav .navrow .dates a[data-trip-day] small { display: none; }
+  @media (min-width: 440px) and (max-width: 522px) {
+    .guide .nav .two-dates:not(:has(a:nth-child(10))) {
+      display: flex;
+    }
+  }
+}

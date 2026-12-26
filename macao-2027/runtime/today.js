@@ -27,6 +27,7 @@ function liveDate(){
 }
 function updateLiveTrip(){
  const {day:todayId,minute:nowMin,overnight}=liveDate();
+ markTravelDay(todayId,overnight);
  const banner=id('today-banner');
  let summaryText='';
  for(const fn of liveUpdaters){
