@@ -1,5 +1,6 @@
 // The gallery follows the selected schedule without writing to the plan or the clock.
-const album=id('postcards'),frame=id('poster-frame'),art=id('poster-image');
+const album=id('postcards'),frame=id('poster-frame'),art=doc.createElement('img');
+art.id='poster-image';
 const enlarge=id('poster-size'),download=id('poster-save'),tabs=all('#postcards [data-page]');
 const picker=id('poster-variant');
 const albumOptions={};
@@ -37,6 +38,7 @@ function displayCard(day){
  }
  art.alt=source.alt;
  art.src=source.src;
+ if(art.parentNode!==frame)frame.append(art);
  download.href=art.src;
  download.download='macao-2027-'+key+'.jpg';
  tabs.forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.page)===day)));
@@ -95,7 +97,7 @@ id('poster-close').onclick=()=>album.close();
 album.addEventListener('close',()=>{
  if(album.open)return;
  swipe=null;
- art.removeAttribute('src');
+ art.remove();art.removeAttribute('src');
  download.removeAttribute('href');
 });
 window.addEventListener('hashchange',()=>{

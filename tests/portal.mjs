@@ -113,6 +113,9 @@ try{
  assert.equal(await page.locator('#d6 .when').filter({hasText:/\d\d:\d\d/}).count(),0);
  assert.match(await txt('#d8 .stop:last-child'),/7\/12 00:15/);
  await click('[data-album]');await loc('#album-panel img').waitFor();
+ await page.keyboard.press('ArrowRight');assert.equal(await loc('#album-select').inputValue(),'1');
+ await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement?.matches('[data-album]'));
+ await page.keyboard.press('Enter');await loc('#album-panel img').waitFor();
  assert.equal(await page.locator('#album-select option').count(),9);
  await page.selectOption('#album-select','4');await loc('#album-panel img').waitFor();
  const regularCard=await loc('#album-panel img').getAttribute('alt');
@@ -132,6 +135,11 @@ try{
  assert.equal(await loc('#album-panel img').getAttribute('alt'),regularCard);
  await click('#guide-album [data-close]');await selected('**/jeju-2026/index.html#home~rain');
  await click('[data-plan="regular"]');await selected('**/index.html#home');
+ await fill('#stop-query','D4 牛島');await page.keyboard.press('Escape');
+ assert.equal(await loc('#stop-query').inputValue(),'');
+ await fill('#stop-query','2026-07-07 牛島');await page.keyboard.press('Enter');
+ await selected('**/index.html#d4');
+ await click('.nav a[href="#home"]');await selected('**/index.html#home');
  await fill('#stop-query','D4 牛島');assert.ok((await page.locator('#stop-results li').count())>=2);
  await click('#stop-results li button');await selected('**/index.html#d4');
  await click('#d4 [data-jump="places"]');
@@ -165,6 +173,7 @@ try{
  const printed=await page.locator('body').innerText();
  assert.doesNotMatch(printed,/PRIVATE_DIARY|JEJU_TEST|MAC_TEST/);
  assert.equal(await page.locator('main>.trip-day:visible').count(),8);
+ assert.ok(await page.locator('main>.trip-day').evaluateAll(days=>days.every(d=>getComputedStyle(d).breakBefore==='page')));
  await page.emulateMedia({media:'screen'});
  await click('.nav a[href="#prep"]');const calendar=(await download('#prep [data-ics]')).toString('utf8');
  for(const line of calendar.split('\r\n'))assert.ok(Buffer.byteLength(line)<=75);
@@ -257,7 +266,22 @@ try{
      const errors=await page.evaluate(({portal,isJeju})=>{
        const result=[],html=document.documentElement;
        const check=what=>{if(html.scrollWidth>innerWidth+1)result.push([what,html.scrollWidth,innerWidth])};
-       check('initial');if(portal)return result;
+       check('initial');if(portal){
+         const form=document.getElementById('create-trip');
+         form.open=true;check('prompt');form.open=false;return result;
+       }
+       if(isJeju){
+         const labels=[...document.querySelectorAll('#home .guide-plans button')];
+         for(const el of labels){
+           const range=document.createRange();
+           range.selectNodeContents(el);
+           if(range.getClientRects().length>1)result.push(['wrapped option',el.textContent]);
+         }
+         const field=document.getElementById('stop-query');
+         const cs=getComputedStyle(field),ctx=document.createElement('canvas').getContext('2d');
+         ctx.font=cs.fontSize+' '+cs.fontFamily;
+         if(ctx.measureText(field.placeholder).width+parseFloat(cs.paddingLeft)*2>field.clientWidth)result.push(['placeholder',field.clientWidth]);
+       }
        const nav=document.querySelector('.dates');
        if(nav.scrollWidth>nav.clientWidth+1)result.push(['dates',nav.scrollWidth,nav.clientWidth]);
        const all=[...document.querySelectorAll('main>.panel')], orig=all.map(p=>p.hidden);

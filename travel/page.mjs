@@ -113,7 +113,7 @@ export function render(t,trips,parts){
  <div class="split overviewGrid"><div class="maincol">
  <div id="today-banner" class="today-banner js-only" hidden></div>
  <section class="stop-search js-only" role="search"><div class="search-line"><label for="stop-query">${search} 找行程</label>
- <input type="search" id="stop-query" autocomplete="off" placeholder="輸入天數、地名或時間" enterkeyhint="search"><button id="stop-clear" hidden>清除</button></div><p class="caption" role="status" id="stop-count"></p><ul id="stop-results"></ul></section>
+ <input type="search" id="stop-query" autocomplete="off" placeholder="例 D1 或地名" title="可用天數、日期、地名或時間搜尋" aria-controls="stop-results" enterkeyhint="search"><button id="stop-clear" hidden>清除</button></div><p class="caption" role="status" id="stop-count"></p><ul id="stop-results"></ul></section>
  <div class="index"><button type="button" class="album-launch js-only" data-album="0" aria-haspopup="dialog">${icon('map')} <span>全程圖冊<small>總覽、每日行程與備案</small></span>${icon('next')}</button>${overview}</div></div><aside>
  ${flightBlock(t)}
  ${t.weather?`<article class="box weather-box js-only" id="weather-card" hidden><h3>${icon('cloud')} ${e(t.destination)}${t.weather.recent?'近期 5 日天氣':'行程天氣'}</h3><p class="caption" id="weather-meta"></p><ul class="weather-list" id="weather-list"></ul><div class="weather-tip" id="weather-tip" hidden></div></article>`:''}

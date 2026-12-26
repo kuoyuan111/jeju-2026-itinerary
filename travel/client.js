@@ -147,13 +147,21 @@ const norm=str=>str.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
 function searchStops(){
  const keywords=query.value.trim().split(/\s+/).filter(Boolean).map(norm);
  const hits=keywords.length?allStops.filter(({i,d,s})=>{
-  const bits=norm([dayText(d.date),d.title,title(s),s.note,fullTime(s),t.places[s.place]?.local,t.places[s.place]?.name].join(' '));
+  const bits=norm([d.date,dayText(d.date),d.title,title(s),s.note,fullTime(s),t.places[s.place]?.local,t.places[s.place]?.name].join(' '));
   return keywords.every(w=>/^(?:day|d)\d+$/.test(w)?Number(w.replace(/\D/g,''))===i+1:bits.includes(w));
  }):[];
  const list=id('stop-results');list.replaceChildren();id('stop-clear').hidden=!keywords.length;
  id('stop-count').textContent=keywords.length?(hits.length?'找到 '+hits.length+' 筆':'找不到，試試日期或景點名稱。'):'';
  for(const x of hits){const li=el('li');li.append(line(x));list.append(li)}
 }
+query.onkeydown=event=>{
+ if(event.isComposing)return;
+ if(event.key==='Enter'&&$('#stop-results button')){
+  event.preventDefault();$('#stop-results button').click();
+ }else if(event.key==='Escape'&&query.value){
+  event.preventDefault();query.value='';searchStops();
+ }
+};
 query.oninput=searchStops;id('stop-clear').onclick=()=>{query.value='';searchStops();query.focus()};
 const stars=new Set([].concat(get('stars',[])).filter(k=>typeof k==='string'));
 function showStars(){

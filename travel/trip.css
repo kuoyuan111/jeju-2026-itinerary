@@ -100,8 +100,12 @@
 @media(max-width:760px){.guide .travel-mark{max-width:56%;font-size:1.2rem}}
 @media(max-width:360px){.guide .travel-mark{font-size:.95rem}}
 
-.guide .guide-plans{display:flex;width:fit-content;max-width:100%;margin:.5rem 0 1rem;gap:.24rem}.guide .guide-plans button{padding:.56rem .92rem;overflow-wrap:anywhere}
-@media(max-width:450px){.guide .guide-plans button{font-size:.86rem;padding:.42rem .7rem}}
+.guide .guide-plans{display:flex;width:max-content;max-width:100%;margin:.5rem 0 1rem;gap:.24rem}
+.guide .guide-plans button{flex:1 1 auto;padding:.56rem .92rem;overflow-wrap:anywhere;text-wrap:balance}
+@media(max-width:620px){
+ .guide .guide-plans{width:100%}.guide .guide-plans button{font-size:.9rem;padding:.42rem .5rem;min-height:44px}
+ .guide .search-line input{font-size:max(16px,.94rem)}
+}
 @media print{.guide .guide-plans{display:none}}
 
 .guide-progress,.guide-time header,.guide-time form>div,.guide-time label{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
@@ -157,3 +161,15 @@
 
 #guide-share{border:0;border-radius:18px;max-width:min(92vw,26rem);padding:1.2rem;background:var(--paper);color:var(--ink)}
 #guide-share p{line-height:1.65;margin:.8rem 0}#guide-links{display:grid;gap:.68rem}
+
+#guide-album .quick-head button,#guide-share .quick-head button{padding:.5rem .72rem;min-height:44px;border-radius:.75rem}
+#guide-share{padding:0}#guide-share :is(p,#guide-links){margin:.9rem 1.2rem}
+#guide-album .quick-head,#guide-share .quick-head{position:sticky;top:0;z-index:2}
+@media(max-height:590px){#album-panel{height:max(140px,calc(94dvh - 15rem))}#guide-album .quick-head{padding:.25rem .85rem}}
+@media print{
+ .guide .trip-day{break-before:page}
+ .guide .trip-day .box,.guide .trip-day .notice{break-inside:avoid}
+ .guide .trip-day .stop{break-inside:avoid}
+ .guide .guide-route,.guide .clock-controls,.guide .day-budget{display:none!important}
+ .guide .trip-day .when{font-variant-numeric:tabular-nums}
+}

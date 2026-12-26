@@ -77,7 +77,7 @@ export function setupAlbum({t,days,art,engine,selected,signal,el,fullTime,title,
  function download(card){
    const a=el('a');a.href=card.url;a.download=card.file;document.body.append(a);a.click();a.remove();
  }
- function toggleZoom(on){panel.classList.toggle('magnify',on);zoom.textContent=on?'縮小':'放大';panel.scrollTo(0,0)}
+ function toggleZoom(on){zoom.setAttribute('aria-pressed',String(on));panel.classList.toggle('magnify',on);zoom.textContent=on?'縮小':'放大';panel.scrollTo(0,0)}
  async function display(n){
    const token=++revision;current=n;pick.value=String(n);
    ready=null;save.disabled=zoom.disabled=true;panel.replaceChildren();msg.textContent='準備圖卡中…';toggleZoom(false);
@@ -97,8 +97,11 @@ export function setupAlbum({t,days,art,engine,selected,signal,el,fullTime,title,
  variants.onchange=()=>{plan=variants.value;display(current)};
  pick.onchange=()=>display(Number(pick.value));
  id('album-prev').onclick=()=>step(-1);id('album-next').onclick=()=>step(1);
- dialog.onkeydown=e=>{if(e.target.tagName==='SELECT'||panel.classList.contains('magnify'))return;
-   if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)};
+ dialog.onkeydown=e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT'||panel.classList.contains('magnify'))return;
+   if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+ };
+ dialog.onclose=()=>{revision++;ready=null;panel.replaceChildren()};
  zoom.onclick=()=>toggleZoom(!panel.classList.contains('magnify'));
  save.onclick=()=>{if(ready)download(ready)};
  signal.addEventListener('abort',()=>{revision++;panel.replaceChildren()},{once:true});
