@@ -750,6 +750,12 @@ try {
         assert.equal(await page.locator('#recap p').count(),5);
         assert.match(await page.innerText('#recap'),/私人回顧-景點/);
       },
+      async function run27() {
+        await open('prep');await page.fill('[data-vault="hotel"]','BOOKING-NOT-FOR-RECAP');
+        await page.click('#recap summary');page.once('dialog',d=>d.accept());
+        const txt=(await download('#recap-save')).toString();
+        assert.match(txt,/2027 澳門五天四夜/);assert.doesNotMatch(txt,/BOOKING-NOT-FOR-RECAP/);
+      },
     ];
     for (const run of cases) {
       await run();
