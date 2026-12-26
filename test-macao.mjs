@@ -785,6 +785,26 @@ try {
     assert.match(await page.locator('#today-banner').innerText(), /行程已結束/);
     assert.equal(await page.locator('.stop[data-live]').count(), 0);
 
+    // Offline search only exposes active-plan stops and preserves the selected plan.
+    const search = page.locator('#stop-query'), results = page.locator('#stop-results li');
+    await search.fill('旅遊塔');
+    assert.equal(await results.count(), 0);
+    await page.evaluate(() => { location.hash = '#home~dual'; });
+    await results.first().waitFor();
+    await results.first().locator('button').first().click();
+    await page.locator('#d3 .stop:focus').waitFor();
+    assert.ok(page.url().endsWith('#d3~dual'));
+    await nav('home');
+    await search.fill('TEAm lab');
+    assert.equal(await results.count(), 2); // The visit and the transfer both mention teamLab.
+    assert.match(await results.first().innerText(), /11:00.*teamLab/s);
+    await search.fill('熊貓');
+    await results.first().getByRole('button', { name: /給司機看/ }).click();
+    assert.match(await page.locator('#taxi-main').innerText(), /大熊貓/);
+    await page.locator('#taxi-close').click();
+    await page.locator('#stop-clear').click();
+    assert.equal(await results.count(), 0);
+
     // RFC 5545 ICS line-length compliance (<= 75 UTF-8 bytes per physical line)
     const icsPath = await dlDual.path();
     const icsBytes = fs.readFileSync(icsPath, 'utf8');
@@ -797,12 +817,15 @@ try {
 
     // Exported HTML privacy & hidden state check via real makeFile() download
     await page.goto(url + '?travel=1&now=2027-01-30T11:15#d2');
+    await nav('home');
+    await page.locator('#stop-query').fill('熊貓');
     await page.locator('#share').click();
     const [dlHtml] = await Promise.all([
       page.waitForEvent('download'),
       page.locator('#sharebody a[download="macau-2027.html"]').click()
     ]);
     const exportedText = fs.readFileSync(await dlHtml.path(), 'utf8');
+    assert.match(exportedText, /id="stop-results"><\/ul>/);
     assert.ok(!exportedText.includes('JX205-IMPORTED'), 'Vault secret leaked into exported HTML');
     assert.ok(!exportedText.includes('66.25（約 NT$ 265'), 'Daily total leaked');
     assert.ok(!exportedText.includes('MOP 234'), 'Cash balance leaked into exported HTML');
@@ -839,7 +862,7 @@ try {
   offline = '';
   await checkV219();
   await checkOfflineInstall(browser);
-  console.log('v2.19 PWA, theme, taxi cards, dwell guard, today mode, FX/cash, vault, ICS and weather passed');
+  console.log('Macao tools, stop search, today mode, daily expenses and private backup recovery passed');
   assert.deepEqual(errors, []);
   console.log('Direct link, resize, popup and offline fallback passed');
 } finally {
@@ -861,7 +884,7 @@ async function checkOfflineInstall(browser) {
     res.writeHead(200, { 'Content-Type': types.get(file) + '; charset=utf-8', 'Cache-Control':'no-store' });
     const source = fs.readFileSync(new URL('./macao-2027/' + file, import.meta.url), 'utf8');
     res.end(failure === 'icon.svg' && (file === 'sw.js' || file === 'index.html')
-      ? source.replace(/v2\.20/g, 'v2.99') : source);
+      ? source.replace(/v2\.\d+/g, 'v2.9999') : source);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const ctx = await browser.newContext();
@@ -891,6 +914,9 @@ async function checkOfflineInstall(browser) {
     await ctx.setOffline(true);
     await tab.goto(base + 'index.html?v=test#d2');
     await tab.locator('#d2').waitFor();
+    await tab.locator('.nav a[href="#home"]').click();
+    await tab.locator('#stop-query').fill('熊貓');
+    await tab.locator('#stop-results li').first().waitFor();
     assert.equal(await tab.evaluate(() => document.querySelector('#poster-files').content.querySelectorAll('img').length), 10);
     console.log('Offline reopen, failed upgrade and HTTP error fallback passed');
   } finally {
