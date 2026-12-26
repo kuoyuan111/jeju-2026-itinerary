@@ -1,3 +1,4 @@
+import {journeyEngine} from './engine.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -29,7 +30,7 @@ export function generatePages(input,dir,extras={}){
     ids.add(t.id);
     return {...t,count:t.days.length,end:dayDate(t,t.days.length-1)};
   });
-  const trips=[...legacy,...incoming.map(t=>({id:t.id,destination:t.destination,code:t.code,count:t.count,nights:t.nights,start:t.start,end:t.end,intro:t.intro,travelMode:t.travelMode,art:t.art,coverURL:dataURL(t,t.cover)}))];
+  const trips=[...legacy,...incoming.map(t=>({id:t.id,destination:t.destination,code:t.code,count:t.count,nights:t.nights,start:t.start,end:t.end,intro:t.intro,travelMode:t.travelMode,plans:t.plans,art:t.art,coverURL:dataURL(t,t.cover)}))];
   if(!trips.length)throw Error('請在 trips 中至少放一份旅程 JSON');
   const pages=new Map([['index.html',landing(trips,symbols,file('home.css'),sky)]]);
   if(extras.decorate)extras.decorate(trips,pages);
@@ -38,7 +39,7 @@ export function generatePages(input,dir,extras={}){
     const names=new Set([t.cover,...t.days.map(d=>d.image),...(t.foods||[]).map(f=>f.image)].filter(Boolean));
     const images=Object.fromEntries([...names].map(n=>[n,dataURL(t,n)]));
     const art=t.art==='island'?file('island.svg'):'<span class="travel-mark" aria-hidden="true">'+t.code+'</span>';
-    pages.set(t.id+'/index.html',render(t,trips,{symbols,style,script:'{'+storageNamespace.toString()+'\n'+file('client.js')+'\n}',art,images}));
+    pages.set(t.id+'/index.html',render(t,trips,{symbols,style,script:'{'+'const engine=('+journeyEngine.toString()+')();\n'+storageNamespace.toString()+'\n'+file('client.js')+'\n}',art,images}));
   }
   for(const [name,page] of pages){
     const output=path.join(dir,name);

@@ -7,7 +7,7 @@ const admissions={
  tower:['旋轉午餐',1044,1148.40]
 };
 const planNames=Object.fromEntries(trip.plans.map(p=>[p.id,p.name]));
-const dayDates={d1:'1/29',d2:'1/30',d3:'1/31',d4:'2/1',d5:'2/2'};
+const dayDates=engine.localDateTable(trip).labels;
 const sumRanges=ranges=>ranges.reduce(([a,b],[low,high])=>[a+low,b+high],[0,0]);
 function amount(range,twd=false){
  const formatted=range.map(v=>twd?Math.round(v*4.1).toLocaleString('en-US'):

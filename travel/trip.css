@@ -99,3 +99,7 @@
 .guide .travel-mark{max-width:43%;overflow-wrap:anywhere;text-align:right;font-size:clamp(1.1rem,3vw,2rem);line-height:1}
 @media(max-width:760px){.guide .travel-mark{max-width:56%;font-size:1.2rem}}
 @media(max-width:360px){.guide .travel-mark{font-size:.95rem}}
+
+.guide .guide-plans{display:flex;width:fit-content;max-width:100%;margin:.5rem 0 1rem;gap:.24rem}.guide .guide-plans button{padding:.56rem .92rem;overflow-wrap:anywhere}
+@media(max-width:450px){.guide .guide-plans button{font-size:.86rem;padding:.42rem .7rem}}
+@media print{.guide .guide-plans{display:none}}

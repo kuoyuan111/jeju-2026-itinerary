@@ -1,5 +1,5 @@
 const doc=document, $=q=>doc.querySelector(q), all=q=>Array.from(doc.querySelectorAll(q)), id=s=>doc.getElementById(s);
-const pages=all('.panel'), cfg=['regular','dual','early','science'], own=doc.body.dataset.family==='1';
+const pages=all('.panel'), cfg=trip.plans.map(p=>p.id), own=doc.body.dataset.family==='1';
 const hosted=location.protocol==='https:'&&!location.hostname.endsWith('.chatgpt.site');
 let plan='regular', dest='home', timer=0, lastBig=false;
 const dateFromHash=()=>(location.hash.substring(1)||doc.body.dataset.open||'home').split('~');

@@ -23,7 +23,7 @@ export function picker(trips,active){
     dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
     addEventListener('pagehide',()=>dialog.close());
     const prefix='family-guide:',current='${active}';
-    const hash=/^#d([1-9][0-9]*)(?:~([a-z]+))?$/;
+    const hash=/^#d([1-9][0-9]*)(?:~([a-z][a-z0-9-]*))?$/;
     function remember(){try{
       const page=hash.test(location.hash)?location.hash:'#home';
       if(page!=='#home')localStorage.setItem(prefix+'jump:'+current,page);
@@ -35,7 +35,7 @@ export function picker(trips,active){
         const jump=localStorage.getItem(prefix+'jump:'+option.dataset.guide),m=hash.exec(jump);
         if(!m||Number(m[1])>Number(option.dataset.count))continue;
         option.hash=jump;
-        const variant=new Map([['dual','雙館版'],['early','下午場'],['science','科學館']]).get(m[2]);
+        const variant=new Map(${safe(trips.map(t=>[t.id,t.plans?.map(v=>[v.id,v.name])||[]]))}.find(row=>row[0]===option.dataset.guide)?.[1]||[]).get(m[2]);
         option.querySelector('.resume-hint').textContent='接續 Day '+m[1]+(variant?' · '+variant:'');
       }
     }catch{}}
@@ -68,7 +68,7 @@ export function landing(trips,symbols,css,skyline){
        const el=document.getElementById('continue');el.hidden=true;
        try{
         const r=JSON.parse(localStorage.getItem('family-guide:last')),t=catalog.find(v=>v.id===r?.trip);
-        const m=/^#d([1-9][0-9]*)(?:~[a-z]+)?$/.exec(r?.page);if(!t||(!m&&r.page!=='#home')||Number(m?.[1])>t.count)return;
+        const m=/^#d([1-9][0-9]*)(?:~[a-z][a-z0-9-]*)?$/.exec(r?.page);if(!t||(!m&&r.page!=='#home')||Number(m?.[1])>t.count)return;
         el.hidden=false;el.href='./'+t.id+'/index.html'+r.page;
         el.textContent='接續上次瀏覽　'+t.destination+' · '+(m?'Day '+m[1]:'總覽')+'　→';
        }catch{}

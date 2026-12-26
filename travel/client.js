@@ -1,7 +1,25 @@
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)), id=k=>document.getElementById(k);
-const t=JSON.parse(id('trip-data').textContent), art=JSON.parse(id('art-data').textContent);
+const source=JSON.parse(id('trip-data').textContent), art=JSON.parse(id('art-data').textContent);
+const pristine=$('main').cloneNode(true);
+function mount(){
+const controller=new AbortController(),{signal}=controller;
+const choice=()=>engine.schedule(source,location.hash.split('~')[1]);
+const selected=choice(), t={...source,days:selected.days};
+const suffix=selected.plan.id==='regular'?'':'~'+selected.plan.id;
+for(const [i,day] of t.days.entries()){
+ if(day.variant!=='regular'){
+  id('d'+(i+1)).replaceWith(id('alt-'+day.id+'-'+day.variant).content.cloneNode(true));
+  const copy=$$('.overview-copy')[i];copy.querySelector('h3').textContent=day.title;copy.querySelector('p').textContent=day.summary;
+ }
+}
+for(const a of $$('a[href^="#"]'))a.hash=a.hash.split('~')[0]+suffix;
+for(const b of $$('[data-plan]')){
+ b.setAttribute('aria-pressed',b.dataset.plan===selected.plan.id);
+ b.onclick=()=>{location.hash=(location.hash.split('~')[0]||'#home')+(b.dataset.plan==='regular'?'':'~'+b.dataset.plan)};
+}
+
 const {days}=t, root=document.documentElement, prefix=storageNamespace(t.id);
 const fmt=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2}), dayText=d=>+d.slice(5,7)+'/'+(+d.slice(8,10));
 const label=(d,i)=>'Day '+(i+1)+' · '+dayText(d.date)+' · '+d.title;
@@ -31,26 +49,23 @@ id('themeBtn').onclick=()=>{theme(root.dataset.theme!=='dark');put('dark',root.d
 id('larger').onclick=()=>{big(!root.classList.contains('big'));put('large',root.classList.contains('big'))};
 id('print').onclick=()=>window.print();
 function measure(){root.style.setProperty('--nav-height',$('.nav').offsetHeight+'px')}
-new ResizeObserver(measure).observe($('.nav'));measure();
-const tripDate=()=>{
- const parts=new Intl.DateTimeFormat('en',{timeZone:t.zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
- const data=Object.fromEntries(parts.map(v=>[v.type,v.value]));return data.year+'-'+data.month+'-'+data.day;
-};
+const observer=new ResizeObserver(measure);observer.observe($('.nav'));measure();
+const tripDate=()=>engine.localTime(t.zone).iso;
 let todayIndex=-1;
 function updateToday(){
  const today=tripDate();todayIndex=days.findIndex(d=>d.date===today);
  const banner=id('today-banner');banner.hidden=todayIndex<0;banner.replaceChildren();
  if(todayIndex>=0){
-  const a=el('a',label(days[todayIndex],todayIndex)+' →');a.href='#d'+(todayIndex+1);
+  const a=el('a',label(days[todayIndex],todayIndex)+' →');a.href='#d'+(todayIndex+1)+suffix;
   banner.append(el('b','今天的行程'),a);
  }
  const left=Math.round((Date.parse(t.start)-Date.parse(today))/86400000);
  id('countdown').replaceChildren(el('span',left>0?'出發倒數':todayIndex>=0?'行程第':'旅程共'),
  el('b',left>0?left:todayIndex>=0?todayIndex+1:t.count),left>0||todayIndex>=0?'天':'天'+(t.nights?' '+t.nights+' 夜':''));
 }
-updateToday();setInterval(updateToday,60000);
-addEventListener('pageshow',updateToday);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateToday()});
+updateToday();const timeTick=setInterval(updateToday,60000);
+addEventListener('pageshow',updateToday,{signal});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateToday()},{signal});
 const panels=$$('main>.panel'), allStops=days.flatMap((d,i)=>d.stops.map((s,j)=>({s,d,i,j,k:d.id+':'+s.id})));
 const rows=$$('.trip-day .stop');allStops.forEach((x,i)=>x.row=rows[i]);
 let active='home',last=Number(get('last',0)),after;
@@ -63,10 +78,10 @@ function offset(target){
  window.scrollTo(0,Math.max(0,window.scrollY+target.getBoundingClientRect().top-top-extra-12));
 }
 function render(){
- const name=location.hash.slice(1);active=panels.some(p=>p.id===name)?name:'home';
+ const name=location.hash.slice(1).split('~')[0];active=panels.some(p=>p.id===name)?name:'home';
  for(const p of panels)p.hidden=p.id!==active;
  for(const link of $$('.nav a[href^="#"]')){
-  if(link.hash==='#'+active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  if(link.hash==='#'+active+suffix)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  }
  const day=/^d(\d+)$/.exec(active);
  if(day){last=Number(day[1])-1;put('last',last)}
@@ -79,10 +94,16 @@ function render(){
 }
 function go(hash,then){
  for(const dialog of $$('dialog[open]'))dialog.close();
- after=then;if(location.hash==='#'+hash)render();else location.hash=hash;
+ hash+=suffix;after=then;if(location.hash==='#'+hash)render();else location.hash=hash;
 }
 function toRow(item){go('d'+(item.i+1),()=>offset(item.row))}
-addEventListener('hashchange',render);
+addEventListener('hashchange',()=>{
+ if(choice().plan.id===selected.plan.id){render();return}
+ controller.abort();observer.disconnect();clearInterval(timeTick);clearTimeout(timer);
+ for(const d of $$('dialog[open]'))d.close();
+ $('main').replaceWith(pristine.cloneNode(true));
+ mount();
+},{signal});
 for(const b of $$('[data-jump]'))b.onclick=()=>{
  const panel=b.closest('.panel');
  for(const btn of panel.querySelectorAll('[data-jump]'))btn.removeAttribute('aria-current');
@@ -90,7 +111,7 @@ for(const b of $$('[data-jump]'))b.onclick=()=>{
 };
 for(const a of $$('.nav a[href^="#"],.tail a[href^="#"]'))a.addEventListener('click',event=>{
  if(location.hash===a.hash){event.preventDefault(); render()}
-});
+},{signal});
 const query=id('stop-query');
 function line(x){
  const b=button(title(x.s),()=>toRow(x));b.prepend(el('small','Day '+(x.i+1)+' · '+dayText(x.d.date)+' · '+fullTime(x.s)));return b;
@@ -107,9 +128,9 @@ function searchStops(){
  for(const x of hits){const li=el('li');li.append(line(x));list.append(li)}
 }
 query.oninput=searchStops;id('stop-clear').onclick=()=>{query.value='';searchStops();query.focus()};
-const stars=new Set([].concat(get('stars',[])).filter(k=>allStops.some(x=>x.k===k)));
+const stars=new Set([].concat(get('stars',[])).filter(k=>typeof k==='string'));
 function showStars(){
- id('empty-stars').hidden=stars.size>0;
+ id('empty-stars').hidden=allStops.some(x=>stars.has(x.k));
  id('stars').replaceChildren(...allStops.filter(x=>stars.has(x.k)).map(line));
  for(const btn of $$('[data-star]')){
   const on=stars.has(btn.dataset.star);btn.setAttribute('aria-pressed',on);btn.textContent=on?'★ 已收藏':'☆ 收藏';
@@ -128,7 +149,7 @@ for(const kit of $$('.day-kit')){
 }
 for(const a of $$('[data-note]')){a.value=get('note:'+a.dataset.note,'');a.oninput=()=>put('note:'+a.dataset.note,a.value)}
 for(const close of $$('[data-close]'))close.onclick=()=>close.closest('dialog').close();
-const placePick=id('taxi-pick');
+const placePick=id('taxi-pick');placePick.replaceChildren();
 for(const [k,p] of Object.entries(t.places))placePick.add(new Option(p.name,k));
 function place(k){
  const p=t.places[k];placePick.value=k;id('taxi-main').textContent=p.local;id('taxi-sub').textContent=p.name;
@@ -144,7 +165,7 @@ function quick(i){
  });
  id('quick-days').replaceChildren(...opts);
  const actions=[];
- if(t.hotel)actions.push(button('回飯店',()=>place(t.hotel)));
+ if(d.hotel)actions.push(button('回飯店',()=>place(d.hotel)));
  actions.push(button('集合卡',()=>meeting(i)),button('當日記帳',()=>openCash(i)));
  id('quick-actions').replaceChildren(...actions);
  const list=id('quick-list');list.replaceChildren();
@@ -251,5 +272,7 @@ id('add-expense').onsubmit=event=>{
  id('amount').value='';id('expense-item').value='';drawCash();toast('已記下這筆花費');
 };
 rate.oninput=()=>{if(!rate.value||Number.isFinite(+rate.value)&&+rate.value>0)put('rate',rate.value);drawCash()};calc.oninput=drawCash;drawCash();
-render();addEventListener('load',()=>{if(active==='home')window.scrollTo(0,0)},{once:true});
+render();addEventListener('load',()=>{if(active==='home')window.scrollTo(0,0)},{once:true,signal});
+}
+mount();
 })();

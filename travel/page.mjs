@@ -30,6 +30,9 @@ function stop(t,d,s,i){
      <button type="button" class="save-place js-only" data-star="${key}" aria-pressed="false" aria-label="收藏${e(s.name)}">☆ 收藏</button>
     </div></li>`;
 }
+function planOptions(t){
+ return t.plans?.length>1?`<div class="plans guide-plans js-only" role="group" aria-label="切換行程方案">${t.plans.map(p=>`<button data-plan="${p.id}" aria-pressed="false">${e(p.name)}</button>`).join('')}</div>`:'';
+}
 function dayPanel(t,d,i){
  const n=i+1,date=d.date,day='d'+n,locations=[...new Set(d.stops.map(s=>s.place).filter(Boolean))];
  return `<section class="panel day${i%5+1} trip-day" id="${day}" aria-labelledby="head-${day}">
@@ -41,7 +44,8 @@ function dayPanel(t,d,i){
    <button data-jump="schedule" aria-current="location">${icon('clock')} 行程</button>
    ${locations.length?`<button data-jump="places">${icon('map')} 地點</button>`:''}
    <button data-meet="${n}">${icon('pin')} 集合卡</button><button data-spend="${n}">${icon('wallet')} 記帳</button>
-   ${t.hotel?`<button class="return-hotel" data-place="${t.hotel}">${icon('taxi')} 回飯店</button>`:''}</nav>
+   ${(d.hotel||t.hotel)?`<button class="return-hotel" data-place="${d.hotel||t.hotel}">${icon('taxi')} 回飯店</button>`:''}</nav>
+  ${d.alternatives?.length?planOptions(t):''}
   <div class="split"><div class="maincol">
    <section class="schedule" tabindex="-1">
    <h3 class="schedHead">${icon('clock')} 當日行程 <small>${e(t.localTime)}${d.stops.some(x=>x.flight)?' · 航班依當地':''}</small></h3>
@@ -92,6 +96,7 @@ export function render(t,trips,parts){
   <div class="more">${switchLink}${hasPlaces?link('places','地名卡','pin'):''}${foods?link('food','美食','plate'):''}${link('cash','記帳','wallet')}${link('prep','行前備忘','bag')}</div></div></nav>
  <main class="wrap"><section class="panel" id="home">
  <header class="pagehead"><div><h2 id="head-home" tabindex="-1">${t.count} 天行程一覽</h2></div><div class="overview-links js-only">${quick(0)}</div></header>
+ ${planOptions(t)}
  <div class="split overviewGrid"><div class="maincol">
  <div id="today-banner" class="today-banner js-only" hidden></div>
  <section class="stop-search js-only" role="search"><div class="search-line"><label for="stop-query">${search} 找行程</label>
@@ -100,7 +105,7 @@ export function render(t,trips,parts){
  ${flightBlock(t)}
  <article id="saved" class="box js-only"><h3>${icon('star')} 我的收藏</h3><p id="empty-stars">在時間軸點「收藏」，就能從這裡回到該站。</p><div id="stars"></div></article>
  <div class="notice"><h3>${icon('info')} 看行程前</h3><p>依原行程整理，未定的站點保留時段。地圖需連網，營業時間與場次請再確認。</p></div></aside></div></section>
- ${days.map((d,i)=>dayPanel(t,d,i)).join('')}
+ ${days.map((d,i)=>dayPanel(t,d,i)+(d.alternatives||[]).map(alt=>`<template id="alt-${d.id}-${alt.id}">${dayPanel(t,{...d,...alt,id:d.id},i)}</template>`).join('')).join('')}
  ${hasPlaces?`<section class="panel aux" id="places"><header class="pagehead"><div><h2 id="head-places" tabindex="-1">地名隨身卡</h2><p>點卡片放大。連網時也能用當地名稱查地圖。</p></div></header>
  <div class="place-grid">${Object.entries(t.places).map(([k,pl])=>`<button class="box" data-place="${k}" aria-haspopup="dialog"><span>${e(pl.name)} ${icon('expand')}</span><b>${e(pl.local)}</b></button>`).join('')}</div></section>`:''}
  ${foods?`<section class="panel aux" id="food"><header class="pagehead"><h2 id="head-food" tabindex="-1">想吃的在地美食</h2></header><div class="food-grid">${t.foods.map(f=>`<article class="box">${image(f.image)}<h3>${e(f.name)}</h3></article>`).join('')}</div></section>`:''}

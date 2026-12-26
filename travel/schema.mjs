@@ -24,7 +24,7 @@ export const schema = {
   },['schemaVersion','id','destination','code','title','subtitle','intro','travelMode','zone','localTime','currency','homeCurrency','start','nights','places','days']),
   $defs:{
     place:object({name:text(64),local:text(96),address:text(120),en:text(130),caution:text(180),lat:numeric(-90,90),lng:numeric(-180,180),query:text(120),search:text(120)},['name','local']),
-    day:object({id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),alternatives:list(object({id,stops:list(ref('stop'),1,90)},['id','stops'])),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
+    day:object({id,hotel:id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),alternatives:list(object({id,hotel:id,title:text(48),summary:text(120),kit:list(text(96)),drive:text(160),stops:list(ref('stop'),1,90)},['id','stops'])),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
     stop:{...object({id,name:text(80),at:clock,end:clock,number:text(8),style:{enum:['rest','show']},fixed:text(36),until:text(24),departure:{type:'boolean'},journey:{type:'boolean'},firstBus:{type:'boolean'},approach:{type:'integer',minimum:0,maximum:1440},query:text(120),search:text(120),taxi:range,by:{type:'boolean'},timeLabel:text(24),slot:text(12),place:id,optional:{type:'boolean'},note:text(240),flight:ref('flight')},['id','name']),
       oneOf:['at','slot','flight'].map(k=>({required:[k]})),dependentRequired:{by:['at'],timeLabel:['at'],end:['at'],fixed:['at'],until:['end']}},
     flight:object({start:iso,end:iso,from:text(36),to:text(36)},['start','end','from','to'])
@@ -80,6 +80,7 @@ export function validate(t){
   if(t.plans && (t.plans[0].id!=='regular'||Object.keys(t.plans[0].choices).length))throw Error('第一個方案應為 regular 且沿用每日主行程');
   const days=new Set();
   for(const [i,d] of t.days.entries()){
+    for(const day of [d,...d.alternatives||[]])if(day.hotel&&!Object.hasOwn(t.places,day.hotel))throw Error(d.id+' 找不到當日住宿地點');
     if(days.has(d.id))throw Error('日期 ID 重複 '+d.id);
     days.add(d.id);
     const variants=new Set();

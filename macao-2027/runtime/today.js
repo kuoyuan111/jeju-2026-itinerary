@@ -5,18 +5,14 @@ function getMacaoDateObj(){
   const m=String(raw).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
   if(m)return {y:+m[1],mo:+m[2],d:+m[3],h:+m[4],min:+m[5],iso:m[1]+'-'+m[2]+'-'+m[3]};
  }
- const now=new Date(Date.now()+8*3600000);
- const pad=n=>String(n).padStart(2,'0');
- const y=now.getUTCFullYear(),mo=now.getUTCMonth()+1,d=now.getUTCDate();
- return {y,mo,d,h:now.getUTCHours(),min:now.getUTCMinutes(),iso:y+'-'+pad(mo)+'-'+pad(d)};
+ return engine.localTime(trip.zone);
 }
-const tripIsoDates={'2027-01-29':'d1','2027-01-30':'d2','2027-01-31':'d3','2027-02-01':'d4','2027-02-02':'d5'};
-const tripDayNames={d1:'Day 1（1/29 週五）',d2:'Day 2（1/30 週六）',d3:'Day 3（1/31 週日）',d4:'Day 4（2/1 週一）',d5:'Day 5（2/2 週二）'};
+const {ids:tripIsoDates,names:tripDayNames}=engine.localDateTable(trip);
 function countdown(){
  const cur=getMacaoDateObj(),today=Date.UTC(cur.y,cur.mo-1,cur.d);
- const n=Math.round((Date.UTC(2027,0,29)-today)/86400000);
+ const n=Math.round((Date.parse(trip.start)-today)/86400000);
  const counter=id('countdown');
- if(n< -4){counter.textContent='五天四夜的回憶';return}
+ if(n<= -trip.days.length){counter.textContent='五天四夜的回憶';return}
  const number=doc.createElement('b');number.textContent=n>0?n:1-n;
  const label=doc.createElement('span');label.textContent=n>0?'出發倒數':'旅程第';
  counter.replaceChildren(label,number,'天');

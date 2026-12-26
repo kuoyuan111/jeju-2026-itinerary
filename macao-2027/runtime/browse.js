@@ -131,9 +131,8 @@ function updateResume(){
 function mark(){
  all('.variant').forEach(el=>el.hidden=!el.dataset.for.split(' ').includes(plan));
  all('button[data-choice]').forEach(btn=>{
-  let name=plan;
-  if(btn.dataset.day==='sun'&&plan==='science')name='regular';
-  if(btn.dataset.day==='mon'&&plan==='early')name='regular';
+  const day=btn.closest('.panel').id;
+  const name=trip.plans.find(p=>p.id===plan).choices[day]||'regular';
   btn.setAttribute('aria-pressed',String(name===btn.dataset.choice));
  });
  all('a[href^="#"]').forEach(el=>{

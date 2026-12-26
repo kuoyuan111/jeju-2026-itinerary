@@ -338,6 +338,36 @@
           "slot": "晚上",
           "name": "超市購物與晚餐"
         }
+      ],
+      "alternatives": [
+        {
+          "id": "indoor",
+          "title": "牛島雨備・室內活動",
+          "summary": "若渡輪或天氣不適合，改走原備忘中的室內候選點。先核對當天營業資訊。",
+          "kit": [
+            "確認渡輪動態",
+            "確認室內活動可用"
+          ],
+          "stops": [
+            {
+              "id": "verify",
+              "name": "出門前確認天氣與渡輪",
+              "slot": "上午"
+            },
+            {
+              "id": "indoor",
+              "name": "中央地下街或神話園區擇一",
+              "slot": "白天",
+              "optional": true,
+              "note": "室內候選，未預訂。地點與交通方式確認後再出發。"
+            },
+            {
+              "id": "evening",
+              "name": "超市購物與晚餐",
+              "slot": "晚上"
+            }
+          ]
+        }
       ]
     },
     {
@@ -431,6 +461,48 @@
           "optional": true,
           "note": "可安排，場次與票券待確認。"
         }
+      ],
+      "alternatives": [
+        {
+          "id": "free",
+          "title": "蓮洞商圈・自由活動",
+          "summary": "逛市場與地下街，晚上保留彈性，不安排演出。",
+          "kit": [
+            "採買清單"
+          ],
+          "stops": [
+            {
+              "id": "out",
+              "slot": "白天",
+              "name": "從 VENTIMO 飯店出發",
+              "place": "ventimo"
+            },
+            {
+              "id": "market",
+              "slot": "白天",
+              "name": "東門市場",
+              "place": "dongmun",
+              "note": "8 號出口近夜市。"
+            },
+            {
+              "id": "street",
+              "slot": "白天",
+              "name": "七星購物街、中央地下街"
+            },
+            {
+              "id": "akk",
+              "slot": "白天",
+              "name": "AKKOMI",
+              "note": "原行程記載在 9、10 號出口附近。想買橘子乾、巧克力片。"
+            },
+            {
+              "id": "free",
+              "slot": "晚上",
+              "name": "自由活動",
+              "optional": true
+            }
+          ]
+        }
       ]
     },
     {
@@ -511,6 +583,27 @@
           }
         }
       ]
+    }
+  ],
+  "plans": [
+    {
+      "id": "regular",
+      "name": "原行程",
+      "choices": {}
+    },
+    {
+      "id": "rain",
+      "name": "雨天備案",
+      "choices": {
+        "udo": "indoor"
+      }
+    },
+    {
+      "id": "easy",
+      "name": "輕鬆版",
+      "choices": {
+        "market": "free"
+      }
     }
   ]
 }
