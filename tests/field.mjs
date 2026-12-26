@@ -434,10 +434,16 @@ field('rates', async ({ go, ctx, p, fill, click, loc, text }) => {
 
 field('log-day', async ({ p, go, click, fill, loc }) => {
   await go(mac, '#d3~dual');
-  await click('#d3 .day-spend');
+  const initial = await loc('#d3 .day-spend').evaluate((button) => {
+    button.click();
+    return [location.hash, document.getElementById('cash-filter').value];
+  });
+  assert.deepEqual(initial, ['#rides~dual', 'D3']);
   await p.waitForURL('**/#rides~dual');
   assert.equal(await loc('#cash-filter').inputValue(), 'D3');
   await fill('#cash-form [name=item]', '餐費');
+  await p.selectOption('#cash-filter', 'D2');
+  assert.equal(await loc('#cash-form [name=day]').inputValue(), 'D3');
   await click('#cash-back');
   await p.waitForURL('**/#d3~dual');
   await click('.nav a[href="#d4~dual"]');
@@ -450,6 +456,8 @@ field('log-day', async ({ p, go, click, fill, loc }) => {
   await go(jeju, '#cash');
   assert.equal(await loc('#expense-day').inputValue(), 'south');
   await fill('#amount', '2500');
+  await p.selectOption('#expense-filter', { index: 1 });
+  assert.equal(await loc('#expense-day').inputValue(), 'south');
   await click('.nav a[href="#d2"]');
   await click('#d2 [data-spend]');
   assert.equal(await loc('#expense-day').inputValue(), 'south');
@@ -732,4 +740,40 @@ field('prompt-text', async ({ p, go, loc, fill, click, text, download, ctx }) =>
   await click('#prompt-save');
   assert.match(await text('#prompt-result'), /先填寫/);
   assert.equal(await p.evaluate(() => localStorage.getItem('private')), 'SECRET_FAMILY_SAMPLE');
+});
+
+field('quick-back', async ({ go, p, loc, click, fill, text }) => {
+  for (const trip of [mac, jeju]) {
+    const m = trip === mac;
+    await p.setViewportSize({ width: 320, height: 650 });
+    await go(trip, '#d2');
+    await click('.nav a[href="#d3"]');
+    await click('#d3 .quick-open');
+    await click('#quick-size');
+    assert.equal(await loc('#quick').evaluate((el) => el.scrollWidth <= el.clientWidth), true);
+    if (m) {
+      assert.match(await text('#quick-date small'), /賽車館/);
+      assert.match(await loc('#quick-days [aria-pressed=true]').getAttribute('aria-label'), /Day 3/);
+    }
+    await p.goBack();
+    await loc('#d2').waitFor();
+    assert.ok(await loc('#quick').isHidden());
+    await p.goForward();
+    await loc('#d3').waitFor();
+    assert.ok(await loc('#quick').isHidden());
+    await go(trip, m ? '#rides' : '#cash');
+    await fill(m ? '#cash-form [name=item]' : '#expense-item', '午餐');
+    await fill(m ? '#cash-form [name=amt]' : '#amount', '100');
+    await click(m ? '#cash-form [type=submit]' : '#add-expense [type=submit]');
+    await click('.receipt-filter summary');
+    await click('.bill-split summary');
+    for (const width of [320, 390, 520, 960]) {
+      await p.setViewportSize({ width, height: 820 });
+      const size = await loc('.receipt-filter').evaluate((el) => {
+        const row = (s) => el.querySelector(s).getBoundingClientRect().top;
+        return [row('select') === row('button'), el.scrollWidth <= el.clientWidth];
+      });
+      assert.deepEqual(size, [true, true]);
+    }
+  }
 });

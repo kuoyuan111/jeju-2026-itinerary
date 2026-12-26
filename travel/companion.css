@@ -81,10 +81,14 @@
   min-height: 44px;
 }
 .receipt-filter > div {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 0.4rem;
   padding-bottom: 0.6rem;
+}
+@media (max-width: 480px) {
+  .receipt-filter > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .receipt-filter input { grid-column: 1 / -1; }
 }
 .receipt-filter :is(input, select, button) {
   min-height: 44px;
@@ -98,7 +102,7 @@
   border-radius: 10px;
 }
 .receipt-filter input {
-  flex: 1 1 10rem;
+  width: 100%;
 }
 .receipt-filter button {
   font-weight: 670;
@@ -270,3 +274,35 @@ body[data-family] #quick-actions {
 }
 #weather-list button { grid-column: 1 / -1; }
 #weather-refresh { margin-top: 0.5rem; }
+
+@media screen {
+  #quick-date { word-break: keep-all; overflow-wrap: anywhere; }
+  #quick-date small {
+    display: block;
+    color: var(--jade);
+    font-size: 0.9em;
+    margin-top: 0.18rem;
+    font-weight: 650;
+  }
+  :is(.receipt-filter, .bill-split, .personal-pack, #bookings, #bookings details) > summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 46px;
+    padding: 0.58rem 0;
+    gap: 0.6rem;
+  }
+  :is(.receipt-filter, .bill-split, .personal-pack, #bookings, #bookings details) > summary::after {
+    content: "";
+    flex: none;
+    width: 0.47rem;
+    height: 0.47rem;
+    border: solid var(--jade);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-right: 0.28rem;
+  }
+  :is(.receipt-filter, .bill-split, .personal-pack, #bookings, #bookings details)[open] > summary::after {
+    transform: rotate(225deg);
+  }
+}

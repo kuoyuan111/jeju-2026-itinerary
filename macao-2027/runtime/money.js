@@ -105,7 +105,7 @@ function resetExpense(){
 }
 cashCancel.onclick=resetExpense;
 cashFilter.onchange=()=>{
- if(!editingExpense)fields.day.value=cashFilter.value||cashDay();
+ if(!editingExpense&&!fields.amt.value&&!fields.namedItem('item').value)fields.day.value=cashFilter.value||cashDay();
  renderCash();
 };
 let cashVersion=null,cashTemporary=false;
@@ -280,14 +280,15 @@ const backToDay=control('',null);
 backToDay.hidden=true;backToDay.className='outside day-spend';backToDay.id='cash-back';
 cashForm.after(backToDay);
 function openDayCash(day){
+ // Prepare the filter before publishing the URL. Wait for the panel only to focus and scroll.
+ const draft=editingExpense||fields.amt.value||fields.namedItem('item').value;
+ if(!draft){
+  receiptSearch.reset();
+  cashFilter.value=day.toUpperCase();
+  cashFilter.onchange();
+ }
  const show=()=>{
-  if(editingExpense||fields.amt.value||fields.namedItem('item').value){
-   notify('已保留未送出的帳目與日期。請先完成或取消。');
-  }else{
-   receiptSearch.reset();
-   cashFilter.value=day.toUpperCase();
-   cashFilter.onchange();
-  }
+  if(draft)notify('已保留未送出的帳目與日期。請先完成或取消。');
   backToDay.hidden=false;
   backToDay.textContent='回到 '+dayDates[day]+' 行程';
   backToDay.onclick=()=>{backToDay.hidden=true;location.hash=hashFor(day,plan)};

@@ -32,9 +32,12 @@ function drawQuick(){
    quickDay=day;drawQuick();quick.scrollTop=0;
    id('quick-days').querySelector('[aria-pressed=true]').focus({preventScroll:true});
   });
+  b.setAttribute('aria-label',tripDayNames[day]);
   b.setAttribute('aria-pressed',String(day===quickDay));id('quick-days').append(b);
  }
- id('quick-date').textContent=tripDayNames[quickDay]+' · '+planNames[plan];
+ const variant=doc.createElement('small');
+ variant.textContent=planNames[plan];
+ id('quick-date').replaceChildren(tripDayNames[quickDay],variant);
  quickList.replaceChildren();quickActions.replaceChildren(quickAction('taxi','回飯店',()=>showTaxiCard('hotel')));
  quickActions.append(quickAction('pin','集合卡',openMeeting));
  quickActions.append(quickAction('wallet','當日記帳',()=>{quick.close();openDayCash(quickDay)}));

@@ -275,6 +275,7 @@
     addEventListener(
       'hashchange',
       () => {
+        for (const dialog of $$('dialog[open]')) dialog.close();
         if (choice().plan.id === selected.plan.id) {
           render();
           return;
@@ -283,7 +284,6 @@
         observer.disconnect();
         clearInterval(timeTick);
         clearTimeout(timer);
-        for (const d of $$('dialog[open]')) d.close();
         $('main').replaceWith(pristine.cloneNode(true));
         mount();
       },

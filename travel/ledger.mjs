@@ -167,7 +167,7 @@ export function attachLedger({ t, days, signal, prefix, get, put, engine, fmt, e
     draw();
   }
   filter.onchange = () => {
-    if (!edit && filter.value) dayPicker.value = filter.value;
+    if (!edit && !note.value && !amount.value && filter.value) dayPicker.value = filter.value;
     refreshLimit();
   };
   for (const field of [rate, limit, start])
