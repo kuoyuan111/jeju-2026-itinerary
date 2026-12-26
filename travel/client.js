@@ -171,6 +171,10 @@
       );
     }
     function showToday() {
+      updateLiveRow();
+      if (id('quick').open) refreshQuick();
+    }
+    function updateLiveRow() {
       updateToday();
       for (const x of allStops) {
         x.row.classList.remove('is-now', 'is-next');
@@ -399,6 +403,19 @@
     placePick.onchange = () => place(placePick.value);
     id('copy-place').onclick = () => copy(id('taxi-main').textContent);
     let qi = 0;
+    function refreshQuick() {
+      const items = blocks[qi].items;
+      for (const [i, li] of Array.from(id('quick-list').children).entries()) {
+        const x = items[i], b = li.firstElementChild;
+        const status = x.row.dataset.live;
+        const report = x.report?.textContent;
+        li.classList.toggle('quick-live', Boolean(status));
+        b.replaceChildren(el('small', fullTime(x.s)), title(x.s));
+        if (status) b.prepend(el('small', status));
+        if (report) b.append(el('small', report, 'guide-actual'));
+      }
+      id('copy-adjusted').hidden = !items.some((x) => x.report?.textContent);
+    }
     function quick(i) {
       const d = days[i];
       qi = i;
@@ -423,17 +440,12 @@
       for (const x of allStops.filter((x) => x.i === i)) {
         const li = el('li'),
           b = button(title(x.s), () => toRow(x));
-        b.prepend(el('small', fullTime(x.s)));
-        if (x.report?.textContent) b.append(el('small', x.report.textContent, 'guide-actual'));
-        if (x.row.dataset.live) {
-          li.classList.add('quick-live');
-          b.prepend(el('small', x.row.dataset.live));
-        }
         if (x.s.flight) b.classList.add('flight-row');
         li.append(b);
         if (x.s.place) li.append(button('地名', () => place(x.s.place)));
         list.append(li);
       }
+      refreshQuick();
       id('quick').scrollTop = 0;
       if (!id('quick').open) id('quick').showModal();
       else opts[i].focus({ preventScroll: true });
@@ -448,6 +460,14 @@
     id('guide-share-open').onclick = () =>
       shareOptions({ t, active, days, dayLines, copy, el, button, saveFile, sharePage, suffix });
     id('copy-day').onclick = () => copy(dayLines(qi).join('\n'), id('quick-status'));
+    id('copy-adjusted').onclick = () => {
+      const lines = [label(days[qi], qi) + ' · ' + selected.plan.name];
+      for (const x of blocks[qi].items) {
+        lines.push(fullTime(x.s) + '  ' + title(x.s));
+        if (x.report?.textContent) lines.push('　' + x.report.textContent);
+      }
+      copy(lines.join('\n'), id('quick-status'));
+    };
     attachMaps({ t, days, el, button, place, signal, loader });
     let mi = 0;
     const meetSel = id('meet-stop'),

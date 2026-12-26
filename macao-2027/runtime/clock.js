@@ -381,6 +381,7 @@ function setupDayClock(schedule,number){
   if(temporary||event.key!==null&&event.key!==storageKey)return;
   view.actual=readRecords();
   paint(draft);
+  if(quick.open)refreshQuick();
  });
  function save(changes,editor){
   const latest=temporary?view.actual:readRecords();

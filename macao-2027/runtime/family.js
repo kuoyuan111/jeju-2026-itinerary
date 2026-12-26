@@ -51,13 +51,8 @@ function drawQuick(){
    const taxi=control('司機卡',()=>showTaxiCard(row.key));
    taxi.setAttribute('aria-label','司機卡 · '+row.name);li.append(taxi);
   }
-  if(row.stop.dataset.live){
-   li.classList.add('quick-live');
-   meta.textContent=row.stop.dataset.live+' · '+row.time;
-   const live=control('直達'+row.stop.dataset.live,()=>jump.click());
-   live.id='quick-live';quickActions.append(live);
-  }
  }
+ refreshQuick();
 }
 for(const day of ['home',...Object.keys(dayDates)]){
  const launch=control('家人快覽',()=>{

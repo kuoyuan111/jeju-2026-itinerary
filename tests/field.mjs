@@ -222,3 +222,30 @@ field('now', async ({ go, p, click, text, loc, fill }) => {
   await click('[data-now=start]');
   assert.match(await text('.time-error'), /核對日期/);
 });
+
+field('quick-sync', async ({ ctx, p, go, click, loc }) => {
+  const other = await ctx.newPage();
+  await go(jeju, '#d7');
+  await go(jeju, '#d7', other);
+  await click('#d7 .quick-open');
+  await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: {
+    writeText: async (value) => { window.copied = value; },
+  }}));
+  await other.locator('#d7 .guide-edit').first().click();
+  await other.fill('.guide-time [name=start]', '10:37');
+  await other.click('.guide-time [type=submit]');
+  await p.locator('#quick-list .guide-actual').filter({ hasText: '10:37' }).waitFor();
+  await click('#copy-adjusted');
+  assert.match(await p.evaluate(() => window.copied), /實際開始 10:37/);
+  await click('#copy-day');
+  assert.doesNotMatch(await p.evaluate(() => window.copied), /10:37/);
+  await go(mac, '#d2');
+  await go(mac, '#d2', other);
+  await click('#d2 .quick-open');
+  await loc('#quick-list button').focus();
+  await other.locator('#d2 .clock-edit').first().click();
+  await other.fill('#clock-in', '09:33');
+  await other.click('#recordTime [type=submit]');
+  await p.locator('#quick-list li:first-child small').filter({ hasText: '09:33' }).waitFor();
+  assert.ok(await loc('#quick-list button').evaluate((b) => document.activeElement === b));
+});
