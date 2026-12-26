@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
+import {reviewTrip} from '../travel/evidence.mjs';
 import {validate} from '../travel/schema.mjs';
 import {readTrips} from '../travel/core.mjs';
 
@@ -45,13 +46,33 @@ function localDir(name){
 
 export async function run(args){
   const [op,...rest]=args;
-  if(!['new','preview','add'].includes(op)||rest.includes('--help')){
+  if(!['new','preview','add','check'].includes(op)||rest.includes('--help')){
     console.log('npm run trip:new -- --id fukuoka-2028 --city 福岡 --start 2028-05-12 --days 4 --zone Asia/Tokyo --currency JPY --mode 大眾運輸');
     console.log('npm run trip:preview -- fukuoka-2028\nnpm run trip:add -- fukuoka-2028');
     if(op&&!rest.includes('--help'))process.exitCode=1;
     return;
   }
   const list=readTrips();
+  if(op==='check'){
+    if(rest.length>1)throw Error('請指定一個旅程 ID，或省略以檢查全部已收錄旅程');
+    const id=rest.length?validId(rest[0]):null;
+    const trips=id?list.filter(t=>t.id===id):list;
+    if(!trips.length&&id){
+      const draft=path.join(root,'drafts',id+'.json');
+      if(!fs.existsSync(draft)||!fs.lstatSync(draft).isFile())throw Error('找不到旅程 '+id);
+      const t=JSON.parse(fs.readFileSync(draft,'utf8'));
+      if(t.id!==id)throw Error('草稿檔名與 id 不一致');
+      trips.push(t);
+    }
+    for(const t of trips){
+      const review=reviewTrip(t);
+      console.log(t.id+' · '+t.days.length+' 天 · '+review.records.length+' 筆地點來源 · '+review.pending.length+' 件待確認');
+      if(review.missing.length)console.log('未附來源的地點',review.missing.join('、'));
+      for(const line of review.pending)console.log('  - '+line);
+    }
+    console.log('資料結構檢查完成。未連網核實營業時間、票價或訂位。');
+    return;
+  }
   const {values,positionals}=parseArgs({args:rest,options,allowPositionals:op!=='new'});
   if(op!=='new'&&(Object.keys(values).length||positionals.length!==1))throw Error('請指定一個旅程 ID');
   const id=validId(op==='new'?values.id:positionals[0]);

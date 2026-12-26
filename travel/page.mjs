@@ -1,4 +1,5 @@
 import {escapeText as e,safe,icon,meta,dayText,range,weekday,pad,picker,switchLink} from './common.mjs';
+import {evidencePanel} from './evidence.mjs';
 import {dayDate} from './schema.mjs';
 
 const family='<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.3"/><path d="M2.5 20v-2a6.5 6.5 0 0 1 13 0v2M16 4a3.5 3.5 0 0 1 0 6.5M18 13c2 1 3 3 3 6"/></svg>';
@@ -142,7 +143,7 @@ export function render(t,trips,parts){
  <p id="method-total"></p><p id="ledger-total" role="status"></p><p id="budget-total"></p><ul id="ledger"></ul><div class="ledger-tools"><button id="undo" class="guide-btn" hidden>復原刪除</button><button id="expense-csv" class="guide-btn">下載 CSV</button><button class="guide-btn" id="clear-filtered">清除所列帳目</button></div></aside></div></section>
  <section class="panel aux" id="prep"><header class="pagehead"><h2 id="head-prep" tabindex="-1">行前備忘</h2></header><div class="split">
  <div class="maincol">${t.reminders?.length?`<div class="box day-kit"><h3>待確認 · <span data-progress></span></h3>${checkboxes(t.reminders,'prep')}</div>`:'<div class="box">暫無待辦</div>'}
- ${(t.notes||[]).map(notesBox).join('')}</div><aside>${calendarPanel(t)}${flightBlock(t)}
+ ${(t.notes||[]).map(notesBox).join('')}${evidencePanel(t)}</div><aside>${calendarPanel(t)}${flightBlock(t)}
  <details id="bookings" class="box js-only"><summary>訂位備忘與私人備份</summary>
  <p>訂位與聯絡備忘只存在這台裝置。備份碼及檔案未加密，請勿轉傳、放進行程資料或貼給 AI。</p>
  <div class="data-entry">

@@ -16,7 +16,10 @@
   "cover": "scene-jeju-coast.png",
   "art": "island",
   "personalTimer": true,
-  "weather": { "lat": 33.5113, "lng": 126.493 },
+  "weather": {
+    "lat": 33.5113,
+    "lng": 126.493
+  },
   "hotel": "ventimo",
   "map": "naver",
   "places": {
@@ -24,13 +27,29 @@
       "name": "濟州國際機場",
       "local": "제주국제공항",
       "lat": 33.5113,
-      "lng": 126.493
+      "lng": 126.493,
+      "evidence": [
+        {
+          "label": "韓國機場公社",
+          "url": "https://www.airport.co.kr/jeju/cms/frCon/index.do?CONTENTS_NO=1&MENU_ID=320",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "ventimo": {
       "name": "VENTIMO 飯店",
       "local": "벤티모 호텔",
       "lat": 33.489,
-      "lng": 126.4851
+      "lng": 126.4851,
+      "evidence": [
+        {
+          "label": "VENTIMO",
+          "url": "https://ventimohotels.com/",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "pork": {
       "name": "熟成到（老衡店）",
@@ -42,67 +61,155 @@
       "name": "史努比花園",
       "local": "스누피가든",
       "lat": 33.4542,
-      "lng": 126.7791
+      "lng": 126.7791,
+      "evidence": [
+        {
+          "label": "VISITJEJU",
+          "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000010956&menuId=DOM_000001718000000000",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "village": {
       "name": "城邑民俗村",
       "local": "성읍민속마을",
       "lat": 33.3838,
-      "lng": 126.7995
+      "lng": 126.7995,
+      "evidence": [
+        {
+          "label": "VISITJEJU",
+          "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500351&menuId=DOM_000001917001000000",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "park": {
       "name": "9.81 Park",
       "local": "9.81 파크",
       "lat": 33.3643,
-      "lng": 126.3576
+      "lng": 126.3576,
+      "evidence": [
+        {
+          "label": "VISITJEJU",
+          "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008633",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "world": {
       "name": "神話主題公園",
       "local": "신화테마파크",
       "lat": 33.3061,
-      "lng": 126.3154
+      "lng": 126.3154,
+      "evidence": [
+        {
+          "label": "濟州神話世界",
+          "url": "https://www.shinhwaworld.com/themepark.jhtml?lang=kr",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "udo": {
       "name": "牛島",
       "local": "우도",
       "lat": 33.5065,
-      "lng": 126.9538
+      "lng": 126.9538,
+      "evidence": [
+        {
+          "label": "VISITJEJU",
+          "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500477&menuId=DOM_000001718005000000",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "sunrise": {
       "name": "城山日出峰",
       "local": "성산일출봉",
       "lat": 33.459,
-      "lng": 126.9421
+      "lng": 126.9421,
+      "evidence": [
+        {
+          "label": "VISITJEJU",
+          "url": "https://www.visitjeju.net/zh/detail/view?contentsid=CONT_000000000500349",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "sanbang": {
       "name": "山房山樂園",
       "local": "산방산랜드",
       "lat": 33.2438,
-      "lng": 126.3142
+      "lng": 126.3142,
+      "evidence": [
+        {
+          "label": "VISITJEJU",
+          "url": "https://m.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500286",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "olle": {
       "name": "西歸浦偶來市場",
       "local": "서귀포매일올레시장",
       "lat": 33.2501,
-      "lng": 126.5645
+      "lng": 126.5645,
+      "evidence": [
+        {
+          "label": "VISITJEJU",
+          "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500731&menuId=DOM_000002019000000000",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "dongmun": {
       "name": "東門市場",
       "local": "동문재래시장",
       "lat": 33.5126,
-      "lng": 126.5283
+      "lng": 126.5283,
+      "evidence": [
+        {
+          "label": "VISITJEJU",
+          "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500745&menuId=DOM_000001920004000000",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "nanta": {
       "name": "濟州亂打秀劇場",
       "local": "제주난타극장",
       "lat": 33.5042,
-      "lng": 126.541
+      "lng": 126.541,
+      "evidence": [
+        {
+          "label": "NANTA 劇場",
+          "url": "https://nanta.co.kr/kr/show/detail.php?id=3",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "hamdeok": {
       "name": "咸德海灘",
       "local": "함덕해수욕장",
       "lat": 33.543,
-      "lng": 126.6682
+      "lng": 126.6682,
+      "evidence": [
+        {
+          "label": "VISITJEJU",
+          "url": "https://visitjeju.net/kr/detail/view?contentsid=CONT_000000000500693",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "flowave": {
       "name": "Flowave 落火祭",
@@ -223,7 +330,8 @@
             "alarms": [
               30
             ]
-          }
+          },
+          "pending": "再訪請重新確認分店與訂位"
         }
       ]
     },
@@ -249,7 +357,8 @@
           "at": "10:00",
           "name": "史努比花園",
           "place": "garden",
-          "note": "原行程註記開放 09:00–19:00，請依當日公告。"
+          "note": "原行程註記開放 09:00–19:00，請依當日公告。",
+          "pending": "重查當日開園和最後入場時間"
         },
         {
           "id": "lunch",
@@ -266,7 +375,8 @@
           "at": "14:30",
           "name": "城邑民俗村",
           "place": "village",
-          "note": "原行程安排免費中文導覽，約 40 分鐘。"
+          "note": "原行程安排免費中文導覽，約 40 分鐘。",
+          "pending": "導覽語言、時段、長度與預約方式"
         },
         {
           "id": "return",
@@ -352,7 +462,8 @@
           "id": "boat",
           "slot": "上午",
           "name": "買船票、填表、搭船",
-          "note": "原估航程約 15 分鐘。"
+          "note": "原估航程約 15 分鐘。",
+          "pending": "依海況核對當日往返及末班船"
         },
         {
           "id": "rental",
@@ -593,7 +704,8 @@
             "alarms": [
               30
             ]
-          }
+          },
+          "pending": "再訪需重新確認場次與訂位"
         }
       ]
     },

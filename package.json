@@ -8,6 +8,7 @@
     "build": "node travel/build.mjs",
     "trip:new": "node tools/trip.mjs new",
     "trip:preview": "node tools/trip.mjs preview",
+    "trip:check": "node tools/trip.mjs check",
     "trip:add": "node tools/trip.mjs add",
     "test:model": "node --test tests/*.test.mjs",
     "validate": "node validate-assets.mjs",

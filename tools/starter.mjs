@@ -42,7 +42,7 @@ function archive(files){
 
 export function starterFiles(){
   const files=new Map();
-  const modules=['album.mjs','client.js','common.mjs','conditions.mjs','core.mjs','engine.mjs','home.css','icons.svg',
+  const modules=['album.mjs','client.js','common.mjs','conditions.mjs','core.mjs','engine.mjs','evidence.mjs','home.css','icons.svg',
     'island.svg','ledger.mjs','maps.mjs','page.mjs','picker.css','private.mjs','prompts.mjs','schema.mjs','sharing.mjs',
     'skin.css','storage.mjs','timeline.mjs','trip.css'];
   for(const name of modules){
@@ -60,7 +60,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url))build(generate);
 `);
   const {scripts}=JSON.parse(read('package.json'));
   files.set('package.json',json({name:'family-trip-guide',private:true,type:'module',engines:{node:'>=24'},
-    scripts:Object.fromEntries(['build','trip:new','trip:preview','trip:add'].map(k=>[k,scripts[k]]))}));
+    scripts:Object.fromEntries(['build','trip:new','trip:preview','trip:check','trip:add'].map(k=>[k,scripts[k]]))}));
   files.set('trip.schema.json',json(schema));
   const sample={
     schemaVersion:1,id:'sample-walk',destination:'示範城',code:'SAMPLE',title:'小鎮散步',subtitle:'示範用 · 虛構地點',

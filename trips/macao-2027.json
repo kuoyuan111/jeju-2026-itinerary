@@ -1,7 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "macao-2027",
-  "weather": { "lat": 22.1987, "lng": 113.5439, "recent": true },
+  "weather": {
+    "lat": 22.1987,
+    "lng": 113.5439,
+    "recent": true
+  },
   "destination": "澳門",
   "code": "MACAO",
   "title": "澳門，慢慢玩五天",
@@ -54,7 +58,15 @@
       "en": "Macau International Airport (Departures)",
       "lat": 22.15744,
       "lng": 113.57434,
-      "query": "澳門國際機場客運大樓"
+      "query": "澳門國際機場客運大樓",
+      "evidence": [
+        {
+          "label": "澳門國際機場",
+          "url": "https://www.macau-airport.com/zh/transportation/public-transport",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "hotel": {
       "name": "威尼斯人",
@@ -64,7 +76,15 @@
       "caution": "請在「西翼大堂」落客，離客房電梯較近",
       "lat": 22.148385,
       "lng": 113.559603,
-      "query": "澳門威尼斯人酒店"
+      "query": "澳門威尼斯人酒店",
+      "evidence": [
+        {
+          "label": "澳門旅遊局",
+          "url": "https://www.macaotourism.gov.mo/zh-hant/accommodation/the-venetian-macao/",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "panda": {
       "name": "大熊貓館",
@@ -82,6 +102,14 @@
             0,
             0
           ]
+        }
+      ],
+      "evidence": [
+        {
+          "label": "澳門旅遊局",
+          "url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/other-attractions/macao-giant-panda-pavilion",
+          "scope": "地名",
+          "checked": "2026-12-26"
         }
       ]
     },
@@ -103,7 +131,15 @@
       "lat": 22.15356,
       "lng": 113.55699,
       "query": "氹仔官也街",
-      "search": "澳門 氹仔官也街"
+      "search": "澳門 氹仔官也街",
+      "evidence": [
+        {
+          "label": "澳門旅遊局",
+          "url": "https://www.macaotourism.gov.mo/zh-hans/macao-full-of-fun/portuguese-ambiance-tour-at-taipa-island/rua-do-cunha",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "wheel": {
       "name": "新濠影滙摩天輪",
@@ -113,7 +149,15 @@
       "lat": 22.14103,
       "lng": 113.56185,
       "query": "新濠影滙 影滙之星",
-      "search": "澳門 新濠影滙 影滙之星"
+      "search": "澳門 新濠影滙 影滙之星",
+      "evidence": [
+        {
+          "label": "新濠影滙",
+          "url": "https://www.studiocity-macau.com/tc/attractions/golden-reel",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "wynn": {
       "name": "永利皇宮",
@@ -124,7 +168,15 @@
       "lat": 22.1466,
       "lng": 113.57,
       "query": "永利皇宮 觀光纜車",
-      "search": "澳門 永利皇宮 觀光纜車"
+      "search": "澳門 永利皇宮 觀光纜車",
+      "evidence": [
+        {
+          "label": "永利皇宮",
+          "url": "https://www.wynnresortsmacau.com/zh-hk/wynn-palace/experiences/entertainment/sky-cab",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "teamlab": {
       "name": "威尼斯人 teamLab",
@@ -142,6 +194,14 @@
             2500
           ]
         }
+      ],
+      "evidence": [
+        {
+          "label": "澳門威尼斯人",
+          "url": "https://hk.venetianmacao.com/entertainment/teamlab.html",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
       ]
     },
     "show": {
@@ -152,7 +212,15 @@
       "lat": 22.14988,
       "lng": 113.567997,
       "query": "新濠天地 水舞間劇院",
-      "search": "澳門 新濠天地 水舞間劇院"
+      "search": "澳門 新濠天地 水舞間劇院",
+      "evidence": [
+        {
+          "label": "新濠天地",
+          "url": "https://www.cityofdreamsmacau.com/tc/house-of-dancing-water",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "tower": {
       "name": "旅遊塔",
@@ -169,6 +237,14 @@
             1044,
             1148.4
           ]
+        }
+      ],
+      "evidence": [
+        {
+          "label": "澳門旅遊塔",
+          "url": "https://www.macautower.com.mo/zh-hant/entertainment/observation-deck/",
+          "scope": "地名",
+          "checked": "2026-12-26"
         }
       ]
     },
@@ -200,7 +276,15 @@
       "lat": 22.19745,
       "lng": 113.5409,
       "query": "大三巴牌坊",
-      "search": "澳門 大三巴牌坊"
+      "search": "澳門 大三巴牌坊",
+      "evidence": [
+        {
+          "label": "澳門旅遊局",
+          "url": "https://www.macaotourism.gov.mo/zh-hant/sightseeing/macao-world-heritage/ruins-of-st-pauls",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "gaoyuan": {
       "name": "高園街的士站",
@@ -210,7 +294,15 @@
       "lat": 22.198054,
       "lng": 113.542116,
       "query": "高園街的士站（近澳門博物館）",
-      "search": "22.198054,113.542116"
+      "search": "22.198054,113.542116",
+      "evidence": [
+        {
+          "label": "澳門交通事務局",
+          "url": "https://www.dsat.gov.mo/dsat/taxi_station_info.aspx",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "race": {
       "name": "大賽車博物館",
@@ -227,6 +319,14 @@
             200,
             200
           ]
+        }
+      ],
+      "evidence": [
+        {
+          "label": "澳門大賽車博物館",
+          "url": "https://mgpm.macaotourism.gov.mo/zh-hant/about/contact-us",
+          "scope": "地名",
+          "checked": "2026-12-26"
         }
       ]
     },
@@ -246,6 +346,14 @@
             115
           ]
         }
+      ],
+      "evidence": [
+        {
+          "label": "澳門科學館",
+          "url": "https://www.msc.org.mo/zh/article-detail/17/frequently-asked-questions",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
       ]
     },
     "wharf": {
@@ -255,7 +363,15 @@
       "en": "Macau Fisherman's Wharf",
       "lat": 22.193422,
       "lng": 113.55597,
-      "query": "澳門漁人碼頭 古羅馬表演場"
+      "query": "澳門漁人碼頭 古羅馬表演場",
+      "evidence": [
+        {
+          "label": "澳門漁人碼頭",
+          "url": "https://www.fishermanswharf.com.mo/",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     },
     "sands": {
       "name": "澳門金沙",
@@ -265,7 +381,15 @@
       "caution": "⚠️ 係半島「澳門金沙」，唔係路氹「金沙城／倫敦人」",
       "lat": 22.191733,
       "lng": 113.554845,
-      "query": "澳門金沙酒店 穿梭巴士"
+      "query": "澳門金沙酒店 穿梭巴士",
+      "evidence": [
+        {
+          "label": "澳門金沙",
+          "url": "https://hk.sandsmacao.com/",
+          "scope": "地名",
+          "checked": "2026-12-26"
+        }
+      ]
     }
   },
   "days": [

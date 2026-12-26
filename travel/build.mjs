@@ -1,5 +1,6 @@
 import {captureGuide} from './sharing.mjs';
 import {forecastTools,showForecast} from './conditions.mjs';
+import {evidencePanel} from './evidence.mjs';
 import {starterArchive} from '../tools/starter.mjs';
 import {journeyEngine} from './engine.mjs';
 import {routeTools} from './maps.mjs';
@@ -33,7 +34,7 @@ function macao(trips,trip){
     '})();'
   ].join('\n');
   const album=trip.gallery.map(card=>`<img data-card="${card.key}" data-title="${escapeText(card.title)}" alt="${escapeText(card.alt)}" src="${image(card.image)}">`).join('\n');
-  const tokens={album,runtime,skin:skin+'\n'+switchStyle,icons:symbols,skyline:sky,switch:switchLink,picker:picker(trips,trip.id)};
+  const tokens={references:evidencePanel(trip),album,runtime,skin:skin+'\n'+switchStyle,icons:symbols,skyline:sky,switch:switchLink,picker:picker(trips,trip.id)};
   return source.replace(/{{route:([a-z0-9-]+)}}/g,(_,k)=>{if(!route[k])throw Error('缺行程 '+k);return route[k]}).replace(/{{(?:image:([\w.-]+)|(\w+))}}/g,(m,asset,tag)=>{
     if(asset)return image(asset);
     if(!Object.hasOwn(tokens,tag))throw Error('未知的版型欄位 '+tag);
