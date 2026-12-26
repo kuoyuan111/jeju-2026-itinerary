@@ -591,6 +591,11 @@ try {
     await page.reload();
     assert.equal(await page.locator('[data-vault="flight"]').inputValue(), 'JX205-TEST99');
     assert.equal(await page.locator('[data-vault="hotel"]').inputValue(), 'VEN-8822');
+    page.once('dialog', d => d.accept());
+    const [backup] = await Promise.all([page.waitForEvent('download'), page.locator('#vault-download').click()]);
+    const backupPath = await backup.path();
+    const bytes = fs.readFileSync(backupPath, 'utf8');
+    assert.equal(JSON.parse(Buffer.from(bytes, 'base64')).vault.flight, 'JX205-TEST99');
     const exportedCode = await page.evaluate(() => {
       const data = {
         v: 1,
@@ -605,7 +610,42 @@ try {
       return btoa(bin);
     });
     await page.locator('#vault-import-toggle').click();
+    await page.setViewportSize({ width: 320, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const applyBackup = () => page.locator('#vault-import-apply').click();
+    await page.locator('#vault-import-text').fill(btoa('{"v":1,"vault":{}}'));
+    await applyBackup();
+    assert.match(await page.locator('#vault-status').innerText(), /未覆蓋/);
     await page.locator('#vault-import-text').fill(exportedCode);
+    let prompt;
+    page.once('dialog', d => { prompt = d.message(); return d.dismiss(); });
+    await applyBackup();
+    assert.match(prompt, /花費 1 筆/);
+    assert.equal(await page.locator('[data-vault="flight"]').inputValue(), 'JX205-TEST99');
+    await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        if (key === 'macao-2027-cash-v1') {
+          Storage.prototype.setItem = original;
+          throw new Error('quota');
+        }
+        return original.call(this, key, value);
+      };
+    });
+    page.once('dialog', d => d.accept());
+    await applyBackup();
+    assert.match(await page.locator('#vault-status').innerText(), /儲存失敗/);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('macao-2027-vault-v1')).flight), 'JX205-TEST99');
+    await page.locator('[data-vault="flight"]').fill('CHANGED');
+    await page.locator('#vault-file').setInputFiles(backupPath);
+    page.once('dialog', d => d.accept());
+    await applyBackup();
+    await page.locator('#vault-import-box').waitFor({state:'hidden'});
+    assert.equal(await page.locator('[data-vault="flight"]').inputValue(), 'JX205-TEST99');
+    await page.locator('#vault-import-toggle').click();
+    await page.locator('#vault-import-text').fill(exportedCode);
+    page.once('dialog', d => d.accept());
     await page.locator('#vault-import-apply').click();
     assert.equal(await page.locator('[data-vault="flight"]').inputValue(), 'JX205-IMPORTED');
     assert.ok(await page.locator('.checks input').first().isChecked());
