@@ -695,6 +695,13 @@ try {
         assert.match(await page.innerText('#quick-rain p'),/科學館/);
         assert.doesNotMatch(await page.innerText('#quick-rain p'),/賽車館/);
       },
+      async function run20() {
+        await open('home');
+        await page.fill('#stop-query','Ｄ２ 熊貓');
+        assert.equal(await page.locator('#stop-results li').count(),1);
+        await page.fill('#stop-query','D1 熊貓');
+        assert.equal(await page.locator('#stop-results li').count(),0);
+      },
     ];
     for (const run of cases) {
       await run();

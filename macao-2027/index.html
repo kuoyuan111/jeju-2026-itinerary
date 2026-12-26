@@ -1051,7 +1051,7 @@ a.loc:hover{transform:scale(1.15)}
 <div class="split overviewGrid"><div class="maincol"><div id="today-banner" class="today-banner js-only" hidden></div>
 <section class="stop-search js-only" role="search" aria-label="搜尋五天行程">
  <div class="search-line"><label for="stop-query">找行程</label>
-  <input type="search" id="stop-query" autocomplete="off" placeholder="地名、日期或時間" enterkeyhint="search">
+  <input type="search" id="stop-query" autocomplete="off" placeholder="例如 D2 熊貓、1/31 11:00" enterkeyhint="search">
   <button id="stop-clear" type="button" hidden>清除</button>
  </div>
  <p class="caption" role="status" id="stop-count"></p>
@@ -1805,6 +1805,7 @@ const stopQuery=id('stop-query'),stopResults=id('stop-results'),stopCount=id('st
 function findStops(){
  const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
  const query=normalize(stopQuery.value);
+ const words=stopQuery.value.trim().split(/\s+/).map(normalize);
  stopResults.replaceChildren();stopCount.textContent='';
  id('stop-clear').hidden=!query;
  if(!query)return;
@@ -1814,8 +1815,9 @@ function findStops(){
    const time=stop.querySelector('.when time').textContent;
    const key=stop.querySelector('[data-place]')?.dataset.place;
    const card=taxiCards[key];
-   const aliases=[name,date,day,time,places[key]?.[0],card?.en,card?.title];
-   if(!aliases.some(alias=>alias&&normalize(alias).includes(query)))continue;
+   const aliases=[name,date,day,'Day '+day.slice(1),time,places[key]?.[0],card?.en,card?.title].filter(Boolean).map(normalize);
+   const matches=word=>aliases.some(alias=>alias.includes(word));
+   if(!matches(query)&&!words.every(matches))continue;
    const li=doc.createElement('li'),jump=doc.createElement('button'),meta=doc.createElement('small');
    meta.textContent=date+' · '+time;
    jump.type='button';jump.append(meta,name);
