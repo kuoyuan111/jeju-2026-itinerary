@@ -1,4 +1,4 @@
-const VERSION = 'v2.20';
+const VERSION = 'v2.21';
 const CACHE_NAME = 'macao-2027-' + VERSION;
 const DOC_KEY = new URL('./', self.location.href).href;
 const ASSETS = ['manifest.webmanifest', 'icon.svg'].map(path => new URL(path, DOC_KEY).href);

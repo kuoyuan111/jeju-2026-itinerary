@@ -609,6 +609,9 @@ try {
     assert.equal(await advice.count(), 1);
     await depart('11:10');
     assert.equal(await advice.count(), 2);
+    assert.ok(await schedule.evaluate(el =>
+      el.querySelector('.delay-tip').getBoundingClientRect().bottom <
+      el.querySelector('.dwell-guard').getBoundingClientRect().top));
     await advice.first().click();
     assert.match(await page.locator('.stop:focus h4').innerText(), /官也街/);
     assert.equal(await timing.locator('input').inputValue(), '11:10');
@@ -678,6 +681,19 @@ try {
     await page.emulateMedia({media:'screen'});
     await page.click('#check-filter');
     assert.ok(await todo.first().isChecked());
+    await page.goto(url + '#d4~science');
+    await page.locator('#d4').waitFor();
+    await choose('dual');
+    await page.goto(url + '?reopen=1#home~early');
+    assert.ok(page.url().endsWith('#home~early'));
+    assert.match(await page.innerText('#resume-day'), /2\/1 雙館版/);
+    await page.click('#resume-day button:first-child');
+    await page.locator('#d4').waitFor();
+    assert.ok(page.url().endsWith('#d4~dual'));
+    await nav('home');
+    await page.click('#resume-day button:last-child');
+    await page.reload();
+    assert.ok(await page.isHidden('#resume-day'));
     console.log('Travel day tools passed');
   }
 
@@ -949,6 +965,7 @@ try {
     ]);
     const exportedText = fs.readFileSync(await dlHtml.path(), 'utf8');
     assert.ok(!exportedText.includes('HIDDEN-TRIP-DIARY'));
+    assert.doesNotMatch(exportedText, /id="resume-day"|data-finished=""|class="day-kit js-only"/);
     assert.match(exportedText, /id="stop-results"><\/ul>/);
     assert.ok(!exportedText.includes('JX205-IMPORTED'), 'Vault secret leaked into exported HTML');
     assert.ok(!exportedText.includes('66.25（約 NT$ 265'), 'Daily total leaked');
