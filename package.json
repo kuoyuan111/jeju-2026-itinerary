@@ -1,7 +1,8 @@
 {
   "name": "jeju-2026-itinerary",
   "version": "1.0.0",
-  "description": "2026 濟州島 8天7夜自駕行程資訊圖",
+  "description": "以澳門版為主的家庭旅行手帳、旅程選單與可攜式 AI 樣版",
+  "engines": { "node": ">=24" },
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +16,9 @@
     "test:jeju": "node test-jeju.mjs",
     "test:macao": "npm run build && node test-macao.mjs",
     "export:png": "node validate-assets.mjs && node export-png.mjs",
-    "preview": "npx --yes serve . -p 3456",
+    "check": "npm run validate && npm run trip:check && npm run test:model && npm run build && npm run verify:site",
+    "verify:site": "node travel/release.mjs",
+    "preview": "npm run build && node tools/preview.mjs",
     "test:offline": "npm run build && node tests/offline.mjs",
     "test:portal": "npm run build && node tests/portal.mjs"
   },
