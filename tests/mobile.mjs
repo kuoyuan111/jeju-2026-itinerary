@@ -336,3 +336,24 @@ scenario('index', async () => {
     }
   }
 });
+
+scenario('chapter', async () => {
+  for (const trip of [mac, jeju]) {
+    for (const [width, day] of [[320,'d1'], [390,'d2'], [420,'d4']]) {
+      await view(width);
+      await go(trip, day);
+      const head = '#' + day + ' .chapter ';
+      const card = await rect(head + 'img'), quick = await rect(head + '.quick-open');
+      const poster = await rect(head + '.postcard-launch');
+      assert.ok(card.y + card.height <= quick.y && quick.x + quick.width < poster.x);
+      assert.ok(poster.y + poster.height <= (await rect(head + 'h2')).y);
+      await target(head + '.quick-open');
+      await target(head + '.postcard-launch');
+      await tap(head + '.quick-open');
+      await one('#quick').waitFor();
+      await p.keyboard.press('Escape');
+      await fit();
+      if (width === 390) await shot('chapter-' + trip);
+    }
+  }
+});

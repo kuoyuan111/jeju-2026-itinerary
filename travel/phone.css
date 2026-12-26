@@ -275,3 +275,52 @@
     #home .overview-copy { padding-block: 0.8rem; }
   }
 }
+
+/* Day pictures stay fully visible above their two touch actions */
+@media screen and (max-width: 760px) {
+  .panel .chapter {
+    border-radius: 21px; background: var(--paper); border-color: var(--edge);
+    margin-top: 0.94rem; display: flex; flex-direction: column;
+  }
+  .panel .chapter .day-photo {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: clamp(110px, 31vw, 178px) auto;
+    gap: 0.67rem 0.52rem; padding: 0; min-height: 0; height: auto;
+  }
+  .panel .chapter .day-photo::before { display: none; }
+  .panel .chapter .day-photo :is(img,.art-fallback) {
+    position: static; grid-column: 1 / -1; grid-row: 1;
+    width: 100%; height: 100%; min-width: 0; object-fit: cover; z-index: auto;
+  }
+  .day2 .chapter .day-photo img { object-position: center 98%; }
+  .guide .chapter .day-photo:has(img[data-art^="scene-"]) {
+    grid-template-rows: clamp(132px,38vw,196px) auto;
+    overflow: hidden;
+  }
+  .guide .panel .chapter .day-photo img:is([data-art="scene-jeju-coast.png"],[data-art="scene-snoopy.png"]) {
+    position: absolute;
+    grid-row: 1 / 2; width: 148%; left: -24%; top: 0;
+  }
+  .guide .panel .chapter .day-photo img[data-art="scene-snoopy.png"] {
+    width: 168%; left: -34%; object-position: 50% 64%;
+  }
+  .panel .chapter .day-photo button {
+    grid-row: 2; justify-content: center; min-height: 46px;
+    font-weight: 740; font-size: 0.92rem; padding: 0.45rem 0.32rem;
+    border: 0; box-shadow: none; border-radius: 13px;
+  }
+  .panel .chapter .quick-open { margin-left: 0.75rem; background: #116657; color: #fff; }
+  .panel .chapter .postcard-launch { margin-right: 0.75rem; background: #ffedca; color: #153c44; }
+  .panel .chapter .postcard-launch .ico { color: #176351; }
+  .panel .chapter > div { padding: 0.8rem 0.94rem 0.96rem; }
+  .panel .chapter h2 { margin: 0 0 0.28rem; font-size: clamp(1.28rem, 5.8vw, 1.65rem); }
+  .panel .chapter p { font-size: 0.96rem; line-height: 1.66; text-wrap: pretty; }
+  :root .panel .pagehead.chapter .kicker {
+    max-width: calc(100% - 1.5rem); border-radius: 9px;
+    color: #ffedc8; background: #072d39ed; border: 1px solid #fffbef59;
+    padding: 0.28rem 0.56rem; letter-spacing: 0.02em;
+  }
+  @media (max-width: 365px) {
+    .panel .chapter .day-photo button { gap: 0.3rem; font-size: 0.84rem; }
+  }
+}
