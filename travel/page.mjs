@@ -78,7 +78,8 @@ function calendarPanel(t){
  <button class="guide-btn" id="calendar-all">下載行程行事曆</button></section>`:'';
 }
 function dialogues(){
-return `<dialog id="quick" aria-labelledby="quick-title"><div class="quick-head"><strong id="quick-title">家人快覽</strong><button id="quick-size" aria-pressed="false">大字</button><button data-close>關閉</button></div><div class="quick-body">
+return `<dialog id="guide-album" aria-labelledby="guide-art-title"><div class="quick-head"><strong id="guide-art-title">行程圖冊</strong><button data-close>關閉</button></div><div class="album-controls"><button id="album-prev" aria-label="前一張">←</button><select id="album-select" aria-label="圖卡日期"></select><select id="album-variant" aria-label="圖卡方案"></select><button id="album-next" aria-label="下一張">→</button></div><div id="album-panel" tabindex="0" aria-label="行程圖卡"></div><div class="album-controls"><button id="album-zoom">放大</button><button id="album-save">儲存圖卡</button></div><p id="album-status" role="status"></p></dialog>
+ <dialog id="quick" aria-labelledby="quick-title"><div class="quick-head"><strong id="quick-title">家人快覽</strong><button id="quick-size" aria-pressed="false">大字</button><button data-close>關閉</button></div><div class="quick-body">
  <div id="quick-days" role="group" aria-label="快覽日期"></div><p id="quick-date"></p><div id="quick-actions"></div>
  <ol id="quick-list"></ol><div id="quick-share"><button id="day-image">下載當日行程圖</button><button id="copy-day">複製行程</button><button id="open-day">看完整行程</button></div><small id="quick-status" role="status"></small></div></dialog>
  <dialog id="taxiCard" aria-labelledby="taxi-main"><div class="taxi-head"><select id="taxi-pick" aria-label="切換地名"></select><button data-close aria-label="關閉地名卡">${icon('close')}</button></div>
@@ -109,7 +110,7 @@ export function render(t,trips,parts){
  <div id="today-banner" class="today-banner js-only" hidden></div>
  <section class="stop-search js-only" role="search"><div class="search-line"><label for="stop-query">${search} 找行程</label>
  <input type="search" id="stop-query" autocomplete="off" placeholder="輸入天數、地名或時間" enterkeyhint="search"><button id="stop-clear" hidden>清除</button></div><p class="caption" role="status" id="stop-count"></p><ul id="stop-results"></ul></section>
- <div class="index">${overview}</div></div><aside>
+ <div class="index"><button type="button" class="album-launch js-only" data-album="0" aria-haspopup="dialog">${icon('map')} <span>全程圖冊<small>總覽、每日行程與備案</small></span>${icon('next')}</button>${overview}</div></div><aside>
  ${flightBlock(t)}
  <article id="saved" class="box js-only"><h3>${icon('star')} 我的收藏</h3><p id="empty-stars">在時間軸點「收藏」，就能從這裡回到該站。</p><div id="stars"></div></article>
  <div class="notice"><h3>${icon('info')} 看行程前</h3><p>依原行程整理，未定的站點保留時段。地圖需連網，營業時間與場次請再確認。</p></div></aside></div></section>

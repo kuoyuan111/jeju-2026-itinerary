@@ -1,7 +1,7 @@
 import {journeyEngine} from './engine.mjs';
 import {routeTools} from './maps.mjs';
 import {macaoRoutes} from './macao.mjs';
-import {safe} from './common.mjs';
+import {safe,escapeText} from './common.mjs';
 import {validate} from './schema.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +29,8 @@ function macao(trips,trip){
     ...parts.map(s=>read('macao-2027/runtime/'+s+'.js')),
     '})();'
   ].join('\n');
-  const tokens={runtime,skin:skin+'\n'+switchStyle,icons:symbols,skyline:sky,switch:switchLink,picker:picker(trips,trip.id)};
+  const album=trip.gallery.map(card=>`<img data-card="${card.key}" data-title="${escapeText(card.title)}" alt="${escapeText(card.alt)}" src="${image(card.image)}">`).join('\n');
+  const tokens={album,runtime,skin:skin+'\n'+switchStyle,icons:symbols,skyline:sky,switch:switchLink,picker:picker(trips,trip.id)};
   return source.replace(/{{route:([a-z0-9-]+)}}/g,(_,k)=>{if(!route[k])throw Error('缺行程 '+k);return route[k]}).replace(/{{(?:image:([\w.-]+)|(\w+))}}/g,(m,asset,tag)=>{
     if(asset)return image(asset);
     if(!Object.hasOwn(tokens,tag))throw Error('未知的版型欄位 '+tag);

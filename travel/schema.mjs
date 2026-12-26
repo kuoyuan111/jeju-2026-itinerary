@@ -20,6 +20,7 @@ export const schema = {
     nights:{type:'integer',minimum:0,maximum:90}, cover:file, art:{enum:['island','generic']}, hotel:id,
     plans:list(object({id,name:text(50),choices:{type:'object',propertyNames:id,additionalProperties:id}},['id','name','choices']),1,24),
     map:{enum:['naver','google']}, places:{type:'object',propertyNames:id,additionalProperties:ref('place')},
+    gallery:list(object({key:id,image:file,title:text(100),alt:text(360)},['key','image','title','alt']),0,250),
     reminders:list(text(96)), rain:text(240), notes:list(object({title:text(48),items:list(text(200),1)},['title','items'])),
     foods:list(object({name:text(48),image:file},['name'])), days:list(ref('day'),1,90)
   },['schemaVersion','id','destination','code','title','subtitle','intro','travelMode','zone','localTime','currency','homeCurrency','start','nights','places','days']),
@@ -72,6 +73,13 @@ export function validate(t){
   const validFees=fees=>{for(const fee of fees||[])if(fee.amount[0]>fee.amount[1])throw Error('金額範圍顛倒 '+fee.label)};
   for(const p of Object.values(t.places))validFees(p.fees);
   for(const p of Object.values(t.places))if((p.lat==null)!==(p.lng==null))throw Error('座標需成對');
+  if(new Set((t.gallery||[]).map(g=>g.key)).size!==(t.gallery?.length||0))throw Error('圖卡識別碼重複');
+  const cards=new Set(['overview']);
+  t.days.forEach((d,i)=>{
+    cards.add('day-'+(i+1));
+    for(const a of d.alternatives||[])cards.add('day-'+(i+1)+'-'+a.id);
+  });
+  for(const g of t.gallery||[])if(!cards.has(g.key))throw Error('圖卡對應不到行程 '+g.key);
   const names=new Set();
   for (const plan of t.plans||[]) {
     if(names.has(plan.id))throw Error('重複方案 '+plan.id);

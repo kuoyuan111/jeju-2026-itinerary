@@ -2,7 +2,11 @@
 const album=id('postcards'),frame=id('poster-frame'),art=id('poster-image');
 const enlarge=id('poster-size'),download=id('poster-save'),tabs=all('#postcards [data-page]');
 const picker=id('poster-variant');
-const albumOptions={3:['regular','early','dual'],4:['regular','science','dual']};
+const albumOptions={};
+for(const card of trip.gallery){
+ const [,day,variant]=card.key.match(/^day-([0-9]+)-(.+)$/)||[];
+ if(day)(albumOptions[day]??=['regular']).push(variant);
+}
 let pageNumber=0,albumPlan,swipe;
 function setArtZoom(large,point){
  const bounds=art.getBoundingClientRect();
@@ -44,7 +48,7 @@ function cardsReady(){
   notify('圖卡正在載入，請稍候再試。');
   return false;
  }
- if(id('poster-files')?.content.querySelectorAll('img[data-card]').length!==10){
+ if(id('poster-files')?.content.querySelectorAll('img[data-card]').length!==trip.gallery.length){
   notify('圖卡載入不完整，請重新整理或重新下載行程。');
   return false;
  }

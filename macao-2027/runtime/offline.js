@@ -21,8 +21,8 @@ async function checkOffline(){
     if(manual===true){
      const html=await hits[0].text();
      const count=(html.match(/<img\s+data-card="[^"]+"/g)||[]).length;
-     if(count!==10||!html.trimEnd().endsWith('</html>'))status='圖冊不完整，請連網更新';
-     else notify('離線版已確認 · 行程、10 張圖卡、圖示與應用程式資訊');
+     if(count!==trip.gallery.length||!html.trimEnd().endsWith('</html>'))status='圖冊不完整，請連網更新';
+     else notify('離線版已確認 · 行程、'+trip.gallery.length+' 張圖卡、圖示與應用程式資訊');
     }
    }
   }catch{status=fallback}

@@ -15,7 +15,7 @@ for(const [i,day] of t.days.entries()){
   const copy=$$('.overview-copy')[i];copy.querySelector('h3').textContent=day.title;copy.querySelector('p').textContent=day.summary;
  }
 }
-for(const a of $$('a[href^="#"]'))a.hash=a.hash.split('~')[0]+suffix;
+for(const a of $$('a[href^="#"]'))a.setAttribute('href',a.hash.split('~')[0]+suffix);
 for(const b of $$('[data-plan]')){
  b.setAttribute('aria-pressed',b.dataset.plan===selected.plan.id);
  b.onclick=()=>{location.hash=(location.hash.split('~')[0]||'#home')+(b.dataset.plan==='regular'?'':'~'+b.dataset.plan)};
@@ -224,8 +224,8 @@ meetSel.onchange=()=>{const stop=days[mi].stops[Number(meetSel.value)];meetAt.va
 meetAt.oninput=note.oninput=paintMeet;
 for(const b of $$('[data-meet]'))b.onclick=()=>meeting(Number(b.dataset.meet)-1);
 id('meet-copy').onclick=()=>copy(meetingLines().join('\n'),id('meet-status'));
-/* Export a clean text layout, independent of browser zoom or user-entered notes. */
-function png(i,meet=false){
+/* Only this explicit meeting export includes the note entered in its preview. */
+function meetingPng(i){
  const cvs=el('canvas');cvs.width=1080;const ctx=cvs.getContext('2d'), blocks=[];
  let y=136;
  function add(text,size,weight,color,space=18){
@@ -237,23 +237,19 @@ function png(i,meet=false){
   }
   blocks.push({part,font,color,y});y+=size*1.4+space;
  }
- if(meet){
-  const [date,time,name,extra]=meetingLines();add(date,42,650,'#164542');add(time,94,800,'#12685e');add(name,57,760,'#153944');
-  if(extra)add(extra,46,550,'#3e5c62');
- }else{
-  add(label(days[i],i),50,750,'#163942',35);
-  days[i].stops.forEach(s=>{add(fullTime(s),34,700,'#11685e',1);add(title(s),41,650,'#1a3941',23)});
- }
+ const [date,time,name,extra]=meetingLines();add(date,42,650,'#164542');add(time,94,800,'#12685e');add(name,57,760,'#153944');
+ if(extra)add(extra,46,550,'#3e5c62');
  cvs.height=Math.ceil(y+32);
  if(cvs.height>16000){toast('行程太長，請改用列印。');return}
  ctx.fillStyle='#fbfbf5';ctx.fillRect(0,0,1080,cvs.height);
  ctx.fillStyle='#0c3d46';ctx.fillRect(0,0,1080,105);ctx.textBaseline='top';ctx.font='700 36px system-ui';ctx.fillStyle='#ffda94';
- ctx.fillText(t.code+'  /  '+days[i].date+'     '+(meet?'集合卡':'每日行程'),60,28);
+ ctx.fillText(t.code+'  /  '+days[i].date+'     集合卡',60,28);
  for(const b of blocks){ctx.font=b.font;ctx.fillStyle=b.color;ctx.fillText(b.part,60,b.y)}
- cvs.toBlob(blob=>{if(blob)saveFile(blob,t.id+'-d'+(i+1)+(meet?'-meet':'')+'.png');else toast('圖片無法匯出')},'image/png');
+ cvs.toBlob(blob=>{if(blob)saveFile(blob,t.id+'-d'+(i+1)+'-meet.png');else toast('圖片無法匯出')},'image/png');
 }
-for(const b of $$('[data-png]'))b.onclick=()=>png(Number(b.dataset.png)-1);
-id('day-image').onclick=()=>png(qi);id('meet-save').onclick=()=>png(mi,true);
+const dayPng=setupAlbum({t:source,days,art,engine,selected,signal,el,fullTime,title,toast});
+for(const b of $$('[data-png]'))b.onclick=()=>dayPng(Number(b.dataset.png)-1);
+id('day-image').onclick=()=>dayPng(qi);id('meet-save').onclick=()=>meetingPng(mi);
 const alarm=id('extra-alarm');
 if(alarm){
  alarm.value=get('alarm','');
@@ -261,7 +257,7 @@ if(alarm){
  id('calendar-all').onclick=()=>downloadCalendar(false);
 }
 function downloadCalendar(flightsOnly){
- const data=engine.calendar(t,selected.plan.id,alarm?.value,flightsOnly);
+ const data=engine.calendar(source,selected.plan.id,alarm?.value,flightsOnly);
  if(!data.includes('BEGIN:VEVENT')){toast('這個方案沒有已排定的活動。');return}
  saveFile(new Blob([data],{type:'text/calendar;charset=utf-8'}),t.id+'-'+(flightsOnly?'flights':selected.plan.id)+'.ics');
 }

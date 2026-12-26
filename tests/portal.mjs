@@ -26,6 +26,7 @@ const bad=[
  t=>t.zone='No/Zone',
  t=>t.currency='AAA',
  t=>t.days[0].stops[0].html='<b>test</b>',
+ t=>t.gallery=[{key:'day-999',title:'錯誤',alt:'錯誤',image:'no.jpg'}],
  t=>t.id='../other'
 ];
 for(const mutate of bad){const trip=structuredClone(fixture);mutate(trip);assert.throws(()=>validate(trip))}
@@ -96,6 +97,26 @@ try{
  assert.equal(await page.locator('.overview').count(),8);
  assert.equal(await page.locator('#d6 .when').filter({hasText:/\d\d:\d\d/}).count(),0);
  assert.match(await txt('#d8 .stop:last-child'),/7\/12 00:15/);
+ await click('[data-album]');await loc('#album-panel img').waitFor();
+ assert.equal(await page.locator('#album-select option').count(),9);
+ await page.selectOption('#album-select','4');await loc('#album-panel img').waitFor();
+ const regularCard=await loc('#album-panel img').getAttribute('alt');
+ assert.match(regularCard,/牛島/);
+ await page.selectOption('#album-variant','rain');await loc('#album-panel img').waitFor();
+ assert.notEqual(await loc('#album-panel img').getAttribute('alt'),regularCard);
+ await click('#album-zoom');assert.equal(await txt('#album-zoom'),'縮小');
+ assert.equal((await download('#album-save')).readUInt32BE(16),1080);
+ await click('#album-next');assert.equal(await loc('#album-select').inputValue(),'5');
+ await click('#guide-album [data-close]');await selected('**/jeju-2026/index.html#home');
+ assert.equal(await page.locator('.trip-day .stop').count(),45);
+ await click('[data-plan="rain"]');await selected('**/index.html#home~rain');
+ assert.equal(await loc('.nav a[aria-current]').getAttribute('href'),'#home~rain');
+ await click('[data-album]');await page.selectOption('#album-select','4');await loc('#album-panel img').waitFor();
+ assert.notEqual(await loc('#album-panel img').getAttribute('alt'),regularCard);
+ await page.selectOption('#album-variant','regular');await loc('#album-panel img').waitFor();
+ assert.equal(await loc('#album-panel img').getAttribute('alt'),regularCard);
+ await click('#guide-album [data-close]');await selected('**/jeju-2026/index.html#home~rain');
+ await click('[data-plan="regular"]');await selected('**/index.html#home');
  await fill('#stop-query','D4 牛島');assert.ok((await page.locator('#stop-results li').count())>=2);
  await click('#stop-results li button');await selected('**/index.html#d4');
  await click('#d4 [data-jump="places"]');

@@ -1,3 +1,4 @@
+import {setupAlbum} from './album.mjs';
 import {attachLedger} from './ledger.mjs';
 import {attachMaps,routeTools} from './maps.mjs';
 import {attachTimeline} from './timeline.mjs';
@@ -39,10 +40,10 @@ export function generatePages(input,dir,extras={}){
   if(extras.decorate)extras.decorate(trips,pages);
   const style=skin.replaceAll('content:"MOP"','content:""').replaceAll('content:"約 NT$"','content:""')+'\n'+switchStyle+'\n'+file('trip.css');
   for(const t of incoming){
-    const names=new Set([t.cover,...t.days.map(d=>d.image),...(t.foods||[]).map(f=>f.image)].filter(Boolean));
+    const names=new Set([t.cover,...(t.gallery||[]).map(g=>g.image),...t.days.map(d=>d.image),...(t.foods||[]).map(f=>f.image)].filter(Boolean));
     const images=Object.fromEntries([...names].map(n=>[n,dataURL(t,n)]));
     const art=t.art==='island'?file('island.svg'):'<span class="travel-mark" aria-hidden="true">'+t.code+'</span>';
-    pages.set(t.id+'/index.html',render(t,trips,{symbols,style,script:'{'+'const engine=('+journeyEngine.toString()+')();\n'+storageNamespace.toString()+'\n'+attachTimeline.toString()+'\n'+attachLedger.toString()+'\n'+routeTools.toString()+'\n'+attachMaps.toString()+'\n'+file('client.js')+'\n}',art,images}));
+    pages.set(t.id+'/index.html',render(t,trips,{symbols,style,script:'{'+'const engine=('+journeyEngine.toString()+')();\n'+storageNamespace.toString()+'\n'+attachTimeline.toString()+'\n'+attachLedger.toString()+'\n'+setupAlbum.toString()+'\n'+routeTools.toString()+'\n'+attachMaps.toString()+'\n'+file('client.js')+'\n}',art,images}));
   }
   for(const [name,page] of pages){
     const output=path.join(dir,name);
