@@ -774,6 +774,9 @@ a.loc:hover{transform:scale(1.15)}
 .record-progress progress{display:block;width:100%;height:.6rem;accent-color:#177166}
 @media screen{.stop[data-finished] .clock-edit b::before{content:'✓ '}}
 @media print{.record-progress{display:none!important}}
+.delay-tip:not(:empty){padding:.7rem .85rem;background:var(--sky);border-left:4px solid #d79441;border-radius:9px;font-size:.86rem}
+.delay-tip button{display:block;text-align:left;font-weight:650;min-height:44px;text-decoration:underline;text-underline-offset:.2rem}
+@media print{.delay-tip{display:none!important}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -2608,10 +2611,38 @@ function setupDayClock(schedule,number){
  dwellState=loadDwell();
  dwellStartInput.value=dwellState.start;
  dwellLimitSelect.value=String(dwellState.limit);
+ const delayTip=doc.createElement('div');
+ delayTip.className='delay-tip js-only';
+ function showDelay(last,minutes){
+  delayTip.replaceChildren();
+  if(minutes<30)return;
+  const upcoming=rows.slice(Math.ceil(last/2));
+  if(!upcoming.length)return;
+  const options={
+   d2:[['官也街','縮短逛街時間'],['摩天輪','先確認是否已購票，未購票可略過'],['永利皇宮','可省下等候表演的時間']],
+   d3:[['安德魯','可略過排隊，優先前往 teamLab']],
+   d4:[['瑪嘉烈','可略過排隊'],['大三巴','縮短拍照停留'],['漁人碼頭','可略過拍照，另確認回程上車處']]
+  };
+  const choices=(options[day]||[]).flatMap(([name,tip])=>{
+   const row=upcoming.find(r=>r.name.includes(name)&&!r.slot&&!r.until&&!r.journey);
+   return row?[{row,tip}]:[];
+  });
+  if(!choices.length)return;
+  const title=doc.createElement('strong');
+  title.textContent='最近紀錄晚 '+minutes+' 分鐘 · 可調整的停留';
+  delayTip.append(title);
+  for(const {row,tip} of choices.slice(0,minutes>=60?2:1)){
+   const link=doc.createElement('button');link.type='button';
+   link.textContent=row.name+' · '+tip+' →';
+   link.onclick=()=>goToStop(row.button.closest('.stop'));
+   delayTip.append(link);
+  }
+  delayTip.append('點站名查看。原時間表不變，請先核對預約和回程。');
+ }
  const completion=doc.createElement('div');
  completion.className='record-progress js-only';
  completion.setAttribute('role','status');
- schedule.querySelector('.schedHead').after(bar,completion,dwellEl,makeKit(day,schedule));
+ schedule.querySelector('.schedHead').after(bar,completion,delayTip,dwellEl,makeKit(day,schedule));
  bindNow(bar);
  dwellEl.querySelector('.dwell-now').onclick=()=>{dwellStartInput.value=macaoNow();dwellStartInput.focus()};
  const applyDwell=()=>{
@@ -2810,10 +2841,12 @@ function setupDayClock(schedule,number){
   });
   report.replaceChildren();
   summary.textContent='';
+  delayTip.replaceChildren();
   if(stamps.length){
    const last=Number(stamps[stamps.length-1]);
    const point=last===0?null:rows[Math.floor((last-1)/2)];
    const difference=actual[last]-(point?(last%2?point.from:point.to):base);
+   showDelay(last,difference);
    const offset=difference===0?'準時':(difference>0?'晚 ':'早 ')+Math.abs(difference)+' 分鐘';
    const label=last===departKey?caption:point.name+' · '+point.labels[last%2?0:1];
    const latest=label+' '+tripTime(actual[last])+'（'+offset+'）';
@@ -2841,7 +2874,7 @@ function setupDayClock(schedule,number){
  paint();
 }
 function clearPersonalTimes(root){
- root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel,.ics-setting,.day-kit,.record-progress').forEach(e=>e.remove());
+ root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel,.ics-setting,.day-kit,.record-progress,.delay-tip').forEach(e=>e.remove());
  root.querySelectorAll('.stop').forEach(e=>{e.classList.remove('is-now','is-next');e.removeAttribute('data-live');e.removeAttribute('data-finished')});
  root.querySelectorAll('.when[data-original]').forEach(el=>el.replaceWith(originalTimes[el.dataset.original].cloneNode(true)));
 }

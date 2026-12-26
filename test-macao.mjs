@@ -602,6 +602,18 @@ try {
     assert.equal(await schedule.locator('.stop[data-finished]').count(), 1);
     await restore();
     assert.equal(await schedule.locator('.stop[data-finished],progress').count(), 0);
+    await depart('10:39');
+    const advice = schedule.locator('.delay-tip button');
+    assert.equal(await advice.count(), 0);
+    await depart('10:40');
+    assert.equal(await advice.count(), 1);
+    await depart('11:10');
+    assert.equal(await advice.count(), 2);
+    await advice.first().click();
+    assert.match(await page.locator('.stop:focus h4').innerText(), /官也街/);
+    assert.equal(await timing.locator('input').inputValue(), '11:10');
+    await restore();
+    assert.equal(await advice.count(), 0);
     console.log('Travel day tools passed');
   }
 
