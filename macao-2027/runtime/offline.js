@@ -3,7 +3,7 @@ async function checkOffline(){
  const label=id('offline-status');
  const worker=navigator.serviceWorker;
  id('offline-check').onclick=()=>notify(label.textContent);
- if(location.protocol==='file:'){label.textContent='本機檔案';return}
+ if(doc.body.dataset.shared||location.protocol==='file:'){label.textContent='本機檔案';return}
  if(!worker||!(hosted||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   label.textContent='此環境無法離線重開';return;
  }

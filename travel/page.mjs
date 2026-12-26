@@ -78,7 +78,10 @@ function calendarPanel(t){
  <button class="guide-btn" id="calendar-all">下載行程行事曆</button></section>`:'';
 }
 function dialogues(){
-return `<dialog id="guide-album" aria-labelledby="guide-art-title"><div class="quick-head"><strong id="guide-art-title">行程圖冊</strong><button data-close>關閉</button></div><div class="album-controls"><button id="album-prev" aria-label="前一張">←</button><select id="album-select" aria-label="圖卡日期"></select><select id="album-variant" aria-label="圖卡方案"></select><button id="album-next" aria-label="下一張">→</button></div><div id="album-panel" tabindex="0" aria-label="行程圖卡"></div><div class="album-controls"><button id="album-zoom">放大</button><button id="album-save">儲存圖卡</button></div><p id="album-status" role="status"></p></dialog>
+return `<dialog id="guide-share" aria-labelledby="guide-share-heading"><div class="quick-head"><strong id="guide-share-heading">分享行程</strong><button data-close>關閉</button></div>
+ <p>分享版含這趟旅程的原訂行程、日期與方案。訂位備忘、花費、日記、個人計時及實際時間都會留在這台裝置。</p>
+ <div id="guide-links"></div><p role="status" id="guide-share-status"></p></dialog>
+ <dialog id="guide-album" aria-labelledby="guide-art-title"><div class="quick-head"><strong id="guide-art-title">行程圖冊</strong><button data-close>關閉</button></div><div class="album-controls"><button id="album-prev" aria-label="前一張">←</button><select id="album-select" aria-label="圖卡日期"></select><select id="album-variant" aria-label="圖卡方案"></select><button id="album-next" aria-label="下一張">→</button></div><div id="album-panel" tabindex="0" aria-label="行程圖卡"></div><div class="album-controls"><button id="album-zoom">放大</button><button id="album-save">儲存圖卡</button></div><p id="album-status" role="status"></p></dialog>
  <dialog id="quick" aria-labelledby="quick-title"><div class="quick-head"><strong id="quick-title">家人快覽</strong><button id="quick-size" aria-pressed="false">大字</button><button data-close>關閉</button></div><div class="quick-body">
  <div id="quick-days" role="group" aria-label="快覽日期"></div><p id="quick-date"></p><div id="quick-actions"></div>
  <ol id="quick-list"></ol><div id="quick-share"><button id="day-image">下載當日行程圖</button><button id="copy-day">複製行程</button><button id="open-day">看完整行程</button></div><small id="quick-status" role="status"></small></div></dialog>
@@ -98,7 +101,7 @@ export function render(t,trips,parts){
   <h1>${e(t.title)}</h1><p>${e(t.subtitle)}</p>
   <div id="countdown"><span>旅程共</span><b>${t.count}</b>天 ${t.nights} 夜</div></div>${art}</div>
   <div class="wrap tools js-only"><div class="release"><strong>${e(t.travelMode)}</strong><span id="offline-status">內附離線行程</span><a href="../index.html">旅程首頁 ↗</a></div>
-  <div class="actions"><button id="calcBtn" data-spend="0">${icon('coin')} 換算</button><button id="themeBtn" aria-pressed="false">${icon('moon')} <span>深色</span></button><button id="larger" aria-pressed="false">${icon('size')} 大字</button><button id="print">${icon('print')} 列印</button></div></div>
+  <div class="actions"><button id="calcBtn" data-spend="0">${icon('coin')} 換算</button><button id="themeBtn" aria-pressed="false">${icon('moon')} <span>深色</span></button><button id="larger" aria-pressed="false">${icon('size')} 大字</button><button id="guide-share-open" aria-haspopup="dialog">${icon('share')} 分享</button><button id="print">${icon('print')} 列印</button></div></div>
  </header>
  <nav class="nav" aria-label="行程目錄"><div class="wrap navrow">
   <div style="--date-columns:${Math.ceil(days.length/2)}" class="dates ${days.length>5&&days.length<=10?'two-dates':''}">${link('home','總覽','map')}${tabs}</div>

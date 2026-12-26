@@ -2,6 +2,11 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)), id=k=>document.getElementById(k);
 const source=JSON.parse(id('trip-data').textContent), art=JSON.parse(id('art-data').textContent);
+const sharePage=captureGuide();
+if(!location.hash&&document.body.dataset.shared&&document.body.dataset.open){
+ const start='#'+document.body.dataset.open;
+ try{history.replaceState(null,'',start)}catch{location.replace(start)}
+}
 const loader=routeTools(document);
 const pristine=$('main').cloneNode(true);
 function mount(){
@@ -21,7 +26,7 @@ for(const b of $$('[data-plan]')){
  b.onclick=()=>{location.hash=(location.hash.split('~')[0]||'#home')+(b.dataset.plan==='regular'?'':'~'+b.dataset.plan)};
 }
 
-const {days}=t, root=document.documentElement, prefix=storageNamespace(t.id);
+const {days}=t, root=document.documentElement, prefix=storageNamespace(t.id)+(document.body.dataset.shared?'shared:':'');
 const fmt=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2}), dayText=d=>+d.slice(5,7)+'/'+(+d.slice(8,10));
 const label=(d,i)=>'Day '+(i+1)+' · '+dayText(d.date)+' · '+d.title;
 const clock=s=>s.flight?s.flight.start.slice(11,16):s.at?s.at+(s.by?' 前':''):s.slot;
@@ -205,6 +210,7 @@ for(const b of $$('[data-quick]'))b.onclick=()=>quick(Number(b.dataset.quick)?Nu
 id('quick-size').onclick=()=>id('quick-size').setAttribute('aria-pressed',id('quick').classList.toggle('enlarged'));
 id('open-day').onclick=()=>go('d'+(qi+1));
 const dayLines=i=>[label(days[i],i),...days[i].stops.map(s=>fullTime(s)+'  '+title(s))];
+id('guide-share-open').onclick=()=>shareOptions({t,active,days,dayLines,copy,el,button,saveFile,sharePage,suffix});
 id('copy-day').onclick=()=>copy(dayLines(qi).join('\n'),id('quick-status'));
 attachMaps({t,days,el,button,place,signal,loader});
 let mi=0;const meetSel=id('meet-stop'),meetAt=id('meet-time'),note=id('meet-note');

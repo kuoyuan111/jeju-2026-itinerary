@@ -171,6 +171,23 @@ try{
  await Promise.all([page.waitForEvent('load'),click('#restore-file')]);await draw();
  assert.equal(await loc('[data-booking="lodging"]').inputValue(),'JEJU_PRIVATE_住宿');
  assert.equal(await loc('#d4 .journal textarea').inputValue(),'PRIVATE_DIARY');
+ await click('.nav a[href="#home"]');await click('[data-plan="rain"]');await selected('**/index.html#home~rain');
+ await click('.nav a[href="#d4~rain"]');await selected('**/index.html#d4~rain');
+ await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}}));
+ await click('#guide-share-open');await click('#share-text');
+ const sharedText=await page.evaluate(()=>window.copied);
+ assert.match(sharedText,/Day 4/);assert.doesNotMatch(sharedText,/PRIVATE_|JEJU_TEST|MAC_TEST/);
+ const html=await download('#share-file');
+ assert.doesNotMatch(html.toString('utf8'),/PRIVATE_|JEJU_TEST|MAC_TEST|REPLACEMENT|id="travel-picker"|macao-2027/);
+ const sharedFile=path.join(stage,'shared.html');fs.writeFileSync(sharedFile,html);
+ await visit(pathToFileURL(sharedFile).href);
+ await selected('**/shared.html#d4~rain');
+ assert.equal(await loc('[data-booking="lodging"]').inputValue(),'');
+ assert.equal(await loc('#d4 .journal textarea').inputValue(),'');
+ assert.equal(await txt('#ledger'),'');
+ assert.equal(await page.locator('.travel-switch').count(),0);
+ assert.equal(await page.locator('#d4 .stop').count(),fixture.days[3].alternatives[0].stops.length);
+ console.log('Shared text and HTML are clean. Downloaded HTML reopened the selected alternate plan.');
  console.log('Private backup, trip detection, preview, restore and retained diary passed.');
  console.log('Same-origin state, local ledger, checklist, journal, search, offline names, both PNGs, print privacy and flight times passed.');
  await page.route('https://api.open-meteo.com/**',route=>{

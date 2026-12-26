@@ -154,3 +154,6 @@
 #bookings>*,#bookings details>*{margin-block:.55rem}#bookings details label{display:block}
 #backup-file,#backup-code{display:block;font:inherit;width:100%;min-width:0;max-width:100%;padding:.6rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
 @media print{#bookings{display:none!important}}
+
+#guide-share{border:0;border-radius:18px;max-width:min(92vw,26rem);padding:1.2rem;background:var(--paper);color:var(--ink)}
+#guide-share p{line-height:1.65;margin:.8rem 0}#guide-links{display:grid;gap:.68rem}

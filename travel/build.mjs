@@ -1,3 +1,4 @@
+import {captureGuide} from './sharing.mjs';
 import {forecastTools,showForecast} from './conditions.mjs';
 import {journeyEngine} from './engine.mjs';
 import {routeTools} from './maps.mjs';
@@ -23,9 +24,9 @@ function macao(trips,trip){
   const route=macaoRoutes(trip,JSON.parse(read('macao-2027/details.json')));
   const runtime=[
     "(function(){'use strict';", 'const engine=('+journeyEngine.toString()+')();\n'+storageNamespace.toString(),
-    routeTools.toString(),forecastTools.toString(),showForecast.toString(),
+    routeTools.toString(),captureGuide.toString(),forecastTools.toString(),showForecast.toString(),
     'const trip='+safe(trip)+';',
-    'const bucket=storageNamespace("macao-2027",'+JSON.stringify(macaoLegacy)+');',
+    'const bucket=document.body.dataset.shared?storageNamespace(trip.id)+"shared:":storageNamespace(trip.id,'+JSON.stringify(macaoLegacy)+');',
     'if(bucket===null)document.addEventListener("DOMContentLoaded",()=>notify("本機記錄無法移轉，請先將舊資料備份。"));',
     ...parts.map(s=>read('macao-2027/runtime/'+s+'.js')),
     '})();'
