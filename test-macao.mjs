@@ -756,6 +756,18 @@ try {
         const txt=(await download('#recap-save')).toString();
         assert.match(txt,/2027 澳門五天四夜/);assert.doesNotMatch(txt,/BOOKING-NOT-FOR-RECAP/);
       },
+      async function run28() {
+        await open();
+        const star=page.locator('#d2 .is-now .save-place');
+        if(await star.getAttribute('aria-pressed')!=='true')await star.click();
+        await open('prep');page.once('dialog',d=>d.accept());
+        const code=(await download('#vault-download')).toString();
+        assert.ok(JSON.parse(Buffer.from(code,'base64')).stars.some(key=>key.includes('熊貓')));
+        await open();await star.click();
+        await open('prep');await page.click('#vault-import-toggle');await page.fill('#vault-import-text',code);
+        page.once('dialog',d=>d.accept());await page.click('#vault-import-apply');
+        await open();assert.equal(await star.getAttribute('aria-pressed'),'true');
+      },
     ];
     for (const run of cases) {
       await run();
