@@ -716,6 +716,14 @@ try {
         await page.click('#spending button:nth-child(4)');
         assert.equal(await page.inputValue('#cash-filter'),'D4');
       },
+      async function run23() {
+        await open('rides');await page.selectOption('#cash-filter','D4');
+        await page.fill('#cash-form [name=item]','=1+1,"票"');await page.fill('#cash-form [name=amt]','45.25');
+        await page.click('#cash-form [type=submit]');
+        const csv=(await download('#cash-csv')).toString();
+        assert.ok(csv.startsWith('\ufeff'));assert.ok(csv.includes('2027-02-01'));
+        assert.ok(csv.includes("'=1+1,"));assert.ok(csv.includes('""票""'));
+      },
     ];
     for (const run of cases) {
       await run();
