@@ -814,6 +814,15 @@ a.loc:hover{transform:scale(1.15)}
 #quick-list .quick-live{border-left:5px solid #d99032;background:var(--sky)}
 #quick-list button+button{background:var(--sky);font-size:.9rem;flex:none}
 #quick-deadline:not(:empty){border-left:4px solid #cf8836;padding:.45rem .7rem;margin-bottom:.8rem;font-weight:700;background:var(--sky)}
+#meeting{width:min(510px,96%);color:var(--ink);background:var(--cream)}
+#meeting select,#meeting input{display:block;min-height:46px;width:100%;font:inherit;border:1px solid #87a79e;border-radius:8px;background:var(--cream);color:var(--ink);padding:.45rem}
+#meeting button{min-height:44px;padding:.5rem .85rem;font-weight:700;border-radius:10px}
+#meet-card{margin:1rem 0;padding:1.4rem .8rem;text-align:center;color:white;background:#113e47;border-radius:16px;overflow-wrap:anywhere}
+#meet-card strong{display:block;color:#ffda94;font-size:clamp(2.1rem,11vw,3.5rem);font-variant-numeric:tabular-nums}
+#meet-card div{font-size:1.65rem;font-weight:750;text-wrap:balance}
+#meet-tools{display:flex;flex-wrap:wrap;gap:.5rem}
+#meet-tools button{background:var(--sky)}
+@media print{#meeting[open]{display:none!important}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -1594,6 +1603,14 @@ a.loc:hover{transform:scale(1.15)}
    </div>
   </details>
  </template>
+ <dialog id="meeting" aria-labelledby="meeting-title">
+  <div class="quick-head"><strong id="meeting-title">集合卡</strong><button type="button" id="meet-close">關閉</button></div>
+  <div class="quick-body">
+   <label>集合站點<select id="meet-stop"></select></label>
+   <div id="meet-card" aria-live="polite"></div>
+   <div id="meet-tools"></div>
+  </div>
+ </dialog>
  <dialog id="quick" aria-labelledby="quick-title">
   <div class="quick-head"><strong id="quick-title">家人快覽</strong><button type="button" id="quick-close">關閉</button></div>
   <div class="quick-body">
@@ -2998,7 +3015,7 @@ function makeFile(){
  const root=doc.documentElement.cloneNode(true);
  clearPersonalTimes(root);
  root.querySelectorAll('.quick-open').forEach(el=>el.remove());
- root.querySelectorAll('#quick-deadline,#quick-days,#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
+ root.querySelectorAll('#meet-stop,#meet-card,#quick-deadline,#quick-days,#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
  root.className='';root.removeAttribute('data-theme');root.querySelector('body').dataset.open=hashFor(dest,plan).slice(1);root.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));
  root.querySelectorAll('[data-vault]').forEach(el=>{el.value='';el.removeAttribute('value');el.textContent=''});
  if(root.querySelector('#vault-status'))root.querySelector('#vault-status').textContent='輸入後自動存於本機瀏覽器。';
@@ -3557,6 +3574,7 @@ function drawQuick(){
  }
  id('quick-date').textContent=tripDayNames[quickDay]+' · '+planNames[plan];
  quickList.replaceChildren();quickActions.replaceChildren(control('回飯店',()=>showTaxiCard('hotel')));
+ quickActions.append(control('集合卡',openMeeting));
  quickActions.append(control('當日地圖',()=>{
   quick.close();
   goToStop(id(quickDay).querySelector('.route-map'));
@@ -3603,6 +3621,22 @@ function updateDeadline(rows){
   break;
  }
 }
+const meeting=id('meeting'),meetStop=id('meet-stop'),meetCard=id('meet-card');
+function openMeeting(){
+ const rows=quickRows();
+ meetStop.replaceChildren(...rows.map((row,i)=>new Option(row.time+' '+row.name,String(i))));
+ const current=rows.findIndex(r=>r.stop.dataset.live);
+ meetStop.selectedIndex=Math.max(0,current);
+ setMeeting();meeting.showModal();
+}
+function setMeeting(){
+ const row=quickRows()[meetStop.selectedIndex];
+ const when=doc.createElement('strong'),where=doc.createElement('div');
+ when.textContent=row.time;where.textContent=row.name;
+ meetCard.replaceChildren(dayDates[quickDay]+' · 澳門／台灣時間集合',when,where);
+}
+meetStop.onchange=setMeeting;
+id('meet-close').onclick=()=>meeting.close();
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){

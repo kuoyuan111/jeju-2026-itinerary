@@ -613,6 +613,12 @@ try {
         await page.click('#quick-days button:first-child');
         assert.equal(await page.innerText('#quick-deadline'),'');
       },
+      async function run07() {
+        await open();await quick();await page.getByRole('button',{name:'集合卡'}).click();
+        assert.match(await page.innerText('#meet-card'),/熊貓館/);
+        await page.selectOption('#meet-stop','2');
+        assert.match(await page.innerText('#meet-card'),/喜蓮/);
+      },
     ];
     for (const run of cases) {
       await run();
