@@ -683,6 +683,13 @@ try {
         assert.equal(await star.getAttribute('aria-pressed'),'true');
         await star.click();assert.equal(await star.getAttribute('aria-pressed'),'false');
       },
+      async function run18() {
+        await open('d3~dual');
+        await page.locator('#d3 .stop:visible').filter({hasText:'360° 旋轉餐廳'}).first().locator('.save-place').click();
+        await open('home~dual');await page.click('#favorite-list summary');
+        await page.locator('#favorite-list button').filter({hasText:'旋轉餐廳'}).click();
+        await page.waitForSelector('#d3 .stop:focus');
+      },
     ];
     for (const run of cases) {
       await run();

@@ -842,6 +842,10 @@ a.loc:hover{transform:scale(1.15)}
 .save-place{min-height:44px;padding:.35rem .55rem;font-weight:700;font-size:.9rem;color:var(--ink)}
 .save-place[aria-pressed=true]{background:#ffdf9b;color:#503412;border-radius:9px}
 @media print{.save-place{display:none!important}}
+#favorite-list{background:var(--sky);padding:.15rem .9rem;border-radius:12px}
+#favorite-list summary,#favorite-list button{min-height:44px;font-weight:700}
+#favorite-list button{display:block;text-align:left;border-top:1px solid var(--line);width:100%}
+@media print{#favorite-list{display:none!important}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -2226,6 +2230,7 @@ function mark(){
   }
  });
  refreshTrip();
+ renderFavorites();
  updateResume();
  findStops();
  if(typeof updateLiveTrip==='function')updateLiveTrip();
@@ -3051,7 +3056,7 @@ function makeFile(){
  root.querySelectorAll('#quick-share button:not(#day-image)').forEach(el=>el.remove());
  root.querySelector('#quick-booking').removeAttribute('open');
  root.querySelector('#quick-booking div').replaceChildren();
- root.querySelectorAll('.save-place').forEach(el=>el.remove());
+ root.querySelectorAll('.save-place,#favorite-list').forEach(el=>el.remove());
  root.querySelector('#resume-day').remove();
  root.querySelector('#cash-undo').textContent='復原刪除';
  root.querySelector('#cash-total').replaceChildren();
@@ -3781,7 +3786,7 @@ for(const stop of all('.panel .stop')){
  const name=title.textContent,key=panel+'-'+name;
  const button=control('',()=>{
   if(favorites.has(key))favorites.delete(key);else favorites.add(key);
-  reflectFavorites();
+  reflectFavorites();renderFavorites();
   try{localStorage.setItem(favoritesKey,JSON.stringify([...favorites]))}catch{notify('收藏只在本頁有效')}
  });
  button.className='save-place js-only';button.setAttribute('aria-label','收藏 '+name);
@@ -3789,6 +3794,24 @@ for(const stop of all('.panel .stop')){
  favoriteRows.push({key,button,name,panel,stop});
 }
 reflectFavorites();
+const favoriteList=doc.createElement('details');
+favoriteList.id='favorite-list';favoriteList.className='js-only';
+$('.stop-search').after(favoriteList);
+function renderFavorites(){
+ const rows=favoriteRows.filter(r=>favorites.has(r.key)&&!r.stop.closest('.variant[hidden]'));
+ favoriteList.hidden=!favorites.size;
+ const heading=doc.createElement('summary');
+ heading.textContent='我的收藏 · 目前方案 '+rows.length+' 站';
+ favoriteList.replaceChildren(heading);
+ if(!rows.length)favoriteList.append('這個方案沒有收藏的站點。');
+ for(const {panel,name,stop} of rows){
+  const label=dayDates[panel]||({food:'美食',free:'免費景點'})[panel]||'其他';
+  favoriteList.append(control(label+' · '+name,()=>{
+   for(let el=stop.parentElement;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;
+   goToStop(stop);
+  }));
+ }
+}
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){
