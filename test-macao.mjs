@@ -434,10 +434,14 @@ try {
     const release = page.locator('header .release');
     assert.ok(await release.isVisible());
     assert.match(await release.locator('strong').innerText(), /^v\d+\.\d+/);
+    await release.locator('summary').click();
     const time = release.locator('time');
+    await time.waitFor({state:'visible'});
     const stamp = await time.getAttribute('datetime');
     assert.match(stamp, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\+08:00$/);
     assert.equal(await time.innerText(), stamp.slice(0, 16).replace('T', ' ').replaceAll('-', '/'));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await release.locator('summary').click();
     assert.equal(await page.locator('.meal-options li:not(:has(.meal-price))').count(), 0);
     assert.equal(await page.locator('.stop:not(:has(.leg))').count(), 0);
     for (const price of await page.locator('.meal-price').allTextContents()) assert.match(price, /(?:MOP|NT\$) [0-9]/);
@@ -562,6 +566,44 @@ try {
   }
   await checkPostcards();
   console.log('Ten offline postcards, plan selection, zoom, and clock isolation passed');
+  async function checkVisualLayout() {
+    await page.goto(url + '?now=2027-01-30T11:15#home');
+    for (const width of [320, 390, 621, 771, 1320]) {
+      await page.setViewportSize({width,height:844});
+      for (const large of [false,true]) {
+        if (await page.locator('html').evaluate(el=>el.classList.contains('big')) !== large) await page.click('#larger');
+        const bad=await page.evaluate(()=>{
+          const problems=[];
+          const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+          const cover=rect('.skyline'),intro=rect('.intro p');
+          if (cover.left<intro.right && cover.top<intro.bottom) problems.push('skyline covers introduction');
+          for (const card of document.querySelectorAll('.overview')) {
+            const image=card.querySelector('.thumbnail').getBoundingClientRect();
+            if (!image.width || image.right>card.querySelector('h3').getBoundingClientRect().left) problems.push('photo overlaps title');
+          }
+          if (document.documentElement.scrollWidth>innerWidth) problems.push('overflow');
+          return problems;
+        });
+        assert.deepEqual(bad,[],width+'px large='+large+' '+bad);
+      }
+    }
+    await page.click('#larger');
+    await page.setViewportSize({width:320,height:720});
+    await nav('d2');
+    const hero=page.locator('#d2 .day-photo');
+    assert.equal(await hero.locator('button:visible').count(),2);
+    assert.equal(await page.locator('#d2 .is-now h4').evaluate(el=>getComputedStyle(el,'::before').content),'"進行中"');
+    await hero.locator('.quick-open').click();
+    await page.click('#quick-size');
+    assert.ok(await page.locator('#quick').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await page.click('#quick-close');
+    await page.emulateMedia({media:'print'});
+    assert.ok(await page.locator('#d2 .quick-open').isHidden());
+    assert.ok(await page.locator('#countdown').isHidden());
+    await page.emulateMedia({media:'screen'});
+    console.log('Cover, photo spacing, day actions, live badge and print layout passed');
+  }
+
   async function checkV222() {
     await page.setViewportSize({width:320,height:844});
     await context.grantPermissions(['clipboard-read','clipboard-write'], {origin:new URL(url).origin});
@@ -1252,6 +1294,7 @@ try {
   await checkV219();
   await checkV221();
   await checkV222();
+  await checkVisualLayout();
   await checkOfflineInstall(browser);
   console.log('Macao tools, stop search, today mode, daily expenses and private backup recovery passed');
   assert.deepEqual(errors, []);

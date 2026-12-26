@@ -19,7 +19,7 @@ button:disabled{opacity:.4;cursor:default}
 .mast{position:relative;display:flex;align-items:center;min-height:218px}
 .intro{position:relative;z-index:1;padding:1.8rem 0}
 .dateline,.kicker{font-size:.82rem;color:#ffda94;font-weight:750;letter-spacing:.115em;line-height:1.4}
-.dateline,.release,.tools,.actions,.actions button,.tools #countdown{display:flex;align-items:center}
+.dateline,.release,.tools,.actions,.actions button{display:flex;align-items:center}
 .dateline{flex-wrap:wrap;gap:.6rem}
 .family{color:#d5ece6;font-weight:600;font-size:.76rem;letter-spacing:.04em;border-left:1px solid #80a49f;padding-left:.62rem}
 h1{font-size:clamp(2rem,3.7vw,2.8rem);letter-spacing:.04em;margin:.35rem 0}
@@ -29,7 +29,6 @@ h1{font-size:clamp(2rem,3.7vw,2.8rem);letter-spacing:.04em;margin:.35rem 0}
 .release time{white-space:nowrap}
 .skyline{width:53%;height:auto;position:absolute;bottom:0;right:0}
 .tools{position:absolute;inset:.85rem 0 auto;justify-content:flex-end;gap:1rem;z-index:2;pointer-events:none}
-.tools #countdown{font-size:.94rem;color:#ffda94;font-weight:700}
 .actions{gap:.4rem;pointer-events:auto}
 .actions button{background:#0a343bd9;color:white;border:1px solid #d5ece654}
 .actions button:hover,.actions button[aria-pressed=true]{color:var(--deep);background:#e6f6f2}
@@ -260,7 +259,6 @@ html:not(.active) .variant+.variant{margin-top:1rem}
  .navrow{width:96%}
  #overview-map{display:flex}
  .tools{flex-direction:column-reverse;align-items:flex-end}
- .tools #countdown{background:var(--deep);padding:.12rem .4rem;border-radius:5px}
  .day-nav{margin-bottom:.65rem}
  .chapter{margin-bottom:.36rem}
  .day-photo{min-height:148px}
@@ -276,8 +274,7 @@ html:not(.active) .variant+.variant{margin-top:1rem}
  .dateline{font-size:.75rem;letter-spacing:.08em}
  .release{margin-top:.4rem}
  .tools{position:relative;inset:auto;flex-direction:row;align-items:center;justify-content:space-between;padding-block:.28rem .44rem;gap:.35rem}
- .tools #countdown{padding:0;background:none}
- .tools #countdown,.actions button,.nav .more a{font-size:.875rem}
+ .actions button,.nav .more a{font-size:.875rem}
  .actions{gap:.32rem}
  .actions button{padding:.38rem .65rem;gap:.26rem}
  .nav .ico{width:1.07em;height:1.07em}
@@ -328,7 +325,6 @@ html:not(.active) .variant+.variant{margin-top:1rem}
  .nav a small{font-size:.76rem}
  .intro{padding-bottom:3.4rem}
  .actions button{padding:.34rem .52rem}
- .tools #countdown{font-size:.86rem}
  .big #trip-total{justify-content:flex-start}
  .big #trip-total .ico{display:none}
 }
@@ -1038,8 +1034,7 @@ a.loc:hover{transform:scale(1.15)}
  .skyline{right:0;width:51%;bottom:3%}
  .intro #countdown{display:flex;align-items:baseline;gap:.38rem;margin-top:.75rem;color:#ffdf9e;font-size:.9rem;font-weight:650}
  #countdown b{font:700 1.8rem/1 Georgia,serif;font-variant-numeric:tabular-nums}
- .banner .tools{position:relative;inset:auto;flex-flow:row wrap;justify-content:space-between;align-items:center;gap:0 .5rem;pointer-events:auto;padding:.32rem 0}
- .tools::before{content:"";position:absolute;inset:0 calc((100% - 100vw)/2);background:#031e2b63;box-shadow:inset 0 1px #d4fff21f;z-index:-1}
+ .banner .tools{position:relative;inset:auto;width:100%;flex-flow:row wrap;justify-content:space-between;align-items:center;gap:0 .5rem;pointer-events:auto;padding:.32rem max(3.5%,50% - 560px);background:#031e2b63;box-shadow:inset 0 1px #d4fff21f}
  .release{margin:0;gap:.65rem;align-items:center}
  .release strong{border:0;padding:0;color:#ffda94}
  .build-info summary{padding:0;gap:.25rem;min-height:40px;font-size:.82rem}
@@ -1069,7 +1064,7 @@ a.loc:hover{transform:scale(1.15)}
   .intro #countdown b{display:inline-block;font-size:1.95rem;margin-right:.22rem}
   .intro #countdown span{display:block;letter-spacing:.08em;margin-bottom:.2rem}
   .skyline{width:min(73%,370px);right:-2%;bottom:.35rem}
-  .banner .tools{padding:.05rem 0 .22rem}
+  .banner .tools{padding:.05rem 14px .22rem}
   .release,.actions{width:100%;justify-content:space-between}
   .release{gap:0 .32rem;font-size:.76rem}
   .build-info[open]{flex-basis:100%}
@@ -1375,6 +1370,47 @@ a.loc:hover{transform:scale(1.15)}
   #vault-box .linkrow{flex-direction:column;align-items:stretch}
  }
 }
+@media screen{
+ .panel:not([id^=d]){--tone:var(--jade)}
+ .panel .split .schedule{background:transparent;border:none}
+ .panel .atlas .enlarge{background:var(--wash);color:var(--jade)}
+ .credit{color:var(--soft)}
+ .credit a{color:var(--jade);text-decoration:underline;text-underline-offset:.16em}
+ .panel .notice .credit{color:inherit}
+ .panel .box:not(.notice) h3,.meal-options>summary,.meal-group>summary,.en-inquiry>summary,.map-index summary,.weather-temp,.amount,.meal-price{color:var(--jade)}
+ .panel .meal-options>summary{gap:.65rem;padding-block:1rem}
+ .meal-list li+li{border-top:1px solid var(--edge)}
+ .panel .route-list b{background:#12695e;color:white}
+ .panel .route-list [aria-pressed=true]{background:#12695e;color:white;border-color:#12695e}
+ .panel .route-list [aria-pressed=true] b{background:white;color:#12695e}
+ .panel .map-index a,.panel .route-list>*{min-height:44px}
+ .panel .route-map .route-head h3,.estimate h3{color:var(--jade)}
+ .notice h3{line-height:1.55}
+ .notice p{line-height:1.75}
+ .notice.warn{border-left:4px solid #cc7950}
+ .panel .notice.warn .outside{background:#fff;color:#803916}
+ .panel .notice.tip .outside{background:#fff;color:#10574e}
+ .panel .box .listing li h4{color:var(--ink)}
+ .box .meal-list a,.panel .box .listing li a:not(.outside){color:var(--jade)}
+ @media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .day-photo:hover img,a.loc:hover{transform:none}
+  .day-photo img,.plans button,a.loc{transition:none}
+ }
+}
+@media print{#countdown{display:none!important}}
+@media screen{
+ @media(max-width:480px){
+  .chapter .day-photo{min-height:clamp(120px,34vw,152px)}
+  .chapter>div{padding:.75rem .88rem .8rem}
+  .chapter .kicker{font-size:.76rem}
+  .chapter h2{font-size:clamp(1.35rem,6.4vw,1.6rem);margin-bottom:.28rem}
+  .day-nav{margin:.5rem 0 .7rem}
+  .schedule .schedHead{padding-bottom:.55rem}
+  .schedule .trip-clock,.schedule .dwell-guard{margin-bottom:.6rem}
+  .schedule .dwell-guard,.schedule .events{margin-top:.6rem}
+ }
+}
 </style></head>
  <body data-family="1"><svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><g id="i-wallet"><path d="M19 8V4L5 6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16V8H4m17 4h-5v4h5"/></g><g id="i-pin"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.8"/></g><g id="i-expand"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></g><g id="i-next"><path d="M4 12h16m-6-6 6 6-6 6"/></g><g id="i-angle"><path d="M6 9l6 6 6-6"/></g><g id="i-map"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></g><g id="i-star"><path d="M3 21h18M5 21V4h9v17m0-12h5v12M8 8h3m-3 4h3m-3 4h3"/></g><g id="i-plate"><path d="M3 3v6c0 3.6 7 3.6 7 0V3M6.5 3v18M20 21V3q-5 1-5 11h5"/></g><g id="i-bus"><rect x="4" y="3" width="16" height="16" rx="3.5"/><path d="M4 7h16M4 13h16M7 19v2m10-2v2M8 16h.05M16 16h.05"/></g><g id="i-bag"><path d="M8 5V2h8v3M5 6h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2ZM8 10v6m8-6v6M7 20v2m10-2v2"/></g><g id="i-arrow"><path d="M5 19 19 5M7 5h12v12"/></g><g id="i-phone"><path d="M5 3h4l1.5 5-2.7 2.5a18 18 0 0 0 5.7 5.7l2.5-2.7 5 1.5v4q0 2-2.5 2C11 21 3 13 3 5.5Q3 3 5 3Z"/></g><g id="i-clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></g><g id="i-info"><circle cx="12" cy="12" r="9"/><path d="M12 7v.4m0 4V17"/></g><g id="i-close"><path d="M5 5l14 14M5 19 19 5"/></g><g id="i-plus"><path d="M4 12h16M12 4v16"/></g><g id="i-minus"><path d="M4 12h16"/></g><g id="i-calendar"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2"/></g><g id="i-back"><path d="m6 11 6-6 6 6M12 5v15"/></g><g id="i-check"><path d="m4 13 5 5 11-12"/></g><g id="i-print"><path d="M6 9V3h12v6m0 9h3V9H3v9h3m0-4h12v7H6zM17 12h1"/></g><g id="i-share"><path d="M5 10H3v11h18V10h-3M12 15V3m-5 5 5-5 5 5"/></g><g id="i-size"><path d="M3 19 9 4l6 15m-9-6h6m3-4h7m-3.5-3.5v7"/></g><g id="i-moon"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></g><g id="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></g><g id="i-taxi"><path d="M5 17h14M6 17l1.5-6h9L18 17M4 17v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M9 6h6v2H9zM7 17v2m10-2v2"/></g><g id="i-coin"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c0-1.2-1.1-2-2.5-2s-2.5.8-2.5 2c0 2.4 5 1.4 5 4 0 1.2-1.1 2-2.5 2s-2.5-.8-2.5-2M12 5.5v13"/></g><g id="i-copy"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g><g id="i-lock"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g><g id="i-cloud"><path d="M6.5 18H18a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.7 8.5 4.2 4.2 0 0 0 6.5 18Z"/></g></defs></svg><header class="banner"><div class="wrap mast"><div class="intro"><div class="dateline">MACAO &nbsp; / &nbsp; 2027.01.29 — 02.02 <span class="family">家庭版</span></div><h1>澳門，慢慢玩五天</h1><p>兩大一小 · 孩子 12 歲 · 威尼斯人住四晚</p><div id="countdown" class="js-only"></div></div><svg class="skyline" viewBox="0 0 550 165" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -1407,7 +1443,7 @@ a.loc:hover{transform:scale(1.15)}
 <g fill="none" stroke-linecap="round"><path d="M50 135H542" stroke="#8fc0a7"/><path d="M117 142H166M224 142H371M325 149H405M422 142H526M174 153H214M68 147H96M470 158H510" stroke="#42a198" stroke-width="1.8"/><path d="M305 142H351M316 148H364M300 155H339M319 162H332" stroke="#f5ca86" stroke-width="2.3"/></g>
 <use href="#bird" x="212" y="40"/><use href="#bird" x="246" y="26"/><use href="#bird" x="185" y="63"/>
 </svg>
-</div><div class="wrap tools js-only"><div class="release"><details class="build-info"><summary aria-label="查看版本更新時間"><strong>v2.22</strong></summary><span>更新於 <time datetime="2026-12-26T13:08:00+08:00">2026/12/26 13:08</time></span></details><span class="js-only" id="offline-status" role="status"></span><button class="js-only" type="button" id="offline-check">檢查離線版</button></div><div class="actions"><button id="calcBtn" type="button" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-coin"/></svg>換算</button><button id="themeBtn" type="button" aria-pressed="false" aria-label="切換深色模式"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-moon"/></svg><span>深色</span></button><button id="larger" type="button" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-size"/></svg>大字</button><button id="print" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-print"/></svg>列印</button></div></div></header>
+</div><div class="wrap tools js-only"><div class="release"><details class="build-info"><summary aria-label="查看版本更新時間"><strong>v2.23</strong></summary><span>更新於 <time datetime="2026-12-26T14:06:00+08:00">2026/12/26 14:06</time></span></details><span class="js-only" id="offline-status" role="status"></span><button class="js-only" type="button" id="offline-check">檢查離線版</button></div><div class="actions"><button id="calcBtn" type="button" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-coin"/></svg>換算</button><button id="themeBtn" type="button" aria-pressed="false" aria-label="切換深色模式"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-moon"/></svg><span>深色</span></button><button id="larger" type="button" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-size"/></svg>大字</button><button id="print" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-print"/></svg>列印</button></div></div></header>
 <nav class="nav" aria-label="行程目錄"><div class="wrap navrow"><div class="dates"><a href="#home"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-map"/></svg><span>總覽</span></a><a class="day1" href="#d1"><span>1/29<small>週五</small></span></a><a class="day2" href="#d2"><span>1/30<small>週六</small></span></a><a class="day3" href="#d3"><span>1/31<small>週日</small></span></a><a class="day4" href="#d4"><span>2/1<small>週一</small></span></a><a class="day5" href="#d5"><span>2/2<small>週二</small></span></a></div><div class="more"><a href="#free"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-star"/></svg><span>免費景點</span></a><a href="#food"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plate"/></svg><span>美食</span></a><a href="#rides"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bus"/></svg><span>交通票價</span></a><a href="#prep"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bag"/></svg><span>行前備忘</span></a></div></div></nav><main class="wrap"><noscript><p class="noscript">此檢視器會連續顯示不同版本，週日和週一請各選同一版本。用瀏覽器開啟，可以按日期切換、放大地圖。</p></noscript><section class="panel " id="home" aria-labelledby="head-home"><header class="pagehead"><div><h2 tabindex="-1" id="head-home">五天行程一覽</h2></div><div class="overview-links js-only">
 <button type="button" id="overview-map"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-map"/></svg>地圖</button>
 <a href="#rides" id="trip-total"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wallet"/></svg><span>三人當地預估</span> <strong></strong><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-next"/></svg></a>
