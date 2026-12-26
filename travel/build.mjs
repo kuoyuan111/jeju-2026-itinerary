@@ -1,5 +1,6 @@
 import {captureGuide} from './sharing.mjs';
 import {forecastTools,showForecast} from './conditions.mjs';
+import {cacheKey,offlineFiles,startOffline} from './offline.mjs';
 import {readPicture} from './art.mjs';
 import {evidencePanel} from './evidence.mjs';
 import {starterArchive} from '../tools/starter.mjs';
@@ -27,6 +28,7 @@ function macao(trips,trip){
   const route=macaoRoutes(trip,JSON.parse(read('macao-2027/details.json')));
   const runtime=[
     "(function(){'use strict';", 'const engine=('+journeyEngine.toString()+')();\n'+storageNamespace.toString(),
+    cacheKey.toString(),offlineFiles.toString(),startOffline.toString(),
     routeTools.toString(),captureGuide.toString(),forecastTools.toString(),showForecast.toString(),
     'const trip='+safe(trip)+';',
     'const bucket=document.body.dataset.shared?storageNamespace(trip.id)+"shared:":storageNamespace(trip.id,'+JSON.stringify(macaoLegacy)+');',
@@ -54,7 +56,7 @@ function decorate(trips,pages,trip){
   const redirect='<script>if(new URLSearchParams(location.search).has("share"))location.replace("./jeju-2026-original/index.html"+location.search+location.hash);</script>';
   const originalLink='<a href="./jeju-2026-original/index.html">濟州島原版 · 編輯與同步</a>';
   pages.set('index.html',pages.get('index.html').replace('</head>',redirect+'</head>').replace('</footer>','<br>'+originalLink+'</footer>'));
-  for(const asset of ['manifest.webmanifest','icon.svg','sw.js']){
+  for(const asset of ['manifest.webmanifest','icon.svg']){
     const content=fs.readFileSync(path.join(root,'macao-2027',asset),'utf8');
     pages.set('macao-2027/'+asset,content);
   }
@@ -62,6 +64,6 @@ function decorate(trips,pages,trip){
 export function generate(input,dir,options={}){
   const data=validate(input.find(t=>t.id==='macao-2027')||JSON.parse(read('trips/macao-2027.json')));
   const mac={...data,count:data.days.length,end:dayDate(data,data.days.length-1),coverURL:image(data.cover)};
-  return generatePages(input.filter(t=>t.id!==mac.id),dir,{starter:true,legacy:[mac],decorate:(trips,pages)=>decorate(trips,pages,data),symbols,skin,sky,assetRoot:t=>t.id==='jeju-2026'?path.join(root,'assets'):options.assetRoot?.(t)});
+  return generatePages(input.filter(t=>t.id!==mac.id),dir,{starter:true,legacy:[mac],previousPrefix:t=>t.id===mac.id?mac.id+'-v2.':'',decorate:(trips,pages)=>decorate(trips,pages,data),symbols,skin,sky,assetRoot:t=>t.id==='jeju-2026'?path.join(root,'assets'):options.assetRoot?.(t)});
 }
 if(process.argv[1]===fileURLToPath(import.meta.url))build(generate);

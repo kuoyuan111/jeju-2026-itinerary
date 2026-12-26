@@ -1,3 +1,5 @@
+import {installBundle} from './pwa.mjs';
+import {cacheKey,offlineFiles,startOffline} from './offline.mjs';
 import {mediaFiles,readPicture,scene} from './art.mjs';
 import {captureGuide,shareOptions} from './sharing.mjs';
 import {attachPersonalData,personalData} from './private.mjs';
@@ -35,12 +37,12 @@ export function generatePages(input,dir,extras={}){
     ids.add(t.id);
     return {...t,count:t.days.length,end:dayDate(t,t.days.length-1)};
   });
-  const trips=[...legacy,...incoming.map(t=>({id:t.id,destination:t.destination,code:t.code,count:t.count,nights:t.nights,start:t.start,end:t.end,intro:t.intro,travelMode:t.travelMode,plans:t.plans,art:t.art,coverURL:t.homeArt||!t.cover?scene(t,t.homeArt||t.art):dataURL(t,t.cover),illustrated:!!t.homeArt||!t.cover}))];
+  const trips=[...legacy,...incoming.map(t=>({id:t.id,title:t.title,destination:t.destination,code:t.code,count:t.count,nights:t.nights,start:t.start,end:t.end,intro:t.intro,travelMode:t.travelMode,plans:t.plans,art:t.art,coverURL:t.homeArt||!t.cover?scene(t,t.homeArt||t.art):dataURL(t,t.cover),illustrated:!!t.homeArt||!t.cover}))];
   if(!trips.length)throw Error('請在 trips 中至少放一份旅程 JSON');
   const pages=new Map([['index.html',landing(trips,symbols,file('home.css'),sky,extras.starter)]]);
   if(extras.decorate)extras.decorate(trips,pages);
   const style=skin.replaceAll('content:"MOP"','content:""').replaceAll('content:"約 NT$"','content:""')+'\n'+switchStyle+'\n'+file('trip.css');
-  const helpers=[storageNamespace,attachTimeline,attachLedger,setupAlbum,routeTools,attachMaps,forecastTools,showForecast,attachTimer,personalData,attachPersonalData,captureGuide,shareOptions];
+  const helpers=[cacheKey,offlineFiles,startOffline,storageNamespace,attachTimeline,attachLedger,setupAlbum,routeTools,attachMaps,forecastTools,showForecast,attachTimer,personalData,attachPersonalData,captureGuide,shareOptions];
   const script=['{','const engine=('+journeyEngine.toString()+')();',...helpers.map(fn=>fn.toString()),file('client.js'),'}'].join('\n');
   for(const t of incoming){
     const names=mediaFiles(t);
@@ -57,6 +59,9 @@ export function generatePages(input,dir,extras={}){
       return {...d,image};
     });
     pages.set(t.id+'/index.html',render(t,trips,{symbols,style,script,art,images}));
+  }
+  for(const trip of trips){
+    installBundle(pages,trip,{previousPrefix:extras.previousPrefix?.(trip)});
   }
   for(const [name,page] of pages){
     const output=path.join(dir,name);

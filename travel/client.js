@@ -3,6 +3,7 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)), id=k=>document.getElementById(k);
 const source=JSON.parse(id('trip-data').textContent), art=JSON.parse(id('art-data').textContent);
 const sharePage=captureGuide();
+startOffline(text=>{id('msg').textContent=text;setTimeout(()=>{if(id('msg').textContent===text)id('msg').textContent=''},4200)});
 if(!location.hash&&document.body.dataset.shared&&document.body.dataset.open){
  const start='#'+document.body.dataset.open;
  try{history.replaceState(null,'',start)}catch{location.replace(start)}

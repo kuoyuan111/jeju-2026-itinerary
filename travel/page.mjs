@@ -101,7 +101,7 @@ export function render(t,trips,parts){
   <div class="dateline">${t.code} &nbsp; / &nbsp; ${range(t)} <span class="family">家庭版</span></div>
   <h1>${e(t.title)}</h1><p>${e(t.subtitle)}</p>
   <div id="countdown"><span>旅程共</span><b>${t.count}</b>天 ${t.nights} 夜</div></div>${art}</div>
-  <div class="wrap tools js-only"><div class="release"><strong>${e(t.travelMode)}</strong><span id="offline-status">內附離線行程</span><a href="../index.html">旅程首頁 ↗</a></div>
+  <div class="wrap tools js-only"><div class="release"><strong>${e(t.travelMode)}</strong><span id="offline-status" role="status">內附離線行程</span><button id="offline-check" type="button">檢查離線版</button></div>
   <div class="actions"><button id="calcBtn" data-spend="0">${icon('coin')} 換算</button><button id="themeBtn" aria-pressed="false">${icon('moon')} <span>深色</span></button><button id="larger" aria-pressed="false">${icon('size')} 大字</button><button id="guide-share-open" aria-haspopup="dialog">${icon('share')} 分享</button><button id="print">${icon('print')} 列印</button></div></div>
  </header>
  <nav class="nav" aria-label="行程目錄"><div class="wrap navrow">

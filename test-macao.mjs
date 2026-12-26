@@ -1310,15 +1310,16 @@ async function checkOfflineInstall(browser) {
     const path = new URL(req.url, 'http://localhost').pathname;
     const file = path.slice('/macao-2027/'.length) || 'index.html';
     const types = new Map([['index.html','text/html'], ['sw.js','text/javascript'],
-      ['manifest.webmanifest','application/manifest+json'], ['icon.svg','image/svg+xml']]);
+      ['manifest.webmanifest','application/manifest+json'], ['icon.svg','image/svg+xml'],
+      ['icon-192.png','image/png'], ['icon-512.png','image/png']]);
     if (!path.startsWith('/macao-2027/') || !types.has(file) || failure === file) {
       res.writeHead(503).end();
       return;
     }
     res.writeHead(200, { 'Content-Type': types.get(file) + '; charset=utf-8', 'Cache-Control':'no-store' });
-    const source = fs.readFileSync(new URL('./dist/site/macao-2027/' + file, import.meta.url), 'utf8');
-    res.end(failure === 'icon.svg' && (file === 'sw.js' || file === 'index.html')
-      ? source.replace(/v2\.\d+/g, 'v2.9999') : source);
+    const source = fs.readFileSync(new URL('./dist/site/macao-2027/' + file, import.meta.url));
+    res.end(failure === 'icon.svg' && file === 'sw.js'
+      ? Buffer.concat([source,Buffer.from('\n// Trigger an upgrade with a missing asset\n')]) : source);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const ctx = await browser.newContext();
@@ -1355,7 +1356,7 @@ async function checkOfflineInstall(browser) {
     await tab.click('#offline-check');
     await tab.locator('#msg').getByText(/10 張圖卡/).waitFor();
     await tab.evaluate(async()=>{
-      const name='macao-2027-'+document.querySelector('.release strong').innerText;
+      const name='family-guide-cache|'+new URL('./',location.href).pathname+'|'+document.querySelector('meta[name="travel-release"]').content;
       await (await caches.open(name)).delete('./icon.svg');
     });
     await tab.click('#offline-check');

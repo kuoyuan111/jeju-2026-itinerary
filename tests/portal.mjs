@@ -55,7 +55,8 @@ const origin='http://127.0.0.1:'+srv.address().port+'/';
 let browser;
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
- const errors=[],context=await browser.newContext({viewport:{width:390,height:844},locale:'zh-TW',timezoneId:'America/New_York',reducedMotion:'reduce'});
+ // Full service worker integration uses an independent HTTP fixture in tests/offline.mjs.
+ const errors=[],context=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844},locale:'zh-TW',timezoneId:'America/New_York',reducedMotion:'reduce'});
  await context.route('**/*',route=>/^(file|data|blob):/.test(route.request().url())||route.request().url().startsWith(origin)?route.continue():route.abort());
  const page=await context.newPage();page.setDefaultTimeout(10000);
  page.on('pageerror',e=>errors.push(e.message));
