@@ -3554,6 +3554,10 @@ function drawQuick(){
  }
  id('quick-date').textContent=tripDayNames[quickDay]+' · '+planNames[plan];
  quickList.replaceChildren();quickActions.replaceChildren(control('回飯店',()=>showTaxiCard('hotel')));
+ quickActions.append(control('當日地圖',()=>{
+  quick.close();
+  goToStop(id(quickDay).querySelector('.route-map'));
+ }));
  for(const row of rows){
   const li=doc.createElement('li');
   const jump=control(row.time+'　'+row.name,()=>{quick.close();goToStop(row.stop)});

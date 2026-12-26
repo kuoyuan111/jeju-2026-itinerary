@@ -600,6 +600,13 @@ try {
         assert.match(await page.innerText('#taxi-main'),/熊貓館/);
         await page.click('#taxi-close');assert.ok(await page.isVisible('#quick'));
       },
+      async function run05() {
+        await open('home~dual');await quick();
+        await page.click('#quick-days button:nth-child(4)');
+        await page.locator('#quick-actions').getByText('當日地圖').click();
+        await page.waitForSelector('#d4 .route-map:focus');
+        assert.ok(page.url().endsWith('#d4~dual'));
+      },
     ];
     for (const run of cases) {
       await run();
