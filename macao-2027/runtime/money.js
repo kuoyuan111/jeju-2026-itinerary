@@ -10,7 +10,7 @@ function loadRates(){
 }
 function saveRates(){
  const mopTwd=Math.max(0.1,Number(rateMopTwd.value)||trip.referenceRate);
- const hkdMop=Math.max(0.5,Number(rateHkdMop.value)||1.03);
+ const hkdMop=Math.max(0.5,Number(rateHkdMop.value)||trip.secondaryRate);
  try{localStorage.setItem(rateKey,JSON.stringify({mopTwd,hkdMop}))}catch(e){}
  return {mopTwd,hkdMop};
 }
@@ -18,10 +18,12 @@ let calcSource='mop';
 function syncCalc(from){
  calcSource=from;id('calc-status').textContent='';
  const {mopTwd,hkdMop}=saveRates();
- let mop=0,hkd=0,twd=0;
- if(from==='mop'){mop=Math.max(0,Number(calcMop.value)||0);hkd=mop/hkdMop;twd=mop*mopTwd;calcHkd.value=hkd?hkd.toFixed(1):'';calcTwd.value=twd?Math.round(twd):''}
- else if(from==='hkd'){hkd=Math.max(0,Number(calcHkd.value)||0);mop=hkd*hkdMop;twd=mop*mopTwd;calcMop.value=mop?mop.toFixed(2):'';calcTwd.value=twd?Math.round(twd):''}
- else{twd=Math.max(0,Number(calcTwd.value)||0);mop=twd/mopTwd;hkd=mop/hkdMop;calcMop.value=mop?mop.toFixed(2):'';calcHkd.value=hkd?hkd.toFixed(1):''}
+ const fields={mop:calcMop,hkd:calcHkd,twd:calcTwd};
+ const amounts=engine.convert(trip,Math.max(0,Number(fields[from].value)||0),from.toUpperCase(),mopTwd,hkdMop);
+ const {MOP:mop=0,HKD:hkd=0,TWD:twd=0}=amounts;
+ if(from!=='mop')calcMop.value=mop?mop.toFixed(2):'';
+ if(from!=='hkd')calcHkd.value=hkd?hkd.toFixed(1):'';
+ if(from!=='twd')calcTwd.value=twd?Math.round(twd):'';
  const diffMop=Math.max(0,mop*(hkdMop-1));
  const diffTwd=Math.round(diffMop*mopTwd);
  calcTip.textContent=mop>0

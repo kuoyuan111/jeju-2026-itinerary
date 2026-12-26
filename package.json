@@ -19,6 +19,7 @@
     "check": "npm run validate && npm run trip:check && npm run test:model && npm run build && npm run verify:site",
     "verify:site": "node travel/release.mjs",
     "preview": "npm run build && node tools/preview.mjs",
+    "test:browsers": "npm run build && node tests/browsers.mjs",
     "test:offline": "npm run build && node tests/offline.mjs",
     "test:portal": "npm run build && node tests/portal.mjs"
   },

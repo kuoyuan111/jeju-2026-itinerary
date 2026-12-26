@@ -1527,6 +1527,8 @@
       ]
     }
   ],
+  "secondaryCurrency": "HKD",
+  "secondaryRate": 1.03,
   "referenceRate": 4.1,
   "gallery": [
     {

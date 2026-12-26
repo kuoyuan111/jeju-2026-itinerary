@@ -1,38 +1,185 @@
-@media screen{
- .nav .more a.travel-switch{background:var(--sky,#e1f0ec);color:var(--jade,#13665e);font-weight:720;border:1px solid var(--edge,#dce6e3)}
- #travel-picker{background:var(--paper,#fff);color:var(--ink);border:none;max-width:calc(100% - 22px);width:435px;max-height:88dvh;overflow:auto;border-radius:19px;padding:0;box-shadow:0 20px 55px #051c2975}
- #travel-picker::backdrop{background:#041e2caa}
- #travel-picker header,#travel-picker a{display:flex;justify-content:space-between;align-items:center;gap:.7rem}
- #travel-picker header{padding:.75rem 1.1rem;background:#103f49;color:white}
- #travel-picker header h2{font-size:1.36rem}
- #travel-picker header button{border:1px solid #fff6;border-radius:9px;background:#143c43;color:white;padding:.48rem .72rem;min-height:44px;font-size:.96rem}
- #travel-picker>div{padding:.3rem 1rem .9rem}
- #travel-picker a{padding:1rem .4rem;border-bottom:1px solid var(--line);font-weight:520;color:var(--ink);font-size:.92rem}
- #travel-picker a b{font-size:1.16rem}
- #travel-picker a small{display:block;color:var(--soft);font-size:.87rem;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin-top:.2rem}
- #travel-picker em{font-style:normal;color:var(--jade);background:var(--wash);border-radius:6px;padding:.2rem .5rem;font-weight:700;flex-shrink:0}
- #travel-picker .travel-all{border:0;background:var(--wash);color:var(--jade);padding:.75rem;justify-content:center;margin:.8rem 0 0;border-radius:10px;font-weight:700}
- @media(max-width:1300px){
-  .nav .navrow{display:block}
-  .nav .dates a{flex:1;padding-inline:0}
-  .nav .more{display:grid;grid-template-columns:1fr 1.15fr .76fr 1.15fr 1.15fr;margin-top:4px;border-top:1px solid var(--edge);padding-top:.14rem}
-  .nav .more a{padding-inline:.08rem;min-height:44px}
- }
- @media(min-width:1301px){.nav .more a{padding-inline:.4rem}.navrow{flex-wrap:wrap}}
- @media(max-width:520px){.nav .more a,.big .nav .more a{font-size:clamp(.79rem,3.5vw,.92rem);letter-spacing:0;gap:.18em}.nav .more a .ico{display:none}}
- @media(max-width:381px){.big .nav .more a{font-size:.73rem}}
+@media screen {
+  .nav .more a.travel-switch {
+    background: var(--sky, #e1f0ec);
+    color: var(--jade, #13665e);
+    font-weight: 720;
+    border: 1px solid var(--edge, #dce6e3);
+  }
+  #travel-picker {
+    background: var(--paper, #fff);
+    color: var(--ink);
+    border: none;
+    max-width: calc(100% - 22px);
+    width: 435px;
+    max-height: 88dvh;
+    overflow: auto;
+    border-radius: 19px;
+    padding: 0;
+    box-shadow: 0 20px 55px #051c2975;
+  }
+  #travel-picker::backdrop {
+    background: #041e2caa;
+  }
+  #travel-picker header,
+  #travel-picker a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  #travel-picker header {
+    padding: 0.75rem 1.1rem;
+    background: #103f49;
+    color: white;
+  }
+  #travel-picker header h2 {
+    font-size: 1.36rem;
+  }
+  #travel-picker header button {
+    border: 1px solid #fff6;
+    border-radius: 9px;
+    background: #143c43;
+    color: white;
+    padding: 0.48rem 0.72rem;
+    min-height: 44px;
+    font-size: 0.96rem;
+  }
+  #travel-picker > div {
+    padding: 0.3rem 1rem 0.9rem;
+  }
+  #travel-picker a {
+    padding: 1rem 0.4rem;
+    border-bottom: 1px solid var(--line);
+    font-weight: 520;
+    color: var(--ink);
+    font-size: 0.92rem;
+  }
+  #travel-picker a b {
+    font-size: 1.16rem;
+  }
+  #travel-picker a small {
+    display: block;
+    color: var(--soft);
+    font-size: 0.87rem;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.2rem;
+  }
+  #travel-picker em {
+    font-style: normal;
+    color: var(--jade);
+    background: var(--wash);
+    border-radius: 6px;
+    padding: 0.2rem 0.5rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  #travel-picker .travel-all {
+    border: 0;
+    background: var(--wash);
+    color: var(--jade);
+    padding: 0.75rem;
+    justify-content: center;
+    margin: 0.8rem 0 0;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+  @media (max-width: 1300px) {
+    .nav .navrow {
+      display: block;
+    }
+    .nav .dates a {
+      flex: 1;
+      padding-inline: 0;
+    }
+    .nav .more {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 0.76fr 1.15fr 1.15fr;
+      margin-top: 4px;
+      border-top: 1px solid var(--edge);
+      padding-top: 0.14rem;
+    }
+    .nav .more a {
+      padding-inline: 0.08rem;
+      min-height: 44px;
+    }
+  }
+  @media (min-width: 1301px) {
+    .nav .more a {
+      padding-inline: 0.4rem;
+    }
+    .navrow {
+      flex-wrap: wrap;
+    }
+  }
+  @media (max-width: 520px) {
+    .nav .more a,
+    .big .nav .more a {
+      font-size: clamp(0.79rem, 3.5vw, 0.92rem);
+      letter-spacing: 0;
+      gap: 0.18em;
+    }
+    .nav .more a .ico {
+      display: none;
+    }
+  }
+  @media (max-width: 381px) {
+    .big .nav .more a {
+      font-size: 0.73rem;
+    }
+  }
 }
-@media print{#travel-picker,.travel-switch{display:none!important}}
+@media print {
+  #travel-picker,
+  .travel-switch {
+    display: none !important;
+  }
+}
 
-.resume-hint:not(:empty){color:var(--jade)!important;font-weight:660}
+.resume-hint:not(:empty) {
+  color: var(--jade) !important;
+  font-weight: 660;
+}
 
-@media(max-height:480px){#travel-picker header{position:sticky;top:0;z-index:2}}
+@media (max-height: 480px) {
+  #travel-picker header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+}
 
-.reference-list summary{font-weight:750;cursor:pointer;padding:.35rem 0}
-.reference-list ul{padding-left:1.25rem;line-height:1.65;margin:.5rem 0}
-.reference-list li{margin-block:.45rem;overflow-wrap:anywhere}
-.reference-list h3{margin-top:1rem}.reference-list a{text-underline-offset:.18em;text-decoration:underline}
-.reference-list small{display:block;color:var(--soft)}
+.reference-list summary {
+  font-weight: 750;
+  cursor: pointer;
+  padding: 0.35rem 0;
+}
+.reference-list ul {
+  padding-left: 1.25rem;
+  line-height: 1.65;
+  margin: 0.5rem 0;
+}
+.reference-list li {
+  margin-block: 0.45rem;
+  overflow-wrap: anywhere;
+}
+.reference-list h3 {
+  margin-top: 1rem;
+}
+.reference-list a {
+  text-underline-offset: 0.18em;
+  text-decoration: underline;
+}
+.reference-list small {
+  display: block;
+  color: var(--soft);
+}
 
-#travel-message{padding:.4rem .8rem .85rem;line-height:1.6;color:inherit}
-#travel-message:empty{display:none}
+#travel-message {
+  padding: 0.4rem 0.8rem 0.85rem;
+  line-height: 1.6;
+  color: inherit;
+}
+#travel-message:empty {
+  display: none;
+}

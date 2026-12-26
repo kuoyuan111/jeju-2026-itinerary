@@ -73,9 +73,9 @@ npm run build
 
 | 內容 | 寫法 |
 | --- | --- |
-| 旅程 | `id` 和檔名相同。`start` 加上 `days` 的順序產生日期。`zone` 使用 IANA 時區。`currency` 是當地記帳幣別，`homeCurrency` 是換算幣別。`referenceRate` 可省略。 |
+| 旅程 | `id` 和檔名相同。`start` 加上 `days` 的順序產生日期。`zone` 使用 IANA 時區。`currency` 是當地記帳幣別，`homeCurrency` 是換算幣別。`referenceRate` 可省略。若有第二種外幣，`secondaryCurrency` 設該幣別，`secondaryRate` 表示一單位外幣可換多少當地幣。旅人可手動調整。 |
 | 日期與站點 | 每天及每日各站有固定 `id`。同一趟行程調整順序時請保留 ID。每站在 `at`、`slot`、`flight` 三者選一。`at` 使用 HH:mm，`by: true` 表示此時刻之前，`slot` 可填上午、午餐等。 |
-| 班機與活動 | `flight.start` 和 `flight.end` 都用 ISO 時間與起降地 UTC 偏移量。抵達次日要寫次日日期。不同時區的活動可用 `zone` 和 `timeLabel`。只有已確認的活動才加 `calendar`，以分鐘陣列設定 `alarms`。 |
+| 班機與活動 | `flight.start` 和 `flight.end` 都用 ISO 時間與起降地 UTC 偏移量。抵達次日要寫次日日期。不同時區的活動可用 `zone` 和 `timeLabel`。首站之前需要出門緩衝時可在當日填 `lead` 分鐘。只有已確認的活動才加 `calendar`，以分鐘陣列設定 `alarms`。 |
 | 住宿與地名 | `places` 集中定義名稱、當地語言、地址與已知座標，`place` 引用字典。`hotel` 可設在整趟、某日或單一方案。缺座標就不填，兩個座標必須一起出現。`map` 選 `google` 或 `naver`。 |
 | 方案 | 第一個方案為 `regular`，`choices` 留空。其餘以日期 ID 指向 `alternatives` 的 ID，允許多天連動。雨備不可改掉固定機票或訂位。 |
 | 票價與查核 | `fees` 和 `costs` 使用當地幣的數值區間。沒有估價就省略。地點的 `evidence` 記錄 `label`、公開 HTTPS `url`、`scope` 及 `checked` 日期，`until` 可記適用期限。地名來源只代表查過名稱。站點的 `pending` 說明需補查的事。 |
