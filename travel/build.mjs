@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {storageNamespace,macaoLegacy} from './storage.mjs';
 import {dayDate} from './schema.mjs';
 import {picker,switchLink} from './common.mjs';
 import {build,generatePages} from './core.mjs';
@@ -25,7 +26,11 @@ const mac={
 if(mac.id!=='macao-2027'||dayDate(mac,mac.count-1)!==mac.end||[...source.matchAll(/<section class="panel day[0-9]+" id="d[0-9]+"/g)].length!==mac.count)throw Error('請核對澳門母版的日期與天數');
 function macao(trips){
   if(!source.includes('<div class="more">')||!/<strong>v[0-9.]+<\/strong>/.test(source))throw Error('母版版本改動，請先檢查導覽與快取');
-  return source.replace('</style>',()=>'\n'+switchStyle+'</style>')
+  return source.replace("'use strict';", m=>m+'\n'+storageNamespace.toString()+
+      '\nconst bucket=storageNamespace("macao-2027",'+JSON.stringify(macaoLegacy)+');\n'+
+      'if(bucket===null)document.addEventListener("DOMContentLoaded",()=>notify("本機記錄無法移轉，請先將舊資料備份。"));')
+    .replace(/(\b(?:[a-zA-Z]+Key|journalPrefix)=)('maca[ou]-2027-)/g,'$1(bucket??"")+$2')
+    .replace('</style>',()=>'\n'+switchStyle+'</style>')
     .replace('<div class="more">',m=>m+switchLink)
     .replace('</body>',()=>picker(trips,mac.id)+'</body>')
     .replace('const root=doc.documentElement.cloneNode(true);',m=>m+'\n root.querySelectorAll(".travel-switch,#travel-picker,#travel-picker+script").forEach(el=>el.remove());');

@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)), id=k=>document.getElementById(k);
 const t=JSON.parse(id('trip-data').textContent), art=JSON.parse(id('art-data').textContent);
-const {days}=t, root=document.documentElement, prefix='family-guide:'+t.id+':v1:';
+const {days}=t, root=document.documentElement, prefix=storageNamespace(t.id);
 const fmt=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2}), dayText=d=>+d.slice(5,7)+'/'+(+d.slice(8,10));
 const label=(d,i)=>'Day '+(i+1)+' · '+dayText(d.date)+' · '+d.title;
 const clock=s=>s.flight?s.flight.start.slice(11,16):s.at?s.at+(s.by?' 前':''):s.slot;
