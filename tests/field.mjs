@@ -83,3 +83,27 @@ field('alternates', async ({ go, p, loc, fill, click }) => {
     await p.locator('.stop:focus').waitFor();
   }
 });
+
+field('destinations', async ({ go, p, click, loc, text }) => {
+  await go(mac, '#d2');
+  await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+    writeText: async (s) => { window.sent = s; },
+  }}));
+  await click('[data-taxi="wynn"]');
+  await click('.destination-tools button');
+  const shared = await p.evaluate(() => window.sent);
+  assert.match(shared, /永利皇宮[\s\S]*路氹[\s\S]*唔係澳門半島[\s\S]*https:\/\/www.google.com/);
+  await click('#taxi-hotel');
+  assert.match(decodeURIComponent(await loc('.destination-tools a').getAttribute('href')), /威尼斯人/);
+  assert.equal(await text('.destination-tools p'), '');
+  await go(jeju, '#places');
+  await click('#places [data-place="ventimo"]');
+  await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await click('.destination-tools button');
+  assert.match(await loc('.destination-tools textarea').inputValue(), /벤티모[\s\S]*map.naver.com/);
+  await p.setViewportSize({ width: 320, height: 380 });
+  assert.ok(await loc('#taxiCard').evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await p.selectOption('#taxi-pick', 'airport');
+  assert.equal(await p.locator('.destination-tools textarea').count(), 0);
+  assert.match(decodeURIComponent(await loc('.destination-tools a').getAttribute('href')), /제주국제공항/);
+});

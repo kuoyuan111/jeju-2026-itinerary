@@ -35,4 +35,45 @@ export function offerPlans(trip, engine, current, query, hasResults, details) {
   }
 }
 
-export const companions = [offerPlans];
+export function destinationTools(trip, key) {
+  const card = document.getElementById('taxiCard');
+  const place = trip.places[key];
+  const naver = trip.map === 'naver';
+  const url = (naver ? 'https://map.naver.com/p/search/' : 'https://www.google.com/maps/search/?api=1&query=') +
+    encodeURIComponent(place.search || (naver ? place.local : place.query || place.local));
+  const group = document.createElement('div');
+  group.className = 'destination-tools';
+  const map = document.createElement('a');
+  map.target = '_blank';
+  map.rel = 'noopener noreferrer';
+  map.href = url;
+  map.textContent = (naver ? 'NAVER' : 'Google') + ' 地圖 ↗';
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  const share = document.createElement('button');
+  share.type = 'button';
+  share.textContent = '複製地點與地圖';
+  share.onclick = async () => {
+    const text = [...new Set([place.local, place.name, place.address, place.caution, url].filter(Boolean))].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = '已複製，貼給同行的人即可。';
+    } catch {
+      status.textContent = '請長按複製下方文字。';
+      const field = document.createElement('textarea');
+      field.readOnly = true;
+      field.rows = 4;
+      field.setAttribute('aria-label', '地點與地圖連結');
+      field.value = text;
+      status.append(field);
+      field.focus();
+      field.select();
+    }
+  };
+  group.append(share, map, status);
+  card.querySelector('.destination-tools')?.remove();
+  card.querySelector('.taxi-foot').before(group);
+  card.scrollTop = 0;
+}
+
+export const companions = [offerPlans, destinationTools];

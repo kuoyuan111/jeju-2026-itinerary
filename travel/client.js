@@ -385,6 +385,7 @@
     function place(k) {
       const p = t.places[k];
       placePick.value = k;
+      destinationTools(t, k);
       id('taxi-main').textContent = p.local;
       id('taxi-sub').textContent = [p.name, p.address, p.en, p.caution].filter(Boolean).join(' · ');
       if (!id('taxiCard').open) id('taxiCard').showModal();

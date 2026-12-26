@@ -15,3 +15,44 @@
 #stop-results button {
   scroll-margin-block: calc(var(--nav-height, 120px) + 12px);
 }
+
+.destination-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5rem;
+  padding: 0 0.75rem 0.9rem;
+  text-align: center;
+  color: #115e56;
+}
+.destination-tools :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 0.91rem;
+  padding-inline: 0.5rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.destination-tools p:not(:empty) {
+  flex-basis: 100%;
+  color: #234e54;
+  font-size: 0.88rem;
+}
+.destination-tools textarea {
+  width: 100%;
+  display: block;
+  color: #163942;
+  background: white;
+  font-size: 16px;
+}
+#taxiCard .taxi-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#taxiCard .taxi-body {
+  overflow-wrap: anywhere;
+}

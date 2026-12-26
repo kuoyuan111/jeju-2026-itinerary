@@ -18,6 +18,7 @@ for(const [key,info] of Object.entries(taxiCards)){
 function showTaxiCard(key){
  const k=taxiCards[key]?key:'hotel', info=taxiCards[k];
  taxiPick.value=k;
+ destinationTools(trip,k);
  id('taxi-main').textContent=info.title;
  id('taxi-sub').textContent=info.sub;
  id('taxi-en').textContent=info.en;
