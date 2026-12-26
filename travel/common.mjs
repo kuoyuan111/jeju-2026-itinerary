@@ -114,10 +114,11 @@ export function landing(trips, symbols, css, skyline, starter = false) {
       ${skyline}
     </div></header>
     <main class="wrap"><div class="row"><h2>我的旅程</h2><a href="#create-trip" class="jump-create">${icon('plus')} 建立新旅程</a></div>
+    <div id="today-trips"></div>
     <div class="shelf">${trips
       .map(
         (t, i) => `<a class="ticket" data-trip="${t.id}" href="./${t.id}/index.html#home">
-       <div class="picture" data-art="${!t.illustrated && t.art === 'island' ? 'island' : 'standard'}">${t.coverURL ? `<img alt="" src="${t.coverURL}">` : icon('map')}<span>${e(t.code)} <i></i> ${t.start.slice(0, 4)}</span></div>
+       <div class="picture" data-art="${!t.illustrated && t.art === 'island' ? 'island' : 'standard'}">${t.coverURL ? `<img alt="" src="${t.coverURL}">` : icon('map')}<span>${e(t.code)} <i></i> ${t.start.slice(0, 4)}</span><em class="trip-state" hidden></em></div>
        <div class="content"><div class="line"><h3>${e(t.destination)}</h3><b>${t.count} 天${t.nights ? ' ' + t.nights + ' 夜' : ''}</b></div>
        <p class="dates">${icon('calendar')} ${range(t)}</p>
        <p class="intro">${e(t.intro)}</p></div>
@@ -125,7 +126,7 @@ export function landing(trips, symbols, css, skyline, starter = false) {
     </a>`
       )
       .join('')}</div>
-    <a class="continue" hidden id="continue"></a>
+    <div id="resume-trips"></div>
     <section id="offline-shelf" hidden aria-labelledby="offline-heading"><div class="shelf-head"><h2 id="offline-heading">${icon('check')} 離線行程</h2>
       <span id="offline-home" role="status">準備首頁中…</span><button id="offline-retry" type="button" hidden>重試</button></div>
       <ul id="offline-list"></ul><p>建議出發前連上 Wi-Fi 儲存。天氣、線上地圖與外部連結仍需網路。</p></section>
@@ -133,20 +134,76 @@ export function landing(trips, symbols, css, skyline, starter = false) {
     </main>
     <footer class="wrap">家庭旅行手帳 v3.0 · 行程內可隨時換旅程</footer>
     <script>
-      const catalog=${safe(trips.map(({ id, destination, count, plans }) => ({ id, destination, count, plans: plans?.map((p) => [p.id, p.name]) || [] })))};
-      function recent(){
-       const el=document.getElementById('continue');el.hidden=true;
-       try{
-        const r=JSON.parse(localStorage.getItem('family-guide:last')),t=catalog.find(v=>v.id===r?.trip);
-        const m=/^#(?:home|d([1-9][0-9]*))(?:~([a-z][a-z0-9-]*))?$/.exec(r?.page);
-        if(!t||!m||Number(m[1])>t.count)return;
-        const variant=new Map(t.plans).get(m[2]);
-        if(m[2]&&!variant)return;
-        el.hidden=false;el.href='./'+t.id+'/index.html'+r.page;
-        el.textContent='接續上次瀏覽　'+t.destination+' · '+(m[1]?'Day '+m[1]:'總覽')+(variant?' · '+variant:'')+'　→';
-       }catch{}
-      }
-      recent();addEventListener('pageshow',recent);
+      (${portalShortcuts.toString()})(${safe(trips.map(({ id, destination, start, zone, count, plans }) => ({
+        id, destination, start, zone, count, plans: plans?.map((p) => [p.id, p.name]) || [],
+      })))});
     </script></body></html>`
   );
+}
+
+function portalShortcuts(catalog) {
+  const recent = document.getElementById('resume-trips');
+  const current = document.getElementById('today-trips');
+  const dates = new Map(catalog.map((t) => [t.id, new Intl.DateTimeFormat('en', {
+    timeZone: t.zone, year: 'numeric', month: '2-digit', day: '2-digit',
+  })]));
+  function saved(key) {
+    try { return localStorage.getItem('family-guide:' + key); } catch { return null; }
+  }
+  function checked(trip, hash) {
+    const m = /^#(?:home|d([1-9][0-9]*))(?:~([a-z][a-z0-9-]*))?$/.exec(hash);
+    if (!m || Number(m[1]) > trip.count) return null;
+    const plan = new Map(trip.plans).get(m[2]);
+    if (m[2] && !plan) return null;
+    return { hash, label: (m[1] ? 'Day ' + m[1] : '總覽') + (plan ? ' · ' + plan : ''),
+      suffix: plan ? '~' + m[2] : '' };
+  }
+  function action(t, hash, label) {
+    const a = document.createElement('a');
+    a.href = './' + t.id + '/index.html' + hash;
+    a.dataset.openTrip = t.id;
+    a.className = 'continue';
+    a.textContent = label + '　→';
+    return a;
+  }
+  let fingerprint;
+  function refresh() {
+    const raw = saved('last');
+    let last;
+    try { last = JSON.parse(raw); } catch {}
+    const now = new Date();
+    const values = catalog.map((t) => {
+      const parts = dates.get(t.id).formatToParts(now);
+      const iso = ['year', 'month', 'day'].map((name) => parts.find((p) => p.type === name).value).join('-');
+      return [iso, saved('jump:' + t.id)];
+    });
+    const next = JSON.stringify([raw, values]);
+    if (next === fingerprint) return;
+    fingerprint = next;
+    recent.replaceChildren();
+    current.replaceChildren();
+    for (const [i, trip] of catalog.entries()) {
+      const [iso, jump] = values[i];
+      const days = Math.round((Date.parse(iso) - Date.parse(trip.start)) / 86400000);
+      const badge = document.querySelector('[data-trip="' + trip.id + '"] .trip-state');
+      badge.hidden = false;
+      badge.textContent = days < 0 ? '還有 ' + -days + ' 天出發' : days < trip.count ? '旅程第 ' + (days + 1) + ' 天' : '已結束';
+      const progress = checked(trip, jump);
+      const latest = trip.id === last?.trip && checked(trip, last.page);
+      if (days >= 0 && days < trip.count) {
+        const today = '#d' + (days + 1) + (progress?.suffix || '');
+        current.append(action(trip, today, '今天 · ' + trip.destination + ' · ' + checked(trip, today).label));
+      }
+      if (latest) {
+        const link = action(trip, latest.hash, '接續上次瀏覽　' + trip.destination + ' · ' + latest.label);
+        link.id = 'continue';
+        recent.prepend(link);
+      } else if (progress && progress.hash !== '#home') {
+        recent.append(action(trip, progress.hash, '接續 ' + trip.destination + ' · ' + progress.label));
+      }
+    }
+  }
+  refresh();
+  for (const event of ['pageshow', 'focus', 'storage']) addEventListener(event, refresh);
+  setInterval(() => { if (!document.hidden) refresh(); }, 60000);
 }

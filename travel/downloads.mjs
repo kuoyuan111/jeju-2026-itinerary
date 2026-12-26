@@ -45,23 +45,26 @@ export async function downloads(trips, extras) {
       busy: false,
       generation: 0,
     };
-    const link = document.querySelector('a[data-trip="' + t.id + '"]');
-    link.addEventListener('click', async (event) => {
-      if (navigator.onLine || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      event.preventDefault();
-      const kind = await check(item);
-      if (kind === 'ready' || kind === 'outdated') {
-        location.assign(link.href);
-        return;
-      }
-      message.textContent = label + ' 目前無法離線開啟。連網後請先儲存這趟旅程。';
-      shelf.scrollIntoView({ block: 'center' });
-    });
     button.onclick = () => {
       if (item.ready) location.assign(new URL('index.html#home', item.dir));
       else download(item);
     };
     return item;
+  });
+  document.addEventListener('click', async (event) => {
+    if (event.defaultPrevented || navigator.onLine || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const link = event.target.closest('a[data-trip], a[data-open-trip]');
+    if (!link) return;
+    const item = all.find((t) => t.id === (link.dataset.trip || link.dataset.openTrip));
+    if (!item) return;
+    event.preventDefault();
+    const kind = await check(item);
+    if (kind === 'ready' || kind === 'outdated') {
+      location.assign(link.href);
+      return;
+    }
+    message.textContent = item.label + ' 目前無法離線開啟。連網後請先儲存這趟旅程。';
+    shelf.scrollIntoView({ block: 'center' });
   });
   async function check(item) {
     try {

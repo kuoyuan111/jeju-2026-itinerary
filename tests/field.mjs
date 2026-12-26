@@ -626,3 +626,27 @@ field('offline-map', async ({ ctx, go, p, loc, click, text }) => {
   await click('#d4 .route-preview button');
   await loc('#taxiCard').waitFor();
 });
+
+field('today-shortcut', async ({ go, p, loc, click, text }) => {
+  await p.clock.setFixedTime(new Date('2027-01-29T16:01Z'));
+  await go(mac, '#d4~dual');
+  await go(jeju, '#d4~rain');
+  await go('', '');
+  assert.match(await text('[data-trip="macao-2027"] .trip-state'), /第 2 天/);
+  assert.match(await text('#today-trips'), /澳門.*Day 2.*雙館版/);
+  assert.match(await text('[data-trip="jeju-2026"] .trip-state'), /已結束/);
+  assert.match(await text('#continue'), /濟州島.*Day 4.*雨/);
+  assert.equal(await p.locator('#resume-trips a').count(), 2);
+  await click('#today-trips a');
+  await p.waitForURL('**/macao-2027/index.html#d2~dual');
+  await go('', '');
+  await p.evaluate(() => {
+    localStorage.setItem('family-guide:jump:macao-2027', '#d95~garbage');
+    window.dispatchEvent(new Event('storage'));
+  });
+  assert.equal(await loc('#today-trips a').getAttribute('href'), './macao-2027/index.html#d2');
+  await p.clock.setFixedTime(new Date('2027-01-28T15:59Z'));
+  await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+  assert.match(await text('[data-trip="macao-2027"] .trip-state'), /還有 1 天/);
+  assert.equal(await p.locator('#today-trips a').count(), 0);
+});

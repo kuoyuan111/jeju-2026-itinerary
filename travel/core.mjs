@@ -49,6 +49,7 @@ export function generatePages(input, dir, extras = {}) {
       id: t.id,
       title: t.title,
       destination: t.destination,
+      zone: t.zone,
       code: t.code,
       count: t.count,
       nights: t.nights,

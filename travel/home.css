@@ -749,3 +749,32 @@ footer.wrap {
     display: none !important;
   }
 }
+
+.trip-state {
+  position: absolute;
+  bottom: 0.68rem;
+  right: 0.75rem;
+  padding: 0.28rem 0.62rem;
+  background: #fff5dff5;
+  color: #133d42;
+  border-radius: 8px;
+  font-size: 0.83rem;
+  font-style: normal;
+  font-weight: 720;
+}
+#today-trips .continue {
+  margin: 0 0 0.85rem;
+  color: #103e47;
+  background: #ffdf9f;
+}
+#resume-trips:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+#resume-trips .continue {
+  flex: 1 1 19rem;
+  margin: 0;
+}
+@media print { .trip-state, #resume-trips, #today-trips { display: none !important; } }
