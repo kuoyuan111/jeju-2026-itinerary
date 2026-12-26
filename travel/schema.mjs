@@ -20,6 +20,8 @@ export const schema = {
     nights:{type:'integer',minimum:0,maximum:90}, cover:file, art:{enum:['island','generic']}, hotel:id,
     plans:list(object({id,name:text(50),choices:{type:'object',propertyNames:id,additionalProperties:id}},['id','name','choices']),1,24),
     map:{enum:['naver','google']}, places:{type:'object',propertyNames:id,additionalProperties:ref('place')},
+    weather:object({lat:numeric(-90,90),lng:numeric(-180,180),recent:{type:'boolean'}},['lat','lng']),
+    personalTimer:{type:'boolean'},
     gallery:list(object({key:id,image:file,title:text(100),alt:text(360)},['key','image','title','alt']),0,250),
     reminders:list(text(96)), rain:text(240), notes:list(object({title:text(48),items:list(text(200),1)},['title','items'])),
     foods:list(object({name:text(48),image:file},['name'])), days:list(ref('day'),1,90)

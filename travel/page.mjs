@@ -112,6 +112,10 @@ export function render(t,trips,parts){
  <input type="search" id="stop-query" autocomplete="off" placeholder="輸入天數、地名或時間" enterkeyhint="search"><button id="stop-clear" hidden>清除</button></div><p class="caption" role="status" id="stop-count"></p><ul id="stop-results"></ul></section>
  <div class="index"><button type="button" class="album-launch js-only" data-album="0" aria-haspopup="dialog">${icon('map')} <span>全程圖冊<small>總覽、每日行程與備案</small></span>${icon('next')}</button>${overview}</div></div><aside>
  ${flightBlock(t)}
+ ${t.weather?`<article class="box weather-box js-only" id="weather-card" hidden><h3>${icon('cloud')} ${e(t.destination)}${t.weather.recent?'近期 5 日天氣':'行程天氣'}</h3><p class="caption" id="weather-meta"></p><ul class="weather-list" id="weather-list"></ul><div class="weather-tip" id="weather-tip" hidden></div></article>`:''}
+ ${t.personalTimer?`<form class="box data-entry js-only" id="trip-timer"><h3>個人計時</h3><p class="wide">只在開著行程的總覽顯示，沒有背景通知。</p>
+ <label class="wide">倒數分鐘<input type="number" inputmode="numeric" id="timer-minutes" required min="1" max="1440" value="30"></label>
+ <button class="guide-btn" type="submit">開始計時</button><button class="guide-btn" id="timer-clear" type="button" hidden>取消計時</button><output class="wide" id="timer-left"></output></form>`:''}
  <article id="saved" class="box js-only"><h3>${icon('star')} 我的收藏</h3><p id="empty-stars">在時間軸點「收藏」，就能從這裡回到該站。</p><div id="stars"></div></article>
  <div class="notice"><h3>${icon('info')} 看行程前</h3><p>依原行程整理，未定的站點保留時段。地圖需連網，營業時間與場次請再確認。</p></div></aside></div></section>
  ${days.map((d,i)=>dayPanel(t,d,i)+(d.alternatives||[]).map(alt=>`<template id="alt-${d.id}-${alt.id}">${dayPanel(t,{...d,...alt,id:d.id},i)}</template>`).join('')).join('')}

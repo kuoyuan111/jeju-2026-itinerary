@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "macao-2027",
+  "weather": { "lat": 22.1987, "lng": 113.5439, "recent": true },
   "destination": "澳門",
   "code": "MACAO",
   "title": "澳門，慢慢玩五天",

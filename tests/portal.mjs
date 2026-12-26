@@ -156,9 +156,22 @@ try{
  assert.equal(calendar.match(/BEGIN:VEVENT/g)?.length,2);
  for(const expected of ['DTSTART:20260704T062500Z','DTEND:20260704T083000Z','DTSTART:20260711T131500Z','DTEND:20260711T161500Z'])assert.ok(calendar.includes(expected));
  console.log('Same-origin state, local ledger, checklist, journal, search, offline names, both PNGs, print privacy and flight times passed.');
+ await page.route('https://api.open-meteo.com/**',route=>{
+   const query=new URL(route.request().url()).searchParams;
+   if(query.get('timezone')!=='Asia/Seoul'||query.get('forecast_days')!=='3')return route.abort();
+   return route.fulfill({json:{daily:{time:['2026-07-08','2026-07-09','2026-07-10','2026-07-11'],weather_code:[0,0,61,0],
+     temperature_2m_max:[23,24,24,24],temperature_2m_min:[18,17,null,17]}}});
+ });
  await page.clock.setFixedTime(new Date('2026-07-08T15:20:00Z'));
  await visit(origin+'jeju-2026/index.html#home');await page.reload();
  assert.match(await txt('#today-banner'),/Day 6/);
+ await loc('#weather-card').waitFor();assert.equal(await page.locator('#weather-list li').count(),2);
+ await fill('#timer-minutes','5');await click('#trip-timer button');
+ assert.match(await txt('#timer-left'),/5 分鐘.*韓國時間/);
+ await page.clock.setFixedTime(new Date('2026-07-08T15:26:00Z'));
+ await page.reload();assert.match(await txt('#timer-left'),/時間到了/);
+ await click('#timer-clear');assert.equal(await txt('#timer-left'),'');
+ await page.unroute('https://api.open-meteo.com/**');
  await visit(pathToFileURL(path.join(stage,'extra','demo-12','index.html')).href+'#d10');
  assert.match(await txt('#head-d10'),/試驗 10/);assert.match(await txt('#d10 .kicker'),/2028.*1 月 7 日/);
  assert.match(await txt('#d10 .stop'),/<\/script><b>原樣顯示<\/b>/);
