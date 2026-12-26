@@ -58,6 +58,30 @@ export function journeyEngine() {
     }
     return { ids, labels, names };
   }
+  // Search public itinerary fields only. Never index a personal note or booking.
+  function stopQuery(raw, places) {
+    const norm = (s) => s.normalize('NFKC').toLowerCase();
+    const terms = norm(raw)
+      .replace(/第\s*(\d+)\s*天/g, ' d$1 ')
+      .replace(/\bday\s*(\d+)/g, 'd$1 ')
+      .trim().split(/\s+/).filter(Boolean);
+    return (d, n, s, time = '', details = false) => {
+      const place = places[s.place];
+      const fields = [
+        s.name, s.slot, s.at, s.end, time, s.timeLabel, s.calendar?.title, s.calendar?.location,
+        place?.name, place?.local, place?.en, place?.address, place?.query, s.query,
+        ...(details ? [s.note, d.title] : []),
+      ].filter(Boolean).map((v) => norm(v).replace(/\s+/g, ''));
+      return terms.length > 0 && terms.every((part) => {
+        const day = /^d(\d+)$/.exec(part);
+        if (day) return +day[1] === n;
+        const date = /^(?:(\d{4})[-/])?(\d{1,2})[-/](\d{1,2})$/.exec(part);
+        if (date) return (!date[1] || date[1] === d.date.slice(0, 4)) &&
+          +date[2] === +d.date.slice(5, 7) && +date[3] === +d.date.slice(8);
+        return fields.some((v) => v.includes(part));
+      });
+    };
+  }
   const minutesOf = (value) =>
     value === '' ? null : Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
   const clockText = (m) =>
@@ -349,6 +373,7 @@ export function journeyEngine() {
     activeStop,
     delayOptions,
     schedule,
+    stopQuery,
     localTime,
     localDateTable,
     minutesOf,

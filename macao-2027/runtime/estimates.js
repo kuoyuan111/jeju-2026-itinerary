@@ -12,21 +12,20 @@ function activeStops(day){
 }
 const stopQuery=id('stop-query'),stopResults=id('stop-results'),stopCount=id('stop-count');
 function findStops(){
- const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
- const query=normalize(stopQuery.value);
- const words=stopQuery.value.trim().split(/\s+/).map(normalize);
+ const query=stopQuery.value.trim();
  stopResults.replaceChildren();stopCount.textContent='';
  id('stop-clear').hidden=!query;
  if(!query)return;
- for(const [day,date] of Object.entries(dayDates)){
-  for(const stop of activeStops(day)){
+ const match=engine.stopQuery(query,trip.places);
+ const days=engine.schedule(trip,plan).days;
+ for(const [i,d] of days.entries()){
+  const date=dayDates[d.id];
+  for(const [j,stop] of activeStops(d.id).entries()){
    const name=stop.querySelector('h4').textContent;
    const time=stop.querySelector('.when time').textContent;
    const key=stop.querySelector('[data-place]')?.dataset.place;
    const card=taxiCards[key];
-   const aliases=[name,date,day,'Day '+day.slice(1),time,places[key]?.[0],card?.en,card?.title].filter(Boolean).map(normalize);
-   const matches=word=>aliases.some(alias=>alias.includes(word));
-   if(!matches(query)&&!words.every(matches))continue;
+   if(!match(d,i+1,d.stops[j],time))continue;
    const li=doc.createElement('li'),jump=doc.createElement('button'),meta=doc.createElement('small');
    meta.textContent=date+' · '+time;
    jump.type='button';jump.append(meta,name);
@@ -47,7 +46,9 @@ function findStops(){
 }
 stopQuery.oninput=findStops;
 stopQuery.onkeydown=e=>{
- if(e.key==='Enter'&&!e.isComposing)stopResults.querySelector('button')?.focus();
+ if(e.isComposing)return;
+ if(e.key==='Escape'&&stopQuery.value){e.preventDefault();id('stop-clear').click()}
+ if(e.key==='Enter'&&stopResults.firstChild){e.preventDefault();stopResults.querySelector('button').focus()}
 };
 id('stop-clear').onclick=()=>{stopQuery.value='';findStops();stopQuery.focus()};
 function dayDetails(day){

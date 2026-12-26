@@ -304,32 +304,14 @@
       b.prepend(el('small', 'Day ' + (x.i + 1) + ' · ' + dayText(x.d.date) + ' · ' + fullTime(x.s)));
       return b;
     }
-    const norm = (str) => str.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
     function searchStops() {
-      const keywords = query.value.trim().split(/\s+/).filter(Boolean).map(norm);
-      const hits = keywords.length
-        ? allStops.filter(({ i, d, s }) => {
-            const bits = norm(
-              [
-                d.date,
-                dayText(d.date),
-                d.title,
-                title(s),
-                s.note,
-                fullTime(s),
-                t.places[s.place]?.local,
-                t.places[s.place]?.name,
-              ].join(' ')
-            );
-            return keywords.every((w) =>
-              /^(?:day|d)\d+$/.test(w) ? Number(w.replace(/\D/g, '')) === i + 1 : bits.includes(w)
-            );
-          })
-        : [];
+      const keyword = query.value.trim();
+      const matches = engine.stopQuery(keyword, t.places);
+      const hits = keyword ? allStops.filter(({ i, d, s }) => matches(d, i + 1, s, fullTime(s), true)) : [];
       const list = id('stop-results');
       list.replaceChildren();
-      id('stop-clear').hidden = !keywords.length;
-      id('stop-count').textContent = keywords.length
+      id('stop-clear').hidden = !keyword;
+      id('stop-count').textContent = keyword
         ? hits.length
           ? '找到 ' + hits.length + ' 筆'
           : '找不到，試試日期或景點名稱。'
