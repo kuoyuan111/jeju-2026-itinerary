@@ -273,3 +273,24 @@ scenario('cities', async () => {
   await tap('.travel-all');
   await one('.shelf').waitFor();
 });
+
+scenario('finder', async () => {
+  await go();
+  await one('#stop-query').fill('威尼斯人');
+  await one('#stop-results li').waitFor();
+  await one('#stop-results li:nth-child(5)').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await p.evaluate(() => scrollBy(0, 160));
+  await shot('finder');
+  const query = await rect('.search-line'), bar = await rect('.nav');
+  assert.ok(query.y >= bar.y + bar.height - 1);
+  await target('#stop-clear');
+  await tap('#stop-clear');
+  assert.equal(await one('#stop-query').inputValue(), '');
+  await draw();
+  assert.ok((await rect('#stop-query')).y >= (await rect('.nav')).height - 2, 'search is visible after clearing');
+  await go(jeju);
+  await view(320,690);
+  await one('#stop-query').fill('牛島');
+  await target('#stop-clear');
+  await target('#stop-results button');
+});
