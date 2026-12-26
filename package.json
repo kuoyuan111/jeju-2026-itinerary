@@ -5,6 +5,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node travel/build.mjs",
+    "test:model": "node --test tests/*.test.mjs",
     "validate": "node validate-assets.mjs",
     "test:jeju": "node test-jeju.mjs",
     "test:macao": "node test-macao.mjs",

@@ -1,0 +1,101 @@
+/* Trip-length and content adaptations of the existing layout. */
+.travel-mark{color:#ffe1a9;font:700 3.1rem Georgia,serif;letter-spacing:.13em;position:absolute;right:3%;bottom:21%}
+.guide .release a{color:#ffda94;padding:.45rem 0}
+.guide .dates{display:flex;gap:3px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.guide .nav .dates a{min-width:54px;flex:1;white-space:nowrap;padding-inline:.05rem;min-height:48px}
+.guide .nav .dates a::before{display:none}
+.guide .nav .dates a small{display:block;margin:0}
+.guide .nav .dates a:first-child{position:sticky;left:0;background:var(--paper);z-index:1;flex-direction:column;gap:0;font-size:.82rem}
+.guide .nav .dates a:first-child[aria-current]{background:var(--deep)}
+.guide .nav .more{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)}
+.guide .day-nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.guide .day-nav button{white-space:nowrap}
+.guide .paper-kit{display:none}
+.guide .overview-copy,.guide .description,.guide .place-list div,.guide .data-entry label,.guide #ledger div,.guide .stop h4,.guide #meet-card,.guide .place-grid button{min-width:0;overflow-wrap:anywhere}
+.guide .stop h4{margin:0}
+.guide .stop .when{padding-right:1rem}
+.guide .day-kit summary{gap:.35rem;justify-content:flex-start}
+.guide .day-kit summary::after{margin-left:auto}
+.guide .day-photo img,.guide .overview img{object-position:center;background:#fff5e1}
+.guide .art-fallback{display:grid;place-items:center;background:linear-gradient(140deg,#0c3f47,#29816e);position:absolute;inset:0;color:#fff}
+.guide .art-fallback .ico{position:static;margin:0;display:block;color:#ffda94;width:38%;height:38%}
+.guide .day-photo .art-fallback{z-index:-2}
+.guide .day-photo .postcard-launch{background:#fff7e7;color:#103c43}
+.guide .box h3,.guide .note-lines{overflow-wrap:anywhere}
+.guide-btn,.map-go,.guide #ledger button{display:inline-flex;justify-content:center;align-items:center;gap:.4rem;min-height:44px;border-radius:10px;padding:.6rem .85rem;font-weight:680;font-size:.92rem;background:var(--wash);color:var(--jade)}
+.guide-btn{margin-top:.7rem}
+#add-expense .guide-btn{background:#10675f;color:white}
+.guide .place-list,.guide #ledger{list-style:none;padding:0}
+.guide .place-list li,.guide #ledger li{display:flex;justify-content:space-between;gap:.7rem;align-items:center;padding:.8rem 0;border-top:1px solid var(--line)}
+.guide .map-go,.guide #ledger button{flex:none}
+.guide .place-list li:first-child{margin-top:.65rem}
+.guide .place-list h4{font-size:1.03rem}
+.guide .place-list p{font-size:.94rem}
+.guide .note-lines{padding-left:1.2rem}.note-lines li{margin:.4rem 0}
+.guide .place-grid,.guide .food-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:1rem}
+.guide .place-grid button{display:grid;gap:.48rem;text-align:left;margin:0}
+.guide .place-grid button:hover{border-color:var(--jade)}
+.guide .place-grid span{color:var(--soft);font-size:.92rem}
+.guide .place-grid b{font-size:1.2rem}
+.guide .food-grid .box{margin:0;overflow:hidden;padding:0}
+.food-grid h3{padding:.8rem 1rem}.food-grid :is(img,.art-fallback){display:block;width:100%;height:176px;object-fit:contain;background:#fff9eb}
+.guide .data-entry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.data-entry h3,.data-entry .wide{grid-column:1/-1}
+.data-entry label{font-size:.94rem;font-weight:620;color:var(--soft)}
+.data-entry input,.data-entry select{display:block;width:100%;padding:.55rem;min-height:45px;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;margin-top:.35rem}
+#ledger-total,#converted{font-size:1.4rem;color:var(--jade);font-weight:730;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#ledger-total{margin-bottom:.8rem}
+#stars button{display:block;width:100%;text-align:left;min-height:44px;border-top:1px solid var(--line);padding:.6rem 0}
+#stars button small{display:block;color:var(--jade)}
+.guide #quick-days{grid-template-columns:repeat(auto-fit,minmax(55px,1fr))}
+.guide #quick-list .flight-row{display:block}
+.guide #quick-list .flight-row small{display:block}
+.guide #quick-list button:first-child{flex:1}
+.guide #quick-list button+button{flex-shrink:0}
+.guide #quick-list .quick-when{font-size:.88rem}
+.guide #taxiCard .taxi-head button{min-width:44px;min-height:44px}
+.guide #taxiCard .taxi-main{overflow-wrap:anywhere}
+.guide .trip-day .stop:focus-visible{outline-offset:4px}
+.guide #quick-actions button,.guide #quick-list button:first-child{min-width:0}
+@media(max-width:770px){
+.guide .day-nav button{flex-direction:column;gap:.15rem}
+.guide .travel-mark{font-size:1.55rem;bottom:8%;right:5%}
+.guide .more a:last-child{grid-column:span 1}
+.guide .day-nav button{font-size:.85rem}
+.guide .nav .dates a{min-width:48px;font-size:.88rem}
+.guide #quick-days{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:620px){.guide .nav .more{grid-template-columns:1fr 1fr .8fr .8fr 1.25fr;grid-auto-flow:row}.guide .dates{scroll-padding-left:51px}.guide .nav .more:has(>a:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}.guide .day-photo img{object-position:50% 43%}}
+@media(max-width:390px){.big .guide .day-nav button{font-size:.74rem}.guide .data-entry{grid-template-columns:1fr}.guide .dateline{gap:.28rem;font-size:.67rem}.guide .family{font-size:.7rem}.guide .intro h1{letter-spacing:.015em}}
+@media print{
+ html.active .guide .aux,html.active .guide .aux.panel[hidden],.guide #saved,.guide .js-only,.guide .map-go,.guide .journal,.guide .stop .taxi-btn,.guide .day-photo,.guide .tail,.guide footer,.guide .actions,.guide .tools{display:none!important}
+ .guide .chapter{display:block}.guide .chapter>div{padding:.5rem 1rem}.guide .mast{padding:0}
+ .guide .paper-kit{display:block}.guide .paper-kit:has(p:empty){display:none}
+ .guide .overviewGrid{display:block}.guide .overviewGrid aside{display:none}.guide .index{gap:.4rem}
+ .guide .overview{padding:.45rem .75rem}.guide .overview h3{font-size:1.05rem}.guide .overview .dateblock{font-size:.88rem}.guide .overview h3,.guide .overview p{margin:0}
+ .guide .overview p{font-size:.85rem}.guide .overview .dateblock:before{display:none}
+ .guide .stop .when{padding:0}.guide .stop .description{padding:0}.guide .place-list li{padding:.45rem 0}
+ .guide .intro p,.guide .dateline,.guide .family,.guide #countdown,.guide h1{color:#fff}
+}
+
+.guide .overview img[data-art="scene-jeju-coast.png"]{object-fit:cover;clip-path:inset(0);object-position:center}
+.guide .overview .overview-copy{position:relative}
+.guide .day-photo img[data-art="scene-jeju-coast.png"]{width:144%;height:144%;left:-22%;top:-22%;object-position:50% 45%}
+.guide .day-photo img[data-art="scene-snoopy.png"]{width:137%;height:137%;top:-18%;left:-18%;object-position:50% 67%}
+.guide .food-grid .art-fallback{position:relative}
+.guide .dates{position:relative}
+@media(max-width:522px){.guide .nav .two-dates{display:grid;grid-template-columns:minmax(48px,.85fr) repeat(var(--date-columns,4),minmax(0,1fr));gap:.14rem}.guide .nav .two-dates a{min-height:44px;min-width:0;flex-direction:row}.guide .nav .two-dates a:first-child{grid-row:1/3;min-width:0}.guide .nav .two-dates a small{font-size:.75rem}.guide .nav .two-dates a span{font-size:.9rem}.big .guide .nav .two-dates a span{font-size:.82rem}}
+@media(min-width:523px) and (max-width:620px){.guide .nav .dates a{min-width:46px}}
+
+.guide .panel{scroll-margin-top:calc(var(--nav-height) + 15px)}
+.guide #home{scroll-margin-top:100vh}
+.guide .nav .dates a:first-child[aria-current=page]{color:white}
+.guide #quick .quick-body{padding-bottom:1.25rem}
+
+.guide .nav .more:has(>a:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media print{.guide{font-size:11.3pt}.guide .trip-day .stop{padding-block:.55rem}.guide .trip-day h4{font-size:1.18rem}.guide .overview{padding:.72rem}.guide .mast{padding-inline:1.25rem}.guide .trip-day .description p{line-height:1.52}.guide .paper-kit h3{font-weight:bold}}
+
+
+.guide .travel-mark{max-width:43%;overflow-wrap:anywhere;text-align:right;font-size:clamp(1.1rem,3vw,2rem);line-height:1}
+@media(max-width:760px){.guide .travel-mark{max-width:56%;font-size:1.2rem}}
+@media(max-width:360px){.guide .travel-mark{font-size:.95rem}}

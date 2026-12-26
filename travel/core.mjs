@@ -1,0 +1,60 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {schema,validate,dayDate} from './schema.mjs';
+import {landing} from './common.mjs';
+import {render} from './page.mjs';
+
+const kit=path.dirname(fileURLToPath(import.meta.url)), lab=path.dirname(kit);
+const read=file=>fs.readFileSync(file,'utf8');
+const file=name=>read(path.join(kit,name));
+function imageURL(t,name,extras){
+  if(!name)return '';
+  const folder=extras?.assetRoot?.(t) || path.join(lab,'trips',t.id);
+  const media=path.join(folder,name);
+  if(!fs.existsSync(media)||fs.lstatSync(media).isSymbolicLink()||fs.lstatSync(folder).isSymbolicLink()||!fs.statSync(media).isFile())throw Error('缺圖片或不是普通檔案 '+name);
+  const ext=path.extname(media).slice(1).replace(/^jpg$/,'jpeg');
+  return 'data:image/'+ext+';base64,'+fs.readFileSync(media).toString('base64');
+}
+export function generatePages(input,dir,extras={}){
+  const legacy=extras.legacy||[];
+  const ids=new Set(legacy.map(t=>t.id));
+  const symbols=extras.symbols||file('icons.svg'), sky=extras.sky||file('island.svg');
+  const skin=extras.skin||file('skin.css'),switchStyle=file('picker.css');
+  const dataURL=(t,name)=>imageURL(t,name,extras);
+  const incoming=input.map(data=>{
+    const t=validate(data);
+    if(ids.has(t.id)||/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(t.id))throw Error('旅程 ID 重複或不可用 '+t.id);
+    ids.add(t.id);
+    return {...t,count:t.days.length,end:dayDate(t,t.days.length-1)};
+  });
+  const trips=[...legacy,...incoming.map(t=>({id:t.id,destination:t.destination,code:t.code,count:t.count,nights:t.nights,start:t.start,end:t.end,intro:t.intro,travelMode:t.travelMode,art:t.art,coverURL:dataURL(t,t.cover)}))];
+  if(!trips.length)throw Error('請在 trips 中至少放一份旅程 JSON');
+  const pages=new Map([['index.html',landing(trips,symbols,file('home.css'),sky)]]);
+  if(extras.decorate)extras.decorate(trips,pages);
+  const style=skin.replaceAll('content:"MOP"','content:""').replaceAll('content:"約 NT$"','content:""')+'\n'+switchStyle+'\n'+file('trip.css');
+  for(const t of incoming){
+    const names=new Set([t.cover,...t.days.map(d=>d.image),...(t.foods||[]).map(f=>f.image)].filter(Boolean));
+    const images=Object.fromEntries([...names].map(n=>[n,dataURL(t,n)]));
+    const art=t.art==='island'?file('island.svg'):'<span class="travel-mark" aria-hidden="true">'+t.code+'</span>';
+    pages.set(t.id+'/index.html',render(t,trips,{symbols,style,script:file('client.js'),art,images}));
+  }
+  for(const [name,page] of pages){
+    const output=path.join(dir,name);
+    fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,page,'utf8');
+  }
+  return trips.map(t=>({trip:t.id,days:t.count}));
+}
+export function build(generate){
+  const folder=path.join(lab,'trips');
+  const input=fs.readdirSync(folder).filter(n=>n.endsWith('.json')).sort().map(name=>{
+    if(!fs.lstatSync(path.join(folder,name)).isFile())throw Error('旅程檔案格式錯誤 '+name);
+    const t=JSON.parse(read(path.join(folder,name)));if(name!==t.id+'.json')throw Error(name+' 名稱需要和 id 一致');return t;
+  });
+  const dest=path.join(lab,'dist');
+  fs.mkdirSync(dest,{recursive:true});
+  fs.writeFileSync(path.join(dest,'.gitignore'),'*\n');
+  const report=generate(input,path.join(dest,'site'));
+  fs.writeFileSync(path.join(dest,'trip.schema.json'),JSON.stringify(schema,null,2)+'\n');
+  console.table(report);
+}

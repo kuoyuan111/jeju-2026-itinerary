@@ -1,0 +1,78 @@
+export const escapeText=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const safe=v=>JSON.stringify(v).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
+export const icon=id=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+export const meta=title=>`<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#113e47"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><title>${escapeText(title)}</title>`;
+export const dateText=d=>d.replaceAll('-','.');
+export const range=t=>t.start===t.end?dateText(t.start):dateText(t.start)+' — '+dateText(t.end).slice(t.start.slice(0,4)===t.end.slice(0,4)?5:0);
+export const dayText=d=>Number(d.slice(5,7))+'/'+Number(d.slice(8));
+export const weekday=d=>'週'+'日一二三四五六'[new Date(d+'T00:00:00Z').getUTCDay()];
+export const pad=n=>String(n).padStart(2,'0');
+export const switchIcon='<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>';
+export const switchLink=`<a class="travel-switch" aria-haspopup="dialog" href="../index.html">${switchIcon}<span>換旅程</span></a>`;
+export function picker(trips,active){
+  return `<dialog id="travel-picker" aria-labelledby="travel-label">
+  <header><h2 id="travel-label">切換旅程</h2><button type="button" aria-label="關閉旅程選單">關閉</button></header>
+  <div>${trips.map(t=>`<a class="travel-option" data-guide="${t.id}" data-count="${t.count}" href="../${t.id}/index.html#home" ${t.id===active?'aria-current="true"':''}>
+    <span><b>${escapeText(t.destination)}</b> · ${t.count} 天${t.nights?' '+t.nights+' 夜':''} <small>${range(t)}</small><small class="resume-hint"></small></span>
+    ${t.id===active?'<em>目前</em>':icon('next')}</a>`).join('')}
+  <a class="travel-all" href="../index.html">${icon('map')} 回旅程首頁</a></div></dialog>
+  <script>(()=>{const a=document.querySelector('.travel-switch'),dialog=document.getElementById('travel-picker');
+    if(dialog.showModal)a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();remember();resume();dialog.showModal()};
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    dialog.querySelector('[aria-current]').onclick=e=>{e.preventDefault();dialog.close()};
+    dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+    addEventListener('pagehide',()=>dialog.close());
+    const prefix='family-guide:',current='${active}';
+    const hash=/^#d([1-9][0-9]*)(?:~([a-z]+))?$/;
+    function remember(){try{
+      const page=hash.test(location.hash)?location.hash:'#home';
+      if(page!=='#home')localStorage.setItem(prefix+'jump:'+current,page);
+      localStorage.setItem(prefix+'last',JSON.stringify({trip:current,page}));
+    }catch{}}
+    function resume(){try{
+      for(const option of dialog.querySelectorAll('[data-guide]')){
+        if(option.dataset.guide===current)continue;
+        const jump=localStorage.getItem(prefix+'jump:'+option.dataset.guide),m=hash.exec(jump);
+        if(!m||Number(m[1])>Number(option.dataset.count))continue;
+        option.hash=jump;
+        const variant=new Map([['dual','雙館版'],['early','下午場'],['science','科學館']]).get(m[2]);
+        option.querySelector('.resume-hint').textContent='接續 Day '+m[1]+(variant?' · '+variant:'');
+      }
+    }catch{}}
+    dialog.addEventListener('beforetoggle',resume);resume();
+    addEventListener('pagehide',remember);addEventListener('hashchange',remember);addEventListener('pageshow',remember);remember();
+  })();</script>`;
+}
+export function landing(trips,symbols,css,skyline){
+  const e=escapeText;
+  return meta('旅程首頁｜家庭旅行手帳')+`<style>${css}</style></head><body>${symbols}
+    <header class="banner"><div class="wrap mast">
+      <div><div class="brand">${icon('map')} 家庭旅行手帳</div>
+      <h1>這次，去哪裡？</h1><p>選一趟，查看每天的安排。</p></div>
+      ${skyline}
+    </div></header>
+    <main class="wrap"><div class="row"><h2>我的旅程</h2><span>${pad(trips.length)} TRIPS</span></div>
+    <div class="shelf">${trips.map((t,i)=>`<a class="ticket" data-trip="${t.id}" href="./${t.id}/index.html#home">
+       <div class="picture" data-art="${t.art==='island'?'island':'standard'}">${t.coverURL?`<img alt="" src="${t.coverURL}">`:icon("map")}<span>${e(t.code)} <i></i> ${t.start.slice(0,4)}</span></div>
+       <div class="content"><div class="line"><h3>${e(t.destination)}</h3><b>${t.count} 天${t.nights?' '+t.nights+' 夜':''}</b></div>
+       <p class="dates">${icon('calendar')} ${range(t)}</p>
+       <p class="intro">${e(t.intro)}</p></div>
+       <div class="stub"><span>${icon(i?'map':'bag')} ${e(t.travelMode)}</span><strong>開啟行程 ${icon('next')}</strong></div>
+    </a>`).join('')}</div>
+    <a class="continue" hidden id="continue"></a>
+    </main>
+    <footer class="wrap">家庭自用 · 行程內點「換旅程」可隨時切換</footer>
+    <script>
+      const catalog=${safe(trips.map(({id,destination,count})=>({id,destination,count})))};
+      function recent(){
+       const el=document.getElementById('continue');el.hidden=true;
+       try{
+        const r=JSON.parse(localStorage.getItem('family-guide:last')),t=catalog.find(v=>v.id===r?.trip);
+        const m=/^#d([1-9][0-9]*)(?:~[a-z]+)?$/.exec(r?.page);if(!t||(!m&&r.page!=='#home')||Number(m?.[1])>t.count)return;
+        el.hidden=false;el.href='./'+t.id+'/index.html'+r.page;
+        el.textContent='接續上次瀏覽　'+t.destination+' · '+(m?'Day '+m[1]:'總覽')+'　→';
+       }catch{}
+      }
+      recent();addEventListener('pageshow',recent);
+    </script></body></html>`;
+}
