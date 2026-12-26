@@ -158,3 +158,43 @@ field('overnight', async ({ go, p, text, click, loc, fill }) => {
   await p.evaluate(() => window.dispatchEvent(new Event('pageshow')));
   assert.match(await text('#today-banner'), /今天是 Day 2/);
 });
+
+field('clock-backup', async ({ p, go, click, loc, fill, download, text }) => {
+  await go(mac, '#d3~dual');
+  const change = async (at) => {
+    const field = p.locator('#d3 input[id^="departure-"]:visible');
+    await field.fill(at);
+    await field.press('Enter');
+  };
+  await change('10:48');
+  await click('.nav a[href="#prep~dual"]');
+  const backup = async () => {
+    p.once('dialog', (d) => d.accept());
+    return JSON.parse(Buffer.from(await download('#vault-download'), 'base64'));
+  };
+  const basic = await backup();
+  assert.ok(!('clocks' in basic));
+  await click('#backup-clocks');
+  const full = await backup();
+  assert.equal(full.clocks['d3-dual'].actual[0], 648);
+  assert.equal(Object.keys(full.clocks).length, 9);
+  assert.ok(!('notes' in full));
+  await click('.nav a[href="#d3~dual"]');
+  await change('10:55');
+  await click('.nav a[href="#prep~dual"]');
+  await click('#vault-import-toggle');
+  const load = async (data) => {
+    await fill('#vault-import-text', Buffer.from(JSON.stringify(data)).toString('base64'));
+    await click('#vault-import-apply');
+  };
+  const invalid = structuredClone(full);
+  invalid.clocks['d3-dual'].actual[1] = 620;
+  await load(invalid);
+  assert.match(await text('#vault-status'), /未覆蓋/);
+  p.once('dialog', (d) => d.accept());
+  await load(full);
+  await click('.nav a[href="#d3~dual"]');
+  assert.equal(await loc('#d3 input[id^="departure-"]:visible').inputValue(), '10:48');
+  await p.reload();
+  assert.equal(await loc('#d3 input[id^="departure-"]:visible').inputValue(), '10:48');
+});

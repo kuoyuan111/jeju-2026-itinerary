@@ -148,6 +148,7 @@ function makeKit(day,schedule){
 window.addEventListener('storage',e=>{
  if(e.key===dayKitKey||e.key===null){packed=readKit();refreshKits()}
 });
+const clockBackups=new Map();
 function setupDayClock(schedule,number){
  const day=schedule.closest('.panel').id;
  const dayInfo=trip.days.find(d=>d.id===day),lead=dayInfo.lead||0;
@@ -368,6 +369,12 @@ function setupDayClock(schedule,number){
   }catch(e){temporary=true;return view.actual}
  }
  view.actual=readRecords();
+ // Use the local registry to resolve storage keys. Imported data never supplies a key.
+ clockBackups.set(day+'-'+variant,{
+  storageKey,signature,valid,
+  snapshot:()=>({signature,actual:view.actual}),
+  restore:actual=>{temporary=false;view.actual=actual;paint()}
+ });
  // Other open tabs can log a different stop. Merge the latest snapshot before
  // writing, and never silently overwrite a change to the stop being edited.
  window.addEventListener('storage',event=>{

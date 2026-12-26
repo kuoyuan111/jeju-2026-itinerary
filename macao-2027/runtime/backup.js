@@ -30,9 +30,15 @@ const decodeB64=str=>{
  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
 };
+const includeClock=doc.createElement('input'),clockLabel=doc.createElement('label');
+includeClock.type='checkbox';includeClock.id='backup-clocks';includeClock.autocomplete='off';
+clockLabel.className='diary-choice';
+clockLabel.append(includeClock,'備份所有方案的實際到離時間');
+id('backup-diary').closest('label').after(clockLabel);
 function backupCode(){
+ const clocks=includeClock.checked?Object.fromEntries([...clockBackups].map(([k,c])=>[k,c.snapshot()])):undefined;
  const notes=id('backup-diary').checked?Object.fromEntries([...journals].map(([day,{input}])=>[day,input.value])):undefined;
- return encodeB64({v:2,tripId:trip.id,vault:readVault(),cash:cashData,rates:saveRates(),checks:checklist.map(x=>x.checked),kit:[...packed],stars:[...favorites],notes});
+ return encodeB64({v:2,tripId:trip.id,vault:readVault(),cash:cashData,rates:saveRates(),checks:checklist.map(x=>x.checked),kit:[...packed],stars:[...favorites],notes,clocks});
 }
 id('vault-export').onclick=()=>copyText(backupCode(),'已複製未加密的私人備份碼，請勿公開。');
 id('vault-download').onclick=()=>{
@@ -60,6 +66,16 @@ function parseBackup(code){
  const {v,vault,cash,rates,checks}=data;
  const kit=v===2?data.kit:undefined,notes=v===2?data.notes:undefined;
  const stars=v===2?data.stars:undefined;
+ const clocks=v===2?data.clocks:undefined;
+ if(clocks!==undefined){
+  if(data.tripId!==trip.id||!clocks||typeof clocks!=='object'||Array.isArray(clocks)||
+     Object.keys(clocks).length!==clockBackups.size)throw Error('Clock set mismatch');
+  for(const [k,c] of clockBackups){
+   const entry=clocks[k];
+   if(entry?.signature!==c.signature||!c.valid(entry.actual))throw Error('Clock mismatch');
+   clocks[k]={signature:c.signature,actual:entry.actual};
+  }
+ }
  const placeKeys=new Set(favoriteRows.map(row=>row.key));
  if(stars!==undefined&&(!Array.isArray(stars)||!stars.every(k=>placeKeys.has(k))))throw new Error('Invalid favorites');
  const allowed=new Set(dayKits.flatMap(({boxes})=>boxes.map(box=>box.value)));
@@ -77,12 +93,13 @@ function parseBackup(code){
   throw new Error('Invalid backup');
  }
  const items=cash.items.map(({day,item,amt,pay},i)=>({id:String(i),day,item,amt,pay}));
- return {vault,kit,notes,stars,cash:{start:cash.start,items},rates:{mopTwd:rates.mopTwd,hkdMop:rates.hkdMop},
+ return {vault,kit,notes,stars,clocks,cash:{start:cash.start,items},rates:{mopTwd:rates.mopTwd,hkdMop:rates.hkdMop},
   checks:checklist.map((box,i)=>checks[i]??box.checked)};
 }
 // Snapshot first. A quota failure must not be reported as a successful restore.
 function persistBackup(data){
  const entries=[[vaultKey,data.vault],[cashKey,data.cash],[rateKey,data.rates],[storeKey,data.checks]];
+ if(data.clocks)for(const [k,c] of clockBackups)entries.push([c.storageKey,data.clocks[k]]);
  if(data.stars)entries.push([favoritesKey,data.stars]);
  if(data.kit)entries.push([dayKitKey,data.kit]);
  if(data.notes)for(const [day,text] of Object.entries(data.notes))entries.push([journalPrefix+day,text]);
@@ -114,7 +131,8 @@ id('vault-import-apply').onclick=async()=>{
   ' 筆、清單勾選 '+data.checks.filter(Boolean).length+' 項及匯率。'+
   (data.stars?'將取代收藏 '+data.stars.length+' 筆。':'保留本機收藏。')+
   (data.kit?'將取代每日出門清單。':'保留每日出門清單。')+
-  (data.notes?'將取代五天日記，含空白日。':'保留本機日記。');
+  (data.notes?'將取代五天日記，含空白日。':'保留本機日記。')+
+  (data.clocks?'將取代各方案的實際到離時間，含空白紀錄。':'保留本機校時。');
  if(!confirm(summary+'\n將取代目前的備忘、帳本、清單與匯率，確定匯入？'))return;
  try{persistBackup(data)}catch{
   vaultStatus.textContent='儲存失敗，請保留原備份並檢查瀏覽器儲存空間。';return;
@@ -128,6 +146,7 @@ id('vault-import-apply').onclick=async()=>{
  if(data.notes)for(const [day,{input,status}] of journals){
   input.value=data.notes[day];status.textContent='已從私人備份還原。';
  }
+ if(data.clocks)for(const [k,c] of clockBackups)c.restore(data.clocks[k].actual);
  updateProgress();closeImport();id('recap').open=false;
  vaultStatus.textContent='已匯入。'+summary;
  notify('已匯入本機備份。');
