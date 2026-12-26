@@ -43,6 +43,8 @@ export function attachLedger({ t, days, signal, prefix, get, put, engine, fmt, e
   const search = receiptFilter(id('method-total'), draw);
   const scoped = () => expenses.filter((x) => !filter.value || x.day === filter.value);
   const selected = () => scoped().filter(search.matches);
+  const today = days.find((d) => d.date === engine.localTime(t.zone).iso);
+  if (today) dayPicker.value = today.id;
   function draw() {
     const all = scoped();
     const rows = all.filter(search.matches);
@@ -150,6 +152,11 @@ export function attachLedger({ t, days, signal, prefix, get, put, engine, fmt, e
     draw();
   }
   function selectDay(day) {
+    if (edit || note.value || amount.value) {
+      toast('已保留未送出的帳目與日期，請先完成或取消。');
+      return;
+    }
+    search.reset();
     dayPicker.value = day;
     filter.value = day;
     refreshLimit();
@@ -177,6 +184,7 @@ export function attachLedger({ t, days, signal, prefix, get, put, engine, fmt, e
   base.onchange = draw;
   calc.oninput = draw;
   id('use-amount').onclick = () => {
+    if (edit || amount.value) return toast('已有未儲存的金額，請先完成或清空。');
     const value = exchange()[t.currency];
     if (value >= 0.005 && value <= 9999999999) {
       amount.value = value.toFixed(2);

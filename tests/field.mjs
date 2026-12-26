@@ -431,3 +431,27 @@ field('rates', async ({ go, ctx, p, fill, click, loc, text }) => {
   assert.equal(await loc('#calc-mop').inputValue(), '');
   assert.ok(await loc('#calc-log').isDisabled());
 });
+
+field('log-day', async ({ p, go, click, fill, loc }) => {
+  await go(mac, '#d3~dual');
+  await click('#d3 .day-spend');
+  await p.waitForURL('**/#rides~dual');
+  assert.equal(await loc('#cash-filter').inputValue(), 'D3');
+  await fill('#cash-form [name=item]', '餐費');
+  await click('#cash-back');
+  await p.waitForURL('**/#d3~dual');
+  await click('.nav a[href="#d4~dual"]');
+  await click('#d4 .quick-open');
+  await p.getByText('當日記帳', { exact: true }).click();
+  await p.waitForURL('**/#rides~dual');
+  assert.equal(await loc('#cash-form [name=item]').inputValue(), '餐費');
+  assert.equal(await loc('#cash-form [name=day]').inputValue(), 'D3');
+  await p.clock.setFixedTime(new Date('2026-07-08T03:00:00Z'));
+  await go(jeju, '#cash');
+  assert.equal(await loc('#expense-day').inputValue(), 'south');
+  await fill('#amount', '2500');
+  await click('.nav a[href="#d2"]');
+  await click('#d2 [data-spend]');
+  assert.equal(await loc('#expense-day').inputValue(), 'south');
+  assert.equal(await loc('#amount').inputValue(), '2500');
+});

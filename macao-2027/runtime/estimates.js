@@ -109,7 +109,11 @@ function refreshTrip(redraw=true){
   const panel=id(item.day);
   const version=panel.querySelector('.plans [aria-pressed="true"]');
   const title=dayDates[item.day]+(version?' '+version.textContent:'');
-  estimate(panel.querySelector('.estimate'),title,item.total,item.costs,item.notes);
+  const box=panel.querySelector('.estimate');
+  estimate(box,title,item.total,item.costs,item.notes);
+  const spend=control('記這天的花費',()=>openDayCash(item.day));
+  spend.className='outside day-spend js-only';
+  box.append(spend);
  }
  const taxi=sumRanges(days.map(item=>item.taxi));
  const rows=days.map(item=>[dayDates[item.day],item.total]);

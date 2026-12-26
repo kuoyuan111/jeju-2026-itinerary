@@ -158,3 +158,15 @@
   max-width: 100%;
   min-height: 44px;
 }
+
+@media screen {
+  .day-spend {
+    margin-block: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 0.8rem;
+    font-weight: 700;
+  }
+}
+@media print {
+  .day-spend { display: none !important; }
+}

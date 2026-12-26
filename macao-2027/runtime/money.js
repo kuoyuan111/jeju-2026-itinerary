@@ -275,3 +275,30 @@ cashForm.onsubmit=e=>{
  saveCash();resetExpense();renderCash();
  fields.namedItem('item').focus();
 };
+
+const backToDay=control('',null);
+backToDay.hidden=true;backToDay.className='outside day-spend';backToDay.id='cash-back';
+cashForm.after(backToDay);
+function openDayCash(day){
+ const show=()=>{
+  if(editingExpense||fields.amt.value||fields.namedItem('item').value){
+   notify('已保留未送出的帳目與日期。請先完成或取消。');
+  }else{
+   receiptSearch.reset();
+   cashFilter.value=day.toUpperCase();
+   cashFilter.onchange();
+  }
+  backToDay.hidden=false;
+  backToDay.textContent='回到 '+dayDates[day]+' 行程';
+  backToDay.onclick=()=>{backToDay.hidden=true;location.hash=hashFor(day,plan)};
+  const input=fields.namedItem('item');
+  input.focus({preventScroll:true});
+  cashForm.scrollIntoView({block:'center'});
+ };
+ if(dest==='rides')show();
+ else{
+  window.addEventListener('hashchange',()=>{if(dest==='rides')show()},{once:true});
+  location.hash=hashFor('rides',plan);
+ }
+}
+window.addEventListener('hashchange',()=>{if(dest!=='rides')backToDay.hidden=true});

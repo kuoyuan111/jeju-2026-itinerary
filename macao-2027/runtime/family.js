@@ -37,6 +37,7 @@ function drawQuick(){
  id('quick-date').textContent=tripDayNames[quickDay]+' · '+planNames[plan];
  quickList.replaceChildren();quickActions.replaceChildren(quickAction('taxi','回飯店',()=>showTaxiCard('hotel')));
  quickActions.append(quickAction('pin','集合卡',openMeeting));
+ quickActions.append(quickAction('wallet','當日記帳',()=>{quick.close();openDayCash(quickDay)}));
  quickActions.append(quickAction('map','當日地圖',()=>{
   quick.close();
   goToStop(id(quickDay).querySelector('.route-map'));
