@@ -829,6 +829,9 @@ a.loc:hover{transform:scale(1.15)}
 #quick-share button{background:#156e65;color:white}
 #quick-status{display:block;margin-top:.4rem}
 #quick-status{white-space:pre-wrap;overflow-wrap:anywhere}
+#quick-booking{margin-top:.8rem;border-top:1px solid var(--line);padding:.65rem 0;overflow-wrap:anywhere}
+#quick-booking summary{min-height:44px;font-weight:700}
+#quick-booking p{padding:.45rem 0}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -1629,6 +1632,7 @@ a.loc:hover{transform:scale(1.15)}
    <ol id="quick-list"></ol>
       <div id="quick-share"><button type="button" id="day-image">下載當日行程圖</button></div>
    <small id="quick-status" role="status"></small>
+   <details id="quick-booking"><summary>私人票券備忘</summary><div></div></details>
 <!-- Quick tools end -->
   </div>
  </dialog>
@@ -3032,6 +3036,8 @@ function makeFile(){
  if(root.querySelector('#vault-import-text'))root.querySelector('#vault-import-text').textContent='';
  root.querySelectorAll('#check-filter,#check-status').forEach(el=>el.remove());
  root.querySelectorAll('.checked-away').forEach(el=>el.classList.remove('checked-away'));
+ root.querySelector('#quick-booking').removeAttribute('open');
+ root.querySelector('#quick-booking div').replaceChildren();
  root.querySelector('#resume-day').remove();
  root.querySelector('#cash-undo').textContent='復原刪除';
  root.querySelector('#cash-total').replaceChildren();
@@ -3573,6 +3579,7 @@ function quickRows(){
 }
 function drawQuick(){
  const rows=quickRows();
+ hideBooking();
  updateDeadline(rows);id('quick-status').textContent='';
  id('quick-days').replaceChildren();
  for(const [day,date] of Object.entries(dayDates)){
@@ -3719,6 +3726,21 @@ if(hosted)id('quick-share').append(control('複製連結',()=>{
  url.hash=hashFor(quickDay,plan);
  copyQuick(url.href);
 }));
+const booking=id('quick-booking'),bookingContent=booking.querySelector('div');
+function hideBooking(){booking.open=false;bookingContent.replaceChildren()}
+booking.ontoggle=()=>{
+ bookingContent.replaceChildren();
+ if(!booking.open||!quick.open)return;
+ const keys=quickDay==='d3'?['teamlab','show',...(plan==='dual'?['tower']:[])]:
+  quickDay==='d1'||quickDay==='d5'?['flight','hotel']:['hotel'];
+ for(const field of vaultInputs){
+  if(!keys.includes(field.dataset.vault)||!field.value.trim())continue;
+  const p=doc.createElement('p');p.textContent=field.closest('label').textContent.trim()+' · '+field.value;bookingContent.append(p);
+ }
+ if(!bookingContent.childElementCount)bookingContent.textContent='尚無相關紀錄，可到行前備忘填寫。';
+};
+quick.addEventListener('close',hideBooking);
+doc.addEventListener('visibilitychange',()=>{if(doc.hidden)hideBooking()});
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){

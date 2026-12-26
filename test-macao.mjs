@@ -656,6 +656,13 @@ try {
         await page.locator('#quick-status').getByText(/已複製/).waitFor();
         assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),url+'#d3~early');
       },
+      async function run14() {
+        await open('prep');await page.fill('[data-vault="tower"]','TOWER-PRIVATE');
+        await open('d3~dual');await quick();assert.equal(await page.innerText('#quick-booking div'),'');
+        await page.click('#quick-booking summary');await page.locator('#quick-booking p').filter({hasText:'TOWER-PRIVATE'}).waitFor();
+        await page.click('#quick-days button:first-child');
+        assert.equal(await page.locator('#quick-booking div').textContent(),'');
+      },
     ];
     for (const run of cases) {
       await run();
