@@ -20,7 +20,7 @@ export async function downloads(trips, extras) {
   const root = { dir: home, revision: document.querySelector('meta[name="travel-release"]').content, extras };
   const list = id('offline-list');
   const batch = id('offline-all');
-  let saving = false;
+  let saving = false, preparingHome = navigator.onLine;
   const all = trips.map((t) => {
     const row = document.createElement('li'),
       heading = document.createElement('strong');
@@ -81,6 +81,7 @@ export async function downloads(trips, extras) {
     const pending = all.filter((item) => !item.ready);
     const active = all.find((item) => item.busy);
     id('offline-batch').hidden = all.length < 2;
+    id('offline-meter').value = ready.length;
     const report = '最新版已備妥 ' + ready.length + ' / ' + all.length;
     id('offline-progress').textContent = report + (active ? ' · 正在儲存' + active.label :
       ready.length ? ' · 約 ' + mb(ready) : '');
@@ -232,8 +233,8 @@ export async function downloads(trips, extras) {
           : '目前離線，可開啟已備妥的旅程。'
         : ready === 'outdated'
           ? '舊版首頁可離線，連網後請重新整理。'
-          : '首頁尚未存妥，請保持連線或重試。';
-    id('offline-retry').hidden = ready === 'ready' || !navigator.onLine;
+          : preparingHome && navigator.onLine ? '準備首頁中…' : '首頁尚未存妥，請保持連線或重試。';
+    id('offline-retry').hidden = ready === 'ready' || preparingHome || !navigator.onLine;
   }
   id('offline-retry').onclick = async () => {
     const btn = id('offline-retry');
@@ -258,6 +259,7 @@ export async function downloads(trips, extras) {
       const reg = await worker.register(new URL('sw.js', home).href, { updateViaCache: 'none' });
       await activated(reg.installing || reg.waiting || reg.active);
     } catch {}
-    await refresh();
   }
+  preparingHome = false;
+  await refresh();
 }

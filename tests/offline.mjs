@@ -74,8 +74,20 @@ try {
     localStorage.setItem('macao-2027-vault-v1', JSON.stringify({ flight: 'OLD_PRIVATE_VALUE' }));
     localStorage.setItem('jeju-itinerary-edits', 'untouched');
   });
+  const progress = async (count) => {
+    await page.waitForFunction((n) => document.querySelector('#offline-meter')?.value === n, count);
+    const bar = page.locator('#offline-meter');
+    assert.equal(await bar.getAttribute('max'), '2');
+    assert.ok(await bar.isVisible());
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  };
+  await progress(0);
   await button(mac).click();
   await ready(mac);
+  await progress(1);
+  if (process.env.PHONE_SHOTS) {
+    await page.locator('#offline-shelf').screenshot({ path: path.join(process.env.PHONE_SHOTS, 'offline.png') });
+  }
   assert.ok(!history.some((f) => f.startsWith(destination + '/')));
   assert.ok(!(await cachesAtPage()).includes('macao-2027-v2.23'));
   assert.ok((await cachesAtPage()).includes('macao-2027-v2.22'));
@@ -119,6 +131,7 @@ try {
   await batch.click();
   await ready(destination);
   await page.locator('#offline-progress').filter({ hasText: /2 \/ 2.*MB/ }).waitFor();
+  await progress(2);
   assert.equal(await batch.isVisible(), false);
   assert.equal(macDownloads(), before, 'Skip current journeys when retrying a batch');
   await page.evaluate(
