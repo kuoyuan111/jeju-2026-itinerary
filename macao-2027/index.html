@@ -811,6 +811,7 @@ a.loc:hover{transform:scale(1.15)}
 #quick-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem;margin-bottom:.8rem}
 #quick #quick-days button{padding:.4rem 0;font-size:.9rem;background:var(--sky)}
 #quick #quick-days [aria-pressed=true]{background:#156e65;color:white}
+#quick-list .quick-live{border-left:5px solid #d99032;background:var(--sky)}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -3556,6 +3557,12 @@ function drawQuick(){
   const li=doc.createElement('li');
   const jump=control(row.time+'　'+row.name,()=>{quick.close();goToStop(row.stop)});
   li.append(jump);quickList.append(li);
+  if(row.stop.dataset.live){
+   li.classList.add('quick-live');
+   jump.textContent=row.stop.dataset.live+' · '+jump.textContent;
+   const live=control('直達'+row.stop.dataset.live,()=>jump.click());
+   live.id='quick-live';quickActions.append(live);
+  }
  }
 }
 for(const day of ['home',...Object.keys(dayDates)]){

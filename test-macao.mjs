@@ -590,6 +590,11 @@ try {
         assert.match(await page.innerText('#quick-list'), /下午場/);
         assert.ok(page.url().endsWith('#home~early'));
       },
+      async function run03() {
+        await open();await quick();
+        assert.match(await page.innerText('.quick-live'),/熊貓館/);
+        await page.click('#quick-live');await page.waitForSelector('.is-now:focus');
+      },
     ];
     for (const run of cases) {
       await run();
