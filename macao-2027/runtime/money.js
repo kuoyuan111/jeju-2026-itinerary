@@ -51,8 +51,8 @@ let deleted=null;
 const undoCash=id('cash-undo');
 function deleteExpenses(items){
  if(!syncLedger())return;
- const last=cashData.items.indexOf(items[items.length-1]);
- deleted={items,following:cashData.items[last+1]};
+ if(!items.length)return;
+ deleted={items,order:cashData.items,filter:cashFilter.value};
  if(items.includes(editingExpense))resetExpense();
  const removing=new Set(items);
  cashData.items=cashData.items.filter(it=>!removing.has(it));
@@ -61,11 +61,11 @@ function deleteExpenses(items){
 }
 undoCash.onclick=()=>{
  if(!deleted||!syncLedger())return;
- const {items,following}=deleted;
- const index=cashData.items.indexOf(following);
- cashData.items.splice(index<0?cashData.items.length:index,0,...items);
+ const {items,order,filter}=deleted;
+ const original=new Set(order);
+ cashData.items=[...cashData.items.filter(it=>!original.has(it)),...order];
  deleted=null;
- if(items.length!==1||cashFilter.value!==items[0].day)cashFilter.value='';
+ cashFilter.value=filter;
  if(!editingExpense&&!fields.namedItem('item').value&&!fields.amt.value)fields.day.value=cashFilter.value||cashDay();
  saveCash();renderCash();notify('已復原 '+items.length+' 筆花費。');
 };
@@ -193,7 +193,12 @@ function renderCash(){
  cashCount.textContent=cashData.items.length?'共 '+cashData.items.length+' 筆紀錄（僅存本機）':'尚未記帳';
  id('cash-csv').disabled=!visible.length;
  id('cash-csv').onclick=()=>exportLedger(visible,mopTwd);
- cashClear.hidden=!cashData.items.length;
+ cashClear.hidden=!visible.length;
+ const scope=cashFilter.value||'全程';
+ cashClear.textContent='清除'+scope+'所列 '+visible.length+' 筆';
+ cashClear.onclick=()=>{
+  if(visible.length&&confirm('清除「'+scope+'」目前列出的 '+visible.length+' 筆花費？'))deleteExpenses(visible);
+ };
  undoCash.hidden=!deleted;
  undoCash.textContent=deleted?'復原上次刪除（'+deleted.items.length+' 筆）':'復原刪除';
 }
@@ -215,4 +220,3 @@ cashForm.onsubmit=e=>{
  saveCash();resetExpense();renderCash();
  fields.namedItem('item').focus();
 };
-cashClear.onclick=()=>{if(confirm('清除所有日期的旅途花費紀錄？')){deleteExpenses(cashData.items)}};

@@ -304,3 +304,30 @@ field('cash-tabs', async ({ go, p, ctx, loc, fill, click, text }) => {
   await p.reload();
   assert.equal(await p.locator('.cash-name').count(), 2);
 });
+
+field('cash-clear', async ({ go, p, click, fill, loc, text }) => {
+  await go(mac, '#rides');
+  async function add(day, name) {
+    await p.selectOption('#cash-form [name=day]', day);
+    await fill('#cash-form [name=item]', name);
+    await fill('#cash-form [name=amt]', '10');
+    await click('#cash-form [type=submit]');
+  }
+  await add('D2', '甲');
+  await add('D3', '乙');
+  await add('D2', '丙');
+  await p.selectOption('#cash-filter', 'D2');
+  assert.match(await text('#cash-clear'), /D2.*2 筆/);
+  let message;
+  p.once('dialog', async (d) => { message = d.message(); await d.accept(); });
+  await click('#cash-clear');
+  assert.match(message, /D2.*2 筆/);
+  assert.ok(await loc('#cash-clear').isHidden());
+  await p.selectOption('#cash-filter', '');
+  assert.equal(await text('.cash-name'), '乙 · 修改');
+  await add('D4', '丁');
+  await click('#cash-undo');
+  assert.equal(await loc('#cash-filter').inputValue(), 'D2');
+  await p.selectOption('#cash-filter', '');
+  assert.deepEqual(await p.locator('.cash-name').allTextContents(), ['丁', '丙', '乙', '甲'].map((s) => s + ' · 修改'));
+});
