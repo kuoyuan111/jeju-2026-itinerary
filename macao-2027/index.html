@@ -3698,7 +3698,11 @@ for(const day of ['home',...Object.keys(dayDates)]){
  else id(day).querySelector('.pagehead').after(launch);
 }
 id('quick-close').onclick=()=>quick.close();
-window.addEventListener('hashchange',()=>quick.close());
+window.addEventListener('hashchange',()=>{
+ if(meeting.open)meeting.close();
+ if(taxiDialog.open)taxiDialog.close();
+ if(quick.open)quick.close();
+});
 function updateDeadline(rows){
  const cur=getMacaoDateObj(),now=cur.h*60+cur.min;
  const label=id('quick-deadline');label.textContent='';
@@ -3739,7 +3743,9 @@ function paintMeeting(){
 meetStop.onchange=setMeeting;
 id('meet-close').onclick=()=>meeting.close();
 meetTime.oninput=meetNote.oninput=paintMeeting;
-meeting.addEventListener('close',()=>{meetNote.value='';meetCard.replaceChildren()});
+meeting.addEventListener('close',()=>{
+ meetNote.value='';meetCard.replaceChildren();id('meet-status').textContent='';
+});
 id('meet-tools').append(control('複製集合資訊',async()=>{
  if(!meetTime.reportValidity())return;
  const content=meetCard.innerText;

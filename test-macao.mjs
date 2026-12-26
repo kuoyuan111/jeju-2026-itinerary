@@ -565,8 +565,9 @@ try {
   async function checkV222() {
     await page.setViewportSize({width:320,height:844});
     await context.grantPermissions(['clipboard-read','clipboard-write'], {origin:new URL(url).origin});
+    let visit = 0;
     const open = async (day='d2', now='2027-01-30T11:15') => {
-      await page.goto(url+'?now='+now+'#'+day);
+      await page.goto(url+'?visit='+ ++visit+'&now='+now+'#'+day);
       await page.locator('#'+day.split('~')[0]).waitFor();
     };
     const quick = async () => {
@@ -767,6 +768,15 @@ try {
         await open('prep');await page.click('#vault-import-toggle');await page.fill('#vault-import-text',code);
         page.once('dialog',d=>d.accept());await page.click('#vault-import-apply');
         await open();assert.equal(await star.getAttribute('aria-pressed'),'true');
+      },
+      async function run29() {
+        await open();await quick();await page.getByRole('button',{name:'集合卡'}).click();
+        await page.fill('#meet-note','不保留集合位置');
+        await page.evaluate(()=>{location.hash='#d5'});
+        await page.waitForSelector('#d5');
+        await page.waitForSelector('#meeting',{state:'hidden'});
+        assert.ok(await page.isHidden('#quick'));
+        await page.waitForFunction(()=>!document.querySelector('#meet-note').value);
       },
     ];
     for (const run of cases) {
