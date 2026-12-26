@@ -178,10 +178,25 @@ try {
     }));
   }, cacheKey(jeju, oldRevision));
   await page.locator('#offline-status').filter({ hasText: /離線中/ }).waitFor();
+  // Chromium can check /sw.js in the background even with this page offline.
+  // Watch application fetches (including failed attempts) separately from script updates.
+  assert.equal(await page.evaluate(() => navigator.onLine), false);
+  const attempts = [];
+  const capture = (request) => {
+    if (['fetch', 'xhr'].includes(request.resourceType()) && request.url().startsWith(url))
+      attempts.push(request.url().slice(url.length));
+  };
   const network = history.length;
-  await click('#offline-check');
-  await page.locator('#offline-status').filter({ hasText: /連網修復/ }).waitFor();
-  assert.equal(history.length, network, 'Manual verification must work offline');
+  context.on('request', capture);
+  try {
+    await click('#offline-check');
+    await page.locator('#offline-status').filter({ hasText: /連網修復/ }).waitFor();
+  } finally {
+    context.off('request', capture);
+  }
+  const downloads = history.slice(network).filter((file) => file !== 'sw.js' && !file.endsWith('/sw.js'));
+  assert.deepEqual(attempts, [], 'Manual verification must not request data');
+  assert.deepEqual(downloads, [], 'Manual verification must not download files');
   const guide = await context.newPage();
   await guide.goto(url);
   await guide.locator('[data-state="missing"] ' + selector(destination)).waitFor();
