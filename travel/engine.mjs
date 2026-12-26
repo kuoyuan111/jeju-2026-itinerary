@@ -282,6 +282,17 @@ export function journeyEngine() {
     for (const cost of day.costs || []) add(cost);
     return { taxi, items, total: sumRanges(items.map(([, pair]) => pair)) };
   }
+  // Keep all remainder units. Co-travellers never need to round up the whole bill.
+  function splitCost(currency, amount, people) {
+    if (!Number.isInteger(people) || people < 2 || people > 99 || !Number.isFinite(amount) || amount <= 0)
+      return null;
+    const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits;
+    const scale = digits === 0 && Number.isInteger(amount) ? 1 : 100;
+    const units = Math.round(amount * scale);
+    if (!Number.isSafeInteger(units) || !units) return null;
+    const each = Math.floor(units / people), extra = units % people;
+    return [[people - extra, each / scale], [extra, (each + 1) / scale]].filter(([n]) => n);
+  }
   function csv(rows) {
     function cell(value) {
       const text = String(value);
@@ -388,6 +399,7 @@ export function journeyEngine() {
     agenda,
     calendar,
     csv,
+    splitCost,
     validExpense,
     estimate,
     sumRanges,

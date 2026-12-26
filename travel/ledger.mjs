@@ -39,6 +39,7 @@ export function attachLedger({ t, days, signal, prefix, get, put, engine, fmt, e
   if (secondary) secondary.value = get('secondary-rate', t.secondaryRate || '');
   start.value = get('wallet', '');
   for (const [i, d] of days.entries()) filter.add(new Option('D' + (i + 1) + ' · ' + d.date, d.id));
+  const split = billSplit(id('budget-total'), engine, t.currency);
   const search = receiptFilter(id('method-total'), draw);
   const scoped = () => expenses.filter((x) => !filter.value || x.day === filter.value);
   const selected = () => scoped().filter(search.matches);
@@ -49,6 +50,7 @@ export function attachLedger({ t, days, signal, prefix, get, put, engine, fmt, e
     const scopeTotal = sum(all),
       total = sum(rows),
       paid = (method) => sum(rows.filter((x) => x.pay === method));
+    split(total);
     const f = rate.validity.valid ? Number(rate.value) : 0;
     const converted = (n) => (Number.isFinite(f * n) && f > 0 ? t.homeCurrency + ' ' + fmt.format(f * n) : '');
     const rates = Object.entries(exchange()).filter(

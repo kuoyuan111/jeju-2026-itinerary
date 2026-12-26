@@ -104,3 +104,46 @@
   font-weight: 670;
   color: var(--jade);
 }
+
+.bill-split {
+  margin: 0.65rem 0;
+  background: var(--wash);
+  color: var(--jade);
+  border-radius: 12px;
+  padding-inline: 0.8rem;
+}
+.bill-split summary {
+  font-weight: 700;
+  min-height: 44px;
+}
+.bill-split > div, .bill-split label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.bill-split label input {
+  min-width: 0;
+  width: 4.2rem;
+  min-height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding-inline: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.bill-split button {
+  background: var(--deep);
+  color: white;
+  border-radius: 10px;
+  font-weight: 700;
+  padding-inline: 0.65rem;
+  min-height: 44px;
+}
+.bill-split p {
+  white-space: pre-line;
+  padding: 0.5rem 0;
+  color: var(--ink);
+  user-select: text;
+}

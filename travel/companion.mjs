@@ -197,4 +197,36 @@ export function receiptFilter(anchor, draw) {
   return { active, matches, update, reset };
 }
 
-export const companions = [offerPlans, destinationTools, dailyCalendar, receiptFilter];
+export function billSplit(anchor, engine, currency) {
+  const box = document.createElement('details');
+  box.className = 'bill-split';
+  box.innerHTML = `<summary>均分所列花費</summary><div>
+    <label>人數 <input type="number" value="2" min="2" max="99" step="1" inputmode="numeric"></label>
+    <button type="button">複製分帳</button></div><p role="status"></p><small></small>`;
+  anchor.after(box);
+  const input = box.querySelector('input'), copy = box.querySelector('button');
+  const report = box.querySelector('p'), status = box.querySelector('small');
+  const money = (n) => currency + ' ' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  let total = 0;
+  function show() {
+    const n = input.valueAsNumber;
+    const shares = engine.splitCost(currency, total, n);
+    box.hidden = !total;
+    status.textContent = '';
+    copy.disabled = !shares;
+    report.textContent = shares
+      ? money(total) + ' ÷ ' + n + ' 人\n' + shares.map(([count, value]) => count + ' 人各付 ' + money(value)).join('，')
+      : '請輸入 2 到 99 的整數人數。';
+  }
+  input.oninput = show;
+  copy.onclick = async () => {
+    const value = report.textContent;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (value === report.textContent) status.textContent = '已複製金額與人數，未包含明細。';
+    } catch { status.textContent = '請長按上方文字複製。'; }
+  };
+  return (amount) => { total = Math.round(amount * 100) / 100; show(); };
+}
+
+export const companions = [offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit];

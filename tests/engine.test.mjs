@@ -124,3 +124,13 @@ test('confirmed starts and finishes supersede earlier projected stops', () => {
   assert.equal(guide.activeStop([{ start: 960, end: 925, leave: 925 }], 945), null);
   assert.equal(guide.activeStop([...overlap, { start: 970, end: 975, leave: 975 }], 975), null);
 });
+
+test('bill splitting preserves cents, whole won and the exact total', () => {
+  assert.deepEqual(guide.splitCost('MOP', 100, 3), [[2, 33.33], [1, 33.34]]);
+  assert.deepEqual(guide.splitCost('KRW', 10000, 3), [[2, 3333], [1, 3334]]);
+  for (const n of [1, 0, 4.5, 100, NaN]) assert.equal(guide.splitCost('MOP', 22, n), null);
+  for (let n = 2; n <= 99; n++) {
+    const shares = guide.splitCost('MOP', 129.07, n);
+    assert.equal(shares.reduce((v, [k, a]) => v + k * Math.round(a * 100), 0), 12907);
+  }
+});

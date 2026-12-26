@@ -362,3 +362,24 @@ field('receipt-filter', async ({ go, p, loc, fill, click, text, download }) => {
     assert.equal(await p.locator(list + ' li').count(), 3);
   }
 });
+
+field('split', async ({ p, go, click, fill, text, loc }) => {
+  for (const m of [true, false]) {
+    await go(m ? mac : jeju, m ? '#rides' : '#cash');
+    await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: async (value) => { window.copied = value; },
+    }}));
+    await fill(m ? '#cash-form [name=item]' : '#expense-item', '私人的名稱');
+    await fill(m ? '#cash-form [name=amt]' : '#amount', '100');
+    await click(m ? '#cash-form [type=submit]' : '#add-expense [type=submit]');
+    await click('.bill-split summary');
+    await fill('.bill-split input', '3');
+    const value = await text('.bill-split p');
+    assert.match(value, m ? /MOP 33\.33.*MOP 33\.34/ : /KRW 33.*KRW 34/);
+    await click('.bill-split button');
+    assert.equal(await p.evaluate(() => window.copied), value);
+    assert.doesNotMatch(value, /私人的名稱/);
+    await fill('.bill-split input', '0');
+    assert.ok(await loc('.bill-split button').isDisabled());
+  }
+});

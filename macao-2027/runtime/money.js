@@ -129,6 +129,7 @@ function saveCash(){
   if(!cashSubmit.disabled)id('cash-error').textContent='';
  }catch(e){cashTemporary=true;id('cash-error').textContent='無法儲存，這次修改只在本頁有效。請先備份。'}
 }
+const splitBill=billSplit(id('cash-compare'),engine,trip.currency);
 const receiptSearch=receiptFilter(id('cash-total'),renderCash);
 function renderCash(){
  const mopTwd=Math.max(0.1,Number(rateMopTwd.value)||trip.referenceRate);
@@ -140,6 +141,7 @@ function renderCash(){
  const remain=(Math.round(cashData.start*100)-Math.round(cashSpent*100))/100;
  const fmt=v=>v.toLocaleString('en-US',{maximumFractionDigits:2});
  const cash=sum(visible,'cash'),card=sum(visible,'card');
+ splitBill(cash+card);
  id('cash-total').textContent=(cashFilter.value||'全程')+' · '+visible.length+' 筆 · MOP '+fmt(cash+card)+
   '（約 NT$ '+fmt(Math.round((cash+card)*mopTwd))+'）\n現金 '+fmt(cash)+' / 刷卡 '+fmt(card);
  cashSummary.replaceChildren();
