@@ -80,8 +80,11 @@ export function attachMaps({ t, days, el, button, place, signal, loader }) {
       art.append(number);
       return { number, coords: coords(key) };
     });
-    for (const key of keys)
-      legend.append(button(unique.indexOf(key) + 1 + ' ' + t.places[key].name, () => place(key)));
+    for (const key of keys) {
+      const entry = button(' ' + t.places[key].name, () => place(key));
+      entry.prepend(el('b', String(unique.indexOf(key) + 1)));
+      legend.append(entry);
+    }
     const status = el('p', '方位與順序示意 · 連線僅表示遊覽順序', 'caption');
     status.setAttribute('role', 'status');
     const street = button('連網看街道圖', online);
@@ -106,6 +109,8 @@ export function attachMaps({ t, days, el, button, place, signal, loader }) {
         (width - 64) / ((Math.max(...xs) - Math.min(...xs)) * ratio || 0.001),
         (height - 68) / (Math.max(...ys) - Math.min(...ys) || 0.001)
       );
+      // Use the rendered pin size so the phone's larger targets stay inside the map.
+      const radius = pins[0].number.offsetWidth / 2 + 1;
       const points = [],
         used = [];
       lines.replaceChildren();
@@ -125,11 +130,11 @@ export function attachMaps({ t, days, el, button, place, signal, loader }) {
             const cx = x + r * Math.cos((a * Math.PI) / 8),
               cy = y + r * Math.sin((a * Math.PI) / 8);
             if (
-              cx > 21 &&
-              cx < width - 21 &&
-              cy > 21 &&
-              cy < height - 21 &&
-              used.every(([u, v]) => Math.hypot(u - cx, v - cy) > 43)
+              cx > radius &&
+              cx < width - radius &&
+              cy > radius &&
+              cy < height - radius &&
+              used.every(([u, v]) => Math.hypot(u - cx, v - cy) > radius * 2 + 1)
             ) {
               px = cx;
               py = cy;

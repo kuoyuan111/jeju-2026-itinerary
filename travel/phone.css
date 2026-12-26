@@ -447,3 +447,25 @@
     #recordTime .clock-inputs { gap: 0 0.55rem; }
   }
 }
+
+/* Map labels follow the route in rows, including return stops */
+@media screen and (max-width: 760px) {
+  .panel .route-list, .panel .guide-legend {
+    display: grid; gap: 0.46rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.1rem), 1fr));
+  }
+  .panel :is(.route-list,.guide-legend) > :is(button,a) {
+    display: flex; align-items: center; justify-content: flex-start; gap: 0.43rem;
+    text-align: start; line-height: 1.42; padding: 0.5rem;
+    font-size: 0.9rem; min-height: 48px; overflow-wrap: anywhere;
+    border: 1px solid var(--edge); border-radius: 13px;
+  }
+  .panel :is(.route-list,.guide-legend) b {
+    flex: none; min-width: 1.68rem; height: 1.68rem; border-radius: 50%;
+    background: #12695e; color: white; display: grid; place-items: center; font-size: 0.83rem;
+  }
+  .panel .guide-legend button { background: var(--paper); color: var(--ink); }
+  .panel .route-preview button { width: 44px; height: 44px; }
+  .panel .map-retry, .panel .guide-route > .guide-btn { min-height: 44px; width: 100%; }
+  .panel .route-map .caption, .panel .guide-route .caption { margin-block: 0.6rem; line-height: 1.6; }
+}

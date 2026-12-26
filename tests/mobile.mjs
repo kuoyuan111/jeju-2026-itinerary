@@ -445,3 +445,23 @@ scenario('time-sheet', async () => {
     await one(dialog).waitFor({ state: 'hidden' });
   }
 });
+
+scenario('map-legend', async () => {
+  for (const [city, day, key, list] of [[mac, 'd2', 'route-map', '.route-list'], [jeju, 'd3', 'places', '.guide-legend']]) {
+    await view();
+    await go(city, day);
+    const prefix = '#' + day + ' ';
+    await tap(prefix + '[data-jump="' + key + '"]');
+    const legend = prefix + list;
+    await target(legend + ' button');
+    await shot('map-legend-' + city, legend, city === mac ? 225 : 460);
+    const labels = await p.locator(legend + ' button b').allTextContents();
+    assert.deepEqual(labels, city === mac ? ['1','2','3','4','5','6','7','8'] : ['1','2','3','1']);
+    await view(320, 620);
+    if (city === jeju) await target(prefix + '.route-preview button');
+    await tap(legend + ' button:nth-child(2)');
+    await one('#taxiCard').waitFor();
+    await p.keyboard.press('Escape');
+    await fit();
+  }
+});
