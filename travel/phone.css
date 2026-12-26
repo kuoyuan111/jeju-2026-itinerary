@@ -236,3 +236,42 @@
     #home #trip-total .ico { display: none; }
   }
 }
+
+/* A thumbprint of each day, with its own number on the picture */
+@media screen and (max-width: 760px) {
+  #home .index { gap: 0.84rem; }
+  #home .overview {
+    grid-template-columns: clamp(92px, 30%, 146px) minmax(0,1fr);
+    gap: 0.9rem; min-height: 132px;
+    border-radius: var(--phone-edge); border-color: var(--edge);
+    box-shadow: var(--shadow);
+  }
+  #home .overview .thumbnail {
+    left: 8px; top: 8px; width: calc(100% - 8px); height: calc(100% - 16px);
+    border-radius: 12px; overflow: hidden;
+  }
+  #home .overview-copy { min-width: 0; padding: 0.95rem 0.86rem 0.95rem 0; position: static; }
+  #home .overview .dateblock {
+    position: static; gap: 0.43rem; color: var(--tone);
+    font-size: 0.95rem; padding-right: 1.6rem; letter-spacing: 0;
+  }
+  #home .overview .dateblock small { font-size: 0.91em; font-weight: 650; }
+  #home .overview .dateblock::before {
+    position: absolute; top: 14px; left: 14px; z-index: 1;
+    display: block; color: #fff9e7; background: #0c3441ed; border: 1px solid #ffffff50;
+    font-size: 0.71rem; font-weight: 740; letter-spacing: 0.06em;
+    border-radius: 7px; padding: 0.2rem 0.43rem; line-height: 1.28;
+  }
+  #home .overview > .ico {
+    display: block; top: 0.96rem; right: 0.88rem;
+    color: var(--soft); width: 1.1rem; height: 1.1rem;
+  }
+  #home .overview h3 { font-size: 1.08rem; margin: 0.31rem 0 0.28rem; line-height: 1.49; }
+  #home .overview p { font-size: 0.94rem; line-height: 1.58; letter-spacing: 0; }
+  #home .overview:active { border-color: var(--jade); background: var(--wash); }
+  @media (max-width: 359px) {
+    #home .overview { grid-template-columns: 83px minmax(0,1fr); gap: 0.65rem; }
+    #home .overview .dateblock::before { left: 12px; font-size: 0.68rem; padding-inline: 0.32rem; }
+    #home .overview-copy { padding-block: 0.8rem; }
+  }
+}

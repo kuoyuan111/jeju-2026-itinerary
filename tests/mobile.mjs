@@ -313,3 +313,26 @@ scenario('album-entry', async () => {
     await p.keyboard.press('Escape');
   }
 });
+
+scenario('index', async () => {
+  for (const trip of [mac, jeju]) {
+    await go(trip);
+    for (const width of [320, 390, 540]) {
+      await view(width);
+      for (const large of [false, true]) {
+        if (large) await tap('#larger');
+        const items = await p.locator('.overview').evaluateAll((cards) => cards.map((c) => {
+          const r = (s) => c.querySelector(s).getBoundingClientRect();
+          const day = getComputedStyle(c.querySelector('.dateblock'), '::before');
+          return day.content.includes('DAY') && day.position === 'absolute' &&
+            r('.thumbnail').right < r('h3').left && r('h3').bottom < r('p').top + 1;
+        }));
+        assert.equal(items.length, trip === mac ? 5 : 8);
+        assert.ok(items.every(Boolean), trip + ' ' + width);
+        await fit();
+        if (large) await tap('#larger');
+      }
+      if (width === 390) await shot('index-' + trip, '.overview', 120);
+    }
+  }
+});
