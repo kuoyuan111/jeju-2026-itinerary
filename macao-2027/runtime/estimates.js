@@ -1,7 +1,7 @@
 const planNames=Object.fromEntries(trip.plans.map(p=>[p.id,p.name]));
 const dayDates=engine.localDateTable(trip).labels;
 const sumRanges=engine.sumRanges;
-const estimateRate=()=>Math.max(0.1,Number(id("rate-mop-twd").value)||trip.referenceRate);
+const estimateRate=()=>currentRates.mopTwd;
 function amount(range,twd=false){
  const formatted=range.map(v=>twd?Math.round(v*estimateRate()).toLocaleString('en-US'):
   v.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2}));
@@ -117,7 +117,7 @@ function refreshTrip(redraw=true){
  $('#trip-total strong').textContent='MOP '+amount(tripTotal);
  estimate($('#rides .estimate'),'五天合計 · '+planNames[plan],tripTotal,rows,[
   '其中計程車 MOP '+amount(taxi)+'（約 NT$ '+amount(taxi,true)+'），已含在合計內。免費接駁改搭的士另計。',
-  '以 1 MOP ≈ NT$ '+estimateRate().toFixed(2)+' 換算。僅雙館版計入週日旋轉午餐。teamLab 與水舞間合併暫估。未含機票、住宿、摩天輪及個人購物。'
+  '以 1 MOP ≈ NT$ '+estimateRate().toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:6})+' 換算。僅雙館版計入週日旋轉午餐。teamLab 與水舞間合併暫估。未含機票、住宿、摩天輪及個人購物。'
  ]);
  if(redraw)showDayRoute(days.find(item=>item.day===dest));
 }

@@ -409,3 +409,25 @@ field('daily-limit', async ({ go, p, click, fill, loc, text, download }) => {
   await fill('#cash-limit', '');
   assert.match(await text('#cash-compare'), /^行程預估 MOP/);
 });
+
+field('rates', async ({ go, ctx, p, fill, click, loc, text }) => {
+  await go();
+  const other = await ctx.newPage();
+  await go(mac, '#rides', other);
+  await click('#calcBtn');
+  await fill('#rate-mop-twd', '4.123');
+  await fill('#calc-mop', '100');
+  assert.equal(await loc('#calc-twd').inputValue(), '412');
+  await other.locator('#rides .estimate').filter({ hasText: '4.123' }).waitFor();
+  await fill('#rate-mop-twd', '');
+  assert.ok(await loc('#calc-log').isDisabled());
+  assert.equal(await loc('#calc-twd').inputValue(), '');
+  assert.match(await text('#calc-tip'), /上次有效/);
+  await click('#calc-close');
+  await p.reload();
+  await click('#calcBtn');
+  assert.equal(await loc('#rate-mop-twd').inputValue(), '4.123');
+  await fill('#calc-hkd', '-22');
+  assert.equal(await loc('#calc-mop').inputValue(), '');
+  assert.ok(await loc('#calc-log').isDisabled());
+});

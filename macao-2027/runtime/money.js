@@ -2,23 +2,37 @@
 const calcDlg=id('calc'), rateKey=(bucket??"")+'macao-2027-rates-v1';
 const rateMopTwd=id('rate-mop-twd'), rateHkdMop=id('rate-hkd-mop');
 const calcMop=id('calc-mop'), calcHkd=id('calc-hkd'), calcTwd=id('calc-twd'), calcTip=id('calc-tip');
+let currentRates={mopTwd:trip.referenceRate,hkdMop:trip.secondaryRate};
+const validRates=r=>Number.isFinite(r?.mopTwd)&&r.mopTwd>=0.1&&Number.isFinite(r?.hkdMop)&&r.hkdMop>=0.5;
+function displayRates(){
+ rateMopTwd.value=currentRates.mopTwd;rateHkdMop.value=currentRates.hkdMop;
+}
 function loadRates(){
  try{
   const r=JSON.parse(localStorage.getItem(rateKey)||'null');
-  if(r&&r.mopTwd>0&&r.hkdMop>0){rateMopTwd.value=r.mopTwd;rateHkdMop.value=r.hkdMop}
- }catch(e){}
-}
-function saveRates(){
- const mopTwd=Math.max(0.1,Number(rateMopTwd.value)||trip.referenceRate);
- const hkdMop=Math.max(0.5,Number(rateHkdMop.value)||trip.secondaryRate);
- try{localStorage.setItem(rateKey,JSON.stringify({mopTwd,hkdMop}))}catch(e){}
- return {mopTwd,hkdMop};
+  currentRates=validRates(r)?{mopTwd:r.mopTwd,hkdMop:r.hkdMop}:{mopTwd:trip.referenceRate,hkdMop:trip.secondaryRate};
+ }catch{}
+ displayRates();
 }
 let calcSource='mop';
-function syncCalc(from){
+for(const input of [rateMopTwd,rateHkdMop,calcHkd,calcTwd,calcMop])input.step='any';
+function syncCalc(from,save=false){
  calcSource=from;id('calc-status').textContent='';
- const {mopTwd,hkdMop}=saveRates();
+ const mopTwd=rateMopTwd.valueAsNumber,hkdMop=rateHkdMop.valueAsNumber;
  const fields={mop:calcMop,hkd:calcHkd,twd:calcTwd};
+ const valid=validRates({mopTwd,hkdMop});
+ id('calc-log').disabled=!valid||!fields[from].validity.valid;
+ if(!valid||!fields[from].validity.valid){
+  for(const [key,field] of Object.entries(fields))if(key!==from)field.value='';
+  calcTip.textContent=valid?'請輸入非負數金額。':'匯率尚未填妥。帳本和預算仍使用上次有效的匯率。';
+  if(!valid)return;
+ }
+ if(save){
+  currentRates={mopTwd,hkdMop};
+  try{localStorage.setItem(rateKey,JSON.stringify(currentRates))}
+  catch{id('calc-status').textContent='匯率只在本頁有效。'}
+ }
+ if(!fields[from].validity.valid)return;
  const amounts=engine.convert(trip,Math.max(0,Number(fields[from].value)||0),from.toUpperCase(),mopTwd,hkdMop);
  const {MOP:mop=0,HKD:hkd=0,TWD:twd=0}=amounts;
  if(from!=='mop')calcMop.value=mop?mop.toFixed(2):'';
@@ -34,12 +48,18 @@ loadRates();syncCalc('mop');
 calcMop.oninput=()=>syncCalc('mop');
 calcHkd.oninput=()=>syncCalc('hkd');
 calcTwd.oninput=()=>syncCalc('twd');
-rateMopTwd.oninput=rateHkdMop.oninput=()=>{syncCalc(calcSource);renderCash();refreshTrip(false)};
+rateMopTwd.oninput=rateHkdMop.oninput=()=>{syncCalc(calcSource,true);renderCash();refreshTrip(false)};
 for(const b of all('#calc [data-mop]'))b.onclick=()=>{calcMop.value=b.dataset.mop;syncCalc('mop')};
 const openCalc=()=>{syncCalc(calcSource);if(typeof calcDlg.showModal==='function')calcDlg.showModal()};
 id('calcBtn').onclick=openCalc;
 if(id('rides-calc'))id('rides-calc').onclick=openCalc;
 id('calc-close').onclick=()=>calcDlg.close();
+calcDlg.addEventListener('close',()=>{displayRates();syncCalc(calcSource)});
+window.addEventListener('storage',e=>{
+ if(e.key!==rateKey&&e.key!==null)return;
+ loadRates();syncCalc(calcSource);renderCash();refreshTrip(false);
+ if(calcDlg.open)id('calc-status').textContent='匯率已由另一分頁更新。';
+});
 
 // Local MOP cash & card quick tracker (#rides)
 const cashKey=(bucket??"")+'macao-2027-cash-v1', cashStart=id('cash-start'), cashSummary=id('cash-summary'), cashForm=id('cash-form'), cashList=id('cash-list'), cashCount=id('cash-count'), cashClear=id('cash-clear');
@@ -149,7 +169,7 @@ customLimit.onblur=()=>{customLimit.value=cashData.limits?.[cashFilter.value]??'
 const splitBill=billSplit(id('cash-compare'),engine,trip.currency);
 const receiptSearch=receiptFilter(id('cash-total'),renderCash);
 function renderCash(){
- const mopTwd=Math.max(0.1,Number(rateMopTwd.value)||trip.referenceRate);
+ const mopTwd=currentRates.mopTwd;
  const scopeItems=cashData.items.filter(it=>!cashFilter.value||it.day===cashFilter.value);
  const visible=scopeItems.filter(receiptSearch.matches);
  receiptSearch.update(visible.length,scopeItems.length);

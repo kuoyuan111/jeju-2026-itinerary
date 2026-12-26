@@ -38,7 +38,7 @@ id('backup-diary').closest('label').after(clockLabel);
 function backupCode(){
  const clocks=includeClock.checked?Object.fromEntries([...clockBackups].map(([k,c])=>[k,c.snapshot()])):undefined;
  const notes=id('backup-diary').checked?Object.fromEntries([...journals].map(([day,{input}])=>[day,input.value])):undefined;
- return encodeB64({v:2,tripId:trip.id,vault:readVault(),cash:cashData,rates:saveRates(),checks:checklist.map(x=>x.checked),kit:[...packed],stars:[...favorites],notes,clocks});
+ return encodeB64({v:2,tripId:trip.id,vault:readVault(),cash:cashData,rates:currentRates,checks:checklist.map(x=>x.checked),kit:[...packed],stars:[...favorites],notes,clocks});
 }
 id('vault-export').onclick=()=>copyText(backupCode(),'已複製未加密的私人備份碼，請勿公開。');
 id('vault-download').onclick=()=>{
@@ -88,7 +88,7 @@ function parseBackup(code){
  if(![1,2].includes(v)||!vault||typeof vault!=='object'||Array.isArray(vault)||
     !Object.entries(vault).every(([key,value])=>keys.includes(key)&&typeof value==='string')||
     !validAmount(cash?.start)||!Array.isArray(cash.items)||!cash.items.every(validExpense)||
-    !Number.isFinite(rates?.mopTwd)||rates.mopTwd<0.1||!Number.isFinite(rates.hkdMop)||rates.hkdMop<0.5||
+    !validRates(rates)||
     !Array.isArray(checks)||!checks.length||checks.length>checklist.length||!checks.every(x=>typeof x==='boolean')){
   throw new Error('Invalid backup');
  }
@@ -138,7 +138,7 @@ id('vault-import-apply').onclick=async()=>{
  try{persistBackup(data)}catch{
   vaultStatus.textContent='儲存失敗，請保留原備份並檢查瀏覽器儲存空間。';return;
  }
- loadVault();loadRates();syncCalc(calcSource);
+ loadVault();loadRates();syncCalc(calcSource);refreshTrip(false);
  deleted=null;loadCash();cashFilter.value='';receiptSearch.reset();resetExpense();renderCash();
  id('cash-error').textContent='';
  checklist.forEach((box,i)=>box.checked=data.checks[i]);
