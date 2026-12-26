@@ -172,3 +172,30 @@ scenario('cover', async () => {
     }
   }
 });
+
+scenario('toolbar', async () => {
+  for (const trip of [mac, jeju]) {
+    await go(trip);
+    await view(320, 690);
+    if (trip === mac) {
+      await target('.build-info summary');
+      await tap('.build-info summary');
+      await one('.build-info time').waitFor();
+      await fit();
+      await tap('.build-info summary');
+    }
+    await tap('#themeBtn');
+    await target('#offline-check');
+    for (const size of [false, true]) {
+      if (size) await tap('#larger');
+      for (const selector of ['#themeBtn','#print','#larger','#calcBtn']) await target(selector);
+      assert.ok(await one('.actions').evaluate((el) => el.scrollWidth <= el.clientWidth));
+      await fit();
+    }
+    await tap('#larger');
+    await view();
+    await p.waitForFunction(() => !document.getElementById('larger').matches(':active'));
+    assert.equal(await css('#larger', 'background-color'), 'rgba(0, 0, 0, 0)');
+    await shot('tools-' + trip);
+  }
+});
