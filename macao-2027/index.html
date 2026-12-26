@@ -1274,6 +1274,30 @@ a.loc:hover{transform:scale(1.15)}
   #quick #quick-days button{font-size:.85rem}
  }
 }
+@media screen{
+ /* Meeting pass and driver card */
+ #meeting .quick-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.8rem}
+ #meeting label:first-child,#meet-card,#meet-tools,#meet-status{grid-column:1/-1}
+ #meeting label{margin:0;font-size:.88rem;font-weight:700;color:var(--soft)}
+ #meeting :is(select,input){margin-top:.32rem;font-weight:550;color:var(--ink)}
+ #meet-card{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(135deg,#0b3543,#14665c);margin:.35rem 0 0;padding:1.3rem 1.15rem 1.55rem;font-size:1rem;color:#e7f6ed}
+ #meet-card::before,#meet-card::after{content:"";position:absolute;top:48%;width:1.3rem;aspect-ratio:1;border-radius:50%;background:var(--paper);left:-.65rem}
+ #meet-card::after{left:auto;right:-.65rem}
+ #meet-card strong{font:750 clamp(2.9rem,13vw,4rem)/1.22 system-ui,sans-serif;letter-spacing:.025em;margin:.12rem 0 .72rem;font-variant-numeric:tabular-nums}
+ #meet-card div{color:white;font-size:1.55rem;line-height:1.5;padding-top:.7rem;border-top:1px dashed #fff7;margin-bottom:.35rem}
+ #meet-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #meet-tools button{padding-inline:.3rem;font-size:.95rem}
+ #meet-tools button:last-child{color:white;background:#12695e}
+ #meet-status:empty{display:none}
+ #taxiCard{overflow:auto;overscroll-behavior:contain}
+ .taxi-body{padding:1.75rem 1.1rem}
+ .taxi-eyebrow{letter-spacing:.04em;color:#116957}
+ .taxi-main{margin:.8rem 0 1rem;line-height:1.35;text-wrap:balance}
+ .taxi-sub,.taxi-en,.taxi-warn{text-wrap:balance}
+ .taxi-foot{display:grid;grid-template-columns:2fr 1fr}
+ .taxi-foot button{padding-inline:.35rem}
+ @media(max-width:440px){#meeting .quick-body{grid-template-columns:minmax(0,1fr);gap:.6rem}}
+}
 </style></head>
  <body data-family="1"><svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><g id="i-wallet"><path d="M19 8V4L5 6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16V8H4m17 4h-5v4h5"/></g><g id="i-pin"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.8"/></g><g id="i-expand"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></g><g id="i-next"><path d="M4 12h16m-6-6 6 6-6 6"/></g><g id="i-angle"><path d="M6 9l6 6 6-6"/></g><g id="i-map"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></g><g id="i-star"><path d="M3 21h18M5 21V4h9v17m0-12h5v12M8 8h3m-3 4h3m-3 4h3"/></g><g id="i-plate"><path d="M3 3v6c0 3.6 7 3.6 7 0V3M6.5 3v18M20 21V3q-5 1-5 11h5"/></g><g id="i-bus"><rect x="4" y="3" width="16" height="16" rx="3.5"/><path d="M4 7h16M4 13h16M7 19v2m10-2v2M8 16h.05M16 16h.05"/></g><g id="i-bag"><path d="M8 5V2h8v3M5 6h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2ZM8 10v6m8-6v6M7 20v2m10-2v2"/></g><g id="i-arrow"><path d="M5 19 19 5M7 5h12v12"/></g><g id="i-phone"><path d="M5 3h4l1.5 5-2.7 2.5a18 18 0 0 0 5.7 5.7l2.5-2.7 5 1.5v4q0 2-2.5 2C11 21 3 13 3 5.5Q3 3 5 3Z"/></g><g id="i-clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></g><g id="i-info"><circle cx="12" cy="12" r="9"/><path d="M12 7v.4m0 4V17"/></g><g id="i-close"><path d="M5 5l14 14M5 19 19 5"/></g><g id="i-plus"><path d="M4 12h16M12 4v16"/></g><g id="i-minus"><path d="M4 12h16"/></g><g id="i-calendar"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2"/></g><g id="i-back"><path d="m6 11 6-6 6 6M12 5v15"/></g><g id="i-check"><path d="m4 13 5 5 11-12"/></g><g id="i-print"><path d="M6 9V3h12v6m0 9h3V9H3v9h3m0-4h12v7H6zM17 12h1"/></g><g id="i-share"><path d="M5 10H3v11h18V10h-3M12 15V3m-5 5 5-5 5 5"/></g><g id="i-size"><path d="M3 19 9 4l6 15m-9-6h6m3-4h7m-3.5-3.5v7"/></g><g id="i-moon"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></g><g id="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></g><g id="i-taxi"><path d="M5 17h14M6 17l1.5-6h9L18 17M4 17v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M9 6h6v2H9zM7 17v2m10-2v2"/></g><g id="i-coin"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c0-1.2-1.1-2-2.5-2s-2.5.8-2.5 2c0 2.4 5 1.4 5 4 0 1.2-1.1 2-2.5 2s-2.5-.8-2.5-2M12 5.5v13"/></g><g id="i-copy"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g><g id="i-lock"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g><g id="i-cloud"><path d="M6.5 18H18a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.7 8.5 4.2 4.2 0 0 0 6.5 18Z"/></g></defs></svg><header class="banner"><div class="wrap mast"><div class="intro"><div class="dateline">MACAO &nbsp; / &nbsp; 2027.01.29 — 02.02 <span class="family">家庭版</span></div><h1>澳門，慢慢玩五天</h1><p>兩大一小 · 孩子 12 歲 · 威尼斯人住四晚</p><div id="countdown" class="js-only"></div></div><svg class="skyline" viewBox="0 0 550 165" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -4026,6 +4050,11 @@ id('meet-tools').append(control('複製集合資訊',async()=>{
  id('meet-status').textContent=ok?'已複製集合資訊。':'請長按上方集合卡複製。';
 }));
 // Lay out at export resolution, independently of device zoom and screen width.
+// Reuse the inline skyline without requesting a remote image or new fonts.
+const coverArt=new Image();
+const skyline=$('.skyline').cloneNode(true);
+skyline.setAttribute('width','1100');skyline.setAttribute('height','330');
+coverArt.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(skyline));
 function saveTripImage(filename,title,subtitle,rows){
  const canvas=doc.createElement('canvas');canvas.width=1080;
  const ctx=canvas.getContext('2d');
@@ -4038,23 +4067,36 @@ function saveTripImage(filename,title,subtitle,rows){
   }
   return [...lines,line];
  };
- const entries=rows.map(([time,text])=>[time,wrap(text,44,670)]);
- canvas.height=390+entries.reduce((sum,[,lines])=>sum+60+lines.length*64,0);
+ const single=rows.length===1;
+ const entries=rows.map(([time,text])=>[time,wrap(text,single?62:44,single?940:650)]);
+ const header=300;
+ canvas.height=header+112+entries.reduce((sum,[,lines])=>sum+(single?208+lines.length*90:62+lines.length*64),0);
  const draw=(text,x,y,size,color,max=940)=>{
   ctx.fillStyle=color;ctx.font='700 '+size+'px system-ui,sans-serif';ctx.fillText(text,x,y,max);
  };
- ctx.fillStyle='#f7f4eb';ctx.fillRect(0,0,1080,canvas.height);
- ctx.fillStyle='#113e47';ctx.fillRect(0,0,1080,266);
- draw('MACAO   /   2027',64,75,34,'#ffda94');
- draw(title,64,160,68,'#ffffff');draw(subtitle,64,224,36,'#cce8df');
- let y=266;
+ ctx.fillStyle='#fcfaf4';ctx.fillRect(0,0,1080,canvas.height);
+ const sea=ctx.createLinearGradient(0,0,1080,header);
+ sea.addColorStop(0,'#092f3a');sea.addColorStop(1,'#15675e');
+ ctx.fillStyle=sea;ctx.fillRect(0,0,1080,header);
+ if(coverArt.naturalWidth)ctx.drawImage(coverArt,614,58,460,138);
+ draw('MACAO   /   2027',60,76,32,'#ffda94');
+ draw(title,60,172,64,'#ffffff',540);
+ draw(subtitle,60,255,35,'#d8efe8');
+ let y=header;
  for(const [time,lines] of entries){
-  draw(time,64,y+78,51,'#116c60',230);
-  lines.forEach((s,i)=>draw(s,320,y+76+i*64,44,'#163942',690));
-  y+=60+lines.length*64;
-  ctx.fillStyle='#c6d6ce';ctx.fillRect(64,y,952,2);
+  if(single){
+   draw(time,60,y+146,122,'#116c60');
+   lines.forEach((s,i)=>draw(s,60,y+245+i*90,62,'#163942'));
+   y+=208+lines.length*90;
+  }else{
+   draw(time,60,y+80,48,'#116c60',208);
+   ctx.fillStyle='#d58c42';ctx.beginPath();ctx.arc(300,y+62,9,0,2*Math.PI);ctx.fill();
+   lines.forEach((s,i)=>draw(s,346,y+78+i*64,44,'#163942',674));
+   y+=62+lines.length*64;
+  }
+  ctx.fillStyle='#d1ded7';ctx.fillRect(60,y,960,2);
  }
- draw('澳門五天四夜    ·    UTC+8',64,y+80,34,'#49626a');
+ draw('澳門五天四夜    ·    UTC+8',60,y+70,30,'#49626a');
  const a=doc.createElement('a');a.download=filename;a.href=canvas.toDataURL('image/png');a.click();
 }
 id('meet-tools').append(control('下載集合圖',()=>{
