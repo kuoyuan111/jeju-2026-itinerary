@@ -562,6 +562,36 @@ try {
   }
   await checkPostcards();
   console.log('Ten offline postcards, plan selection, zoom, and clock isolation passed');
+  async function checkV222() {
+    await page.setViewportSize({width:320,height:844});
+    await context.grantPermissions(['clipboard-read','clipboard-write'], {origin:new URL(url).origin});
+    const open = async (day='d2', now='2027-01-30T11:15') => {
+      await page.goto(url+'?now='+now+'#'+day);
+      await page.locator('#'+day.split('~')[0]).waitFor();
+    };
+    const quick = async () => {
+      await page.locator('.quick-open:visible').first().click();
+      await page.locator('#quick').waitFor();
+    };
+    const download = async selector => {
+      const [file] = await Promise.all([page.waitForEvent('download'),page.click(selector)]);
+      return fs.readFileSync(await file.path());
+    };
+    const cases = [
+      async function run01() {
+        await open('d3~dual');await quick();
+        assert.match(await page.innerText('#quick-list'), /旋轉餐廳/);
+        await page.click('#quick-list button');
+        await page.waitForSelector('#d3 .stop:focus');
+      },
+    ];
+    for (const run of cases) {
+      await run();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, run.name);
+    }
+    console.log('Family tools and trip utilities passed', cases.length);
+  }
+
   async function checkV221() {
     await page.setViewportSize({width:320,height:844});
     await page.goto(url + '#d2~dual');
@@ -1003,6 +1033,7 @@ try {
   offline = '';
   await checkV219();
   await checkV221();
+  await checkV222();
   await checkOfflineInstall(browser);
   console.log('Macao tools, stop search, today mode, daily expenses and private backup recovery passed');
   assert.deepEqual(errors, []);

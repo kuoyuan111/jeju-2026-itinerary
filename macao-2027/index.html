@@ -793,6 +793,21 @@ a.loc:hover{transform:scale(1.15)}
 #resume-day button:first-child{font-weight:700}
 #resume-day button:last-child{flex:none;color:var(--soft)}
 @media print{#resume-day{display:none!important}}
+.quick-open{min-height:44px;border-radius:10px;padding:.55rem 1rem;font-weight:700}
+.panel>.quick-open{background:#156e65;color:white;margin:0 0 .8rem}
+#quick{width:min(570px,96%);background:var(--cream);color:var(--ink);overscroll-behavior:contain}
+.quick-head{position:sticky;top:0;z-index:1;background:#113e47;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:.55rem 1rem}
+.quick-head strong{font-size:1.2rem}
+#quick button{min-height:44px;font-weight:700;border-radius:10px;padding:.55rem .75rem;overflow-wrap:anywhere}
+.quick-head button{border:1px solid #95bdb6}
+.quick-body{padding:1rem}
+#quick-date{font-weight:700;margin-bottom:.65rem}
+#quick-list{padding:0;list-style:none;margin:.7rem 0}
+#quick-list li{border-top:1px solid var(--line);display:flex;align-items:center;gap:.25rem}
+#quick-list button:first-child{flex:1;text-align:left;min-width:0;font-size:1.05rem;line-height:1.6}
+#quick-list button:hover,#quick-actions button{background:var(--sky)}
+#quick-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+@media print{.quick-open,#quick[open]{display:none!important}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -1573,6 +1588,15 @@ a.loc:hover{transform:scale(1.15)}
    </div>
   </details>
  </template>
+ <dialog id="quick" aria-labelledby="quick-title">
+  <div class="quick-head"><strong id="quick-title">家人快覽</strong><button type="button" id="quick-close">關閉</button></div>
+  <div class="quick-body">
+   <p id="quick-date"></p>
+   <div id="quick-actions"></div>
+   <ol id="quick-list"></ol>
+   <!-- Quick tools end -->
+  </div>
+ </dialog>
  <dialog id="taxiCard" aria-labelledby="taxi-main">
   <div class="taxi-head">
    <select id="taxi-pick" aria-label="切換計程車目的地"></select>
@@ -2965,6 +2989,8 @@ function clearPersonalTimes(root){
 function makeFile(){
  const root=doc.documentElement.cloneNode(true);
  clearPersonalTimes(root);
+ root.querySelectorAll('.quick-open').forEach(el=>el.remove());
+ root.querySelectorAll('#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
  root.className='';root.removeAttribute('data-theme');root.querySelector('body').dataset.open=hashFor(dest,plan).slice(1);root.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));
  root.querySelectorAll('[data-vault]').forEach(el=>{el.value='';el.removeAttribute('value');el.textContent=''});
  if(root.querySelector('#vault-status'))root.querySelector('#vault-status').textContent='輸入後自動存於本機瀏覽器。';
@@ -3496,6 +3522,42 @@ for(const btn of all('.ics-export')){
   }).catch(()=>{});
 })();
 
+// Family view always uses the selected plan and the visible clock values.
+const quick=id('quick'),quickList=id('quick-list'),quickActions=id('quick-actions');
+let quickDay='d1';
+function control(text,action){
+ const b=doc.createElement('button');b.type='button';b.textContent=text;b.onclick=action;
+ return b;
+}
+function quickRows(){
+ return activeStops(quickDay).map(stop=>({
+  stop,name:stop.querySelector('h4').textContent,
+  time:stop.querySelector('.when time').textContent,
+  key:stop.querySelector('[data-place]')?.dataset.place
+ }));
+}
+function drawQuick(){
+ const rows=quickRows();
+ id('quick-date').textContent=tripDayNames[quickDay]+' · '+planNames[plan];
+ quickList.replaceChildren();quickActions.replaceChildren();
+ for(const row of rows){
+  const li=doc.createElement('li');
+  const jump=control(row.time+'　'+row.name,()=>{quick.close();goToStop(row.stop)});
+  li.append(jump);quickList.append(li);
+ }
+}
+for(const day of ['home',...Object.keys(dayDates)]){
+ const launch=control('家人快覽',()=>{
+  quickDay=day==='home'?(tripIsoDates[getMacaoDateObj().iso]||'d1'):day;
+  drawQuick();quick.showModal();quick.scrollTop=0;
+ });
+ launch.className='quick-open js-only';launch.setAttribute('aria-haspopup','dialog');
+ if(day==='home')$('.overview-links').prepend(launch);
+ else id(day).querySelector('.pagehead').after(launch);
+}
+id('quick-close').onclick=()=>quick.close();
+window.addEventListener('hashchange',()=>quick.close());
+// Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){
  const label=id('offline-status');
