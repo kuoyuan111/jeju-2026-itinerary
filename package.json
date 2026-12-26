@@ -16,6 +16,7 @@
     "test:macao": "npm run build && node test-macao.mjs",
     "export:png": "node validate-assets.mjs && node export-png.mjs",
     "preview": "npx --yes serve . -p 3456",
+    "test:offline": "npm run build && node tests/offline.mjs",
     "test:portal": "npm run build && node tests/portal.mjs"
   },
   "devDependencies": {

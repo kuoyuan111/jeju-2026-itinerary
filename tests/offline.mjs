@@ -1,0 +1,148 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createServer} from 'node:http';
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {installBundle} from '../travel/pwa.mjs';
+import {cacheKey} from '../travel/offline.mjs';
+
+const dir=fileURLToPath(new URL('../dist/site/',import.meta.url));
+const read=name=>fs.readFileSync(path.join(dir,name));
+const prefix='/family/travel/';
+const types={'.html':'text/html;charset=utf-8','.webmanifest':'application/manifest+json','.js':'application/javascript','.png':'image/png','.svg':'image/svg+xml','.zip':'application/zip'};
+const history=[],changes=new Map();
+let missing='',truncated='';
+const server=createServer((req,res)=>{
+  const url=new URL(req.url,'http://localhost');
+  if(!url.pathname.startsWith(prefix))return res.writeHead(404).end();
+  let file=url.pathname.slice(prefix.length);
+  if(!file||file.endsWith('/'))file+='index.html';
+  if(!/^(?:(?:macao-2027|jeju-2026)\/)?(?:index\.html|sw\.js|icon\.svg|icon-(192|512)\.png|manifest\.webmanifest|travel-starter\.zip)$/.test(file))return res.writeHead(404).end();
+  history.push(file);
+  if(file===missing)return res.writeHead(503).end();
+  const bytes=changes.get(file)??read(file);
+  res.writeHead(200,{'cache-control':'no-store','content-type':types[path.extname(file)]});
+  res.end(file===truncated?bytes.slice(0,100):bytes);
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url='http://127.0.0.1:'+server.address().port+prefix;
+const destination='jeju-2026',mac='macao-2027';
+const jeju=url+destination+'/',macao=url+mac+'/';
+const oldRevision=read(destination+'/index.html').toString().match(/name="travel-release" content="([^"]+)"/)[1];
+let browser;
+try{
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await context.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  const page=await context.newPage(),errors=[];
+  page.setDefaultTimeout(18000);
+  page.on('pageerror',e=>errors.push(e.message));
+  const selector=slug=>'[data-offline="'+slug+'"]';
+  const button=slug=>page.locator(selector(slug));
+  const ready=slug=>page.locator('[data-state="ready"] '+selector(slug)).waitFor();
+  const cachesAtPage=()=>page.evaluate(()=>caches.keys());
+  const click=s=>page.locator(s).first().click();
+  await page.goto(url);
+  await page.locator('#offline-home').filter({hasText:'首頁可離線'}).waitFor();
+  assert.ok(!history.some(f=>f.includes('/')),'Do not download journeys eagerly');
+  await page.evaluate(async()=>{
+    const old=await caches.open('macao-2027-v2.23');
+    await old.put('./macao-2027/',new Response('old'));
+    const unrelated=await caches.open('macao-2027-v2.22');
+    await unrelated.put('/elsewhere/macao-2027/',new Response('unrelated'));
+    localStorage.setItem('macao-2027-theme-v1','dark');
+    localStorage.setItem('macao-2027-vault-v1',JSON.stringify({flight:'OLD_PRIVATE_VALUE'}));
+    localStorage.setItem('jeju-itinerary-edits','untouched');
+  });
+  await button(mac).click();await ready(mac);
+  assert.ok(!history.some(f=>f.startsWith(destination+'/')));
+  assert.ok(!(await cachesAtPage()).includes('macao-2027-v2.23'));
+  assert.ok((await cachesAtPage()).includes('macao-2027-v2.22'));
+  await context.setOffline(true);
+  await page.goto(url+'index.html?reload=1');await ready(mac);
+  await click('[data-trip="jeju-2026"]');
+  await page.locator('#offline-home').filter({hasText:'無法離線開啟'}).waitFor();
+  await button(mac).click();await page.waitForURL(macao+'index.html#home');
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  assert.equal(await page.locator('[data-vault="flight"]').inputValue(),'OLD_PRIVATE_VALUE');
+  await click('.travel-switch');await click('[data-guide="jeju-2026"]');
+  await page.locator('#travel-message').filter({hasText:'還沒存好'}).waitFor();
+  await click('.travel-all');await page.waitForURL(url+'index.html');
+  console.log('No eager download. Scoped migration, old preferences, private data and uncached travel warnings passed.');
+  await context.setOffline(false);
+  missing=destination+'/icon-192.png';
+  await button(destination).click();
+  await button(destination).filter({hasText:'重試'}).waitFor();
+  assert.ok(!(await cachesAtPage()).some(k=>k.startsWith(cacheKey(jeju))));
+  missing='';
+  await button(destination).click();await ready(destination);
+  await page.evaluate(async key=>{
+    await (await caches.open(key)).delete('./jeju-2026/icon-512.png');
+    window.dispatchEvent(new Event('pageshow'));
+  },cacheKey(jeju,oldRevision));
+  await button(destination).filter({hasText:'修復'}).waitFor();
+  await button(destination).click();await ready(destination);
+  await context.setOffline(true);
+  await page.goto(url);
+  await ready(mac);await ready(destination);
+  await click('#create-trip summary');
+  const [archive]=await Promise.all([page.waitForEvent('download'),click('[download][href$=".zip"]')]);
+  assert.ok(fs.readFileSync(await archive.path()).equals(read('travel-starter.zip')));
+  await button(destination).click();await page.waitForURL(jeju+'index.html#home');
+  await click('.nav a[href="#d8"]');
+  await click('.travel-switch');await click('[data-guide="macao-2027"]');
+  await page.waitForURL(macao+'index.html#home');
+  await click('.nav a[href="#d4"]');await click('#d4 [data-choice="dual"]');
+  await click('.travel-switch');await click('[data-guide="jeju-2026"]');
+  await page.waitForURL(jeju+'index.html#d8');
+  await click('.travel-switch');await click('[data-guide="macao-2027"]');
+  await page.waitForURL(macao+'index.html#d4~dual');
+  await click('.travel-switch');await click('.travel-all');await page.waitForURL(url+'index.html');
+  console.log('Download retry, missing-asset repair, offline template, resume across both journeys and portal passed.');
+
+  await context.setOffline(false);
+  changes.set(destination+'/index.html',read(destination+'/index.html').toString()
+    .replace(/<meta name="travel-release"[^>]+>/,'').replace('<title>','<title>更新測試 '));
+  const {revision}=installBundle(changes,{id:destination,title:'更新測試',destination:'濟州島',intro:'新版測試',art:'island'});
+  const update=()=>page.evaluate(async scope=>{
+    const registration=await navigator.serviceWorker.getRegistration(scope);
+    const result=new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('Upgrade did not finish')),16000);
+      registration.addEventListener('updatefound',()=>{
+        const current=registration.installing;
+        current.addEventListener('statechange',()=>{
+          if(['redundant','activated'].includes(current.state)){
+            clearTimeout(timer);resolve(current.state);
+          }
+        });
+      },{once:true});
+    });
+    await registration.update();return result;
+  },jeju);
+  truncated=destination+'/index.html';
+  assert.equal(await update(),'redundant');
+  assert.ok((await cachesAtPage()).includes(cacheKey(jeju,oldRevision)));
+  assert.ok(!(await cachesAtPage()).includes(cacheKey(jeju,revision)));
+  await context.setOffline(true);
+  await page.goto(jeju+'?fallback#d4~rain');await page.locator('#d4').waitFor();
+  assert.doesNotMatch(await page.title(),/更新測試/);
+  await page.goto(url);await ready(destination);
+  await context.setOffline(false);truncated='';
+  assert.equal(await update(),'activated');
+  const names=await cachesAtPage();
+  assert.ok(names.includes(cacheKey(jeju,revision)));
+  assert.ok(!names.includes(cacheKey(jeju,oldRevision)));
+  assert.ok(names.some(k=>k.startsWith(cacheKey(macao))));
+  assert.ok(names.some(k=>k.startsWith(cacheKey(url))));
+  await context.setOffline(true);
+  await page.goto(jeju+'index.html?again#d8');await page.locator('#d8').waitFor();
+  assert.match(await page.title(),/更新測試/);
+  const personal=await page.evaluate(()=>[localStorage.getItem('jeju-itinerary-edits'),localStorage.getItem('macao-2027-theme-v1')]);
+  assert.deepEqual(personal,['untouched','dark']);
+  assert.deepEqual(errors,[]);
+  console.log('Truncated update retained the prior version. Successful upgrade replaced only its own cache. No uncaught errors.');
+}finally{
+  await browser?.close();
+  server.closeAllConnections();server.close();
+}
