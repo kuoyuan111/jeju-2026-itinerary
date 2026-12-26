@@ -92,8 +92,9 @@ function parseBackup(code){
     !Array.isArray(checks)||!checks.length||checks.length>checklist.length||!checks.every(x=>typeof x==='boolean')){
   throw new Error('Invalid backup');
  }
+ if(cash.limits!==undefined&&!validLimits(cash.limits))throw Error('Invalid daily limit');
  const items=cash.items.map(({day,item,amt,pay},i)=>({id:String(i),day,item,amt,pay}));
- return {vault,kit,notes,stars,clocks,cash:{start:cash.start,items},rates:{mopTwd:rates.mopTwd,hkdMop:rates.hkdMop},
+ return {vault,kit,notes,stars,clocks,cash:{start:cash.start,items,limits:cash.limits??cashData.limits??{}},rates:{mopTwd:rates.mopTwd,hkdMop:rates.hkdMop},
   checks:checklist.map((box,i)=>checks[i]??box.checked)};
 }
 // Snapshot first. A quota failure must not be reported as a successful restore.
@@ -128,7 +129,7 @@ id('vault-import-apply').onclick=async()=>{
   vaultStatus.textContent='備份格式錯誤或資料不完整，未覆蓋本機資料。';return;
  }
  const summary='訂房與聯絡備忘 '+Object.keys(data.vault).length+' 欄、花費 '+data.cash.items.length+
-  ' 筆、清單勾選 '+data.checks.filter(Boolean).length+' 項及匯率。'+
+  ' 筆、每日預算、清單勾選 '+data.checks.filter(Boolean).length+' 項及匯率。'+
   (data.stars?'將取代收藏 '+data.stars.length+' 筆。':'保留本機收藏。')+
   (data.kit?'將取代每日出門清單。':'保留每日出門清單。')+
   (data.notes?'將取代五天日記，含空白日。':'保留本機日記。')+

@@ -383,3 +383,29 @@ field('split', async ({ p, go, click, fill, text, loc }) => {
     assert.ok(await loc('.bill-split button').isDisabled());
   }
 });
+
+field('daily-limit', async ({ go, p, click, fill, loc, text, download }) => {
+  await go(mac, '#rides');
+  assert.ok(await loc('#cash-limit').isHidden());
+  await p.selectOption('#cash-filter', 'D3');
+  await fill('#cash-limit', '90.25');
+  await fill('#cash-form [name=item]', '午餐');
+  await fill('#cash-form [name=amt]', '115.5');
+  await click('#cash-form [type=submit]');
+  assert.match(await text('#cash-compare'), /自訂預算 MOP 90.25.*超過 MOP 25.25/);
+  await p.selectOption('#cash-filter', 'D4');
+  assert.equal(await loc('#cash-limit').inputValue(), '');
+  await fill('#cash-limit', '0');
+  await p.selectOption('#cash-filter', '');
+  assert.match(await text('#cash-compare'), /未設定的日期/);
+  await click('.nav a[href="#prep"]');
+  p.once('dialog', (d) => d.accept());
+  const backup = JSON.parse(Buffer.from(await download('#vault-download'), 'base64'));
+  assert.deepEqual(backup.cash.limits, { D3: 90.25, D4: 0 });
+  await go(mac, '#rides~dual');
+  await p.reload();
+  await p.selectOption('#cash-filter', 'D3');
+  assert.equal(await loc('#cash-limit').inputValue(), '90.25');
+  await fill('#cash-limit', '');
+  assert.match(await text('#cash-compare'), /^行程預估 MOP/);
+});

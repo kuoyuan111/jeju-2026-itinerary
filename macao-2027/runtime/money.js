@@ -71,6 +71,8 @@ undoCash.onclick=()=>{
 };
 const cashDay=()=>tripIsoDates[getMacaoDateObj().iso]?.toUpperCase()||'D1';
 const validAmount=n=>Number.isFinite(n)&&n>=0&&n<=99999999&&Math.abs(n*100-Math.round(n*100))<0.00001;
+const validLimits=limits=>limits&&typeof limits==='object'&&!Array.isArray(limits)&&
+ Object.entries(limits).every(([k,v])=>/^D[1-5]$/.test(k)&&validAmount(v));
 const validExpense=it=>it&&typeof it.item==='string'&&it.item.trim()&&
  typeof it.day==='string'&&/^D[1-5]$/.test(it.day)&&['cash','card'].includes(it.pay)&&validAmount(it.amt)&&it.amt>0;
 function resetExpense(){
@@ -92,6 +94,7 @@ function loadCash(){
   cashVersion=localStorage.getItem(cashKey);
   const c=JSON.parse(cashVersion||'null');
   cashData={start:validAmount(c?.start)?c.start:1500,items:Array.isArray(c?.items)?c.items.filter(validExpense):[]};
+  cashData.limits=validLimits(c?.limits)?c.limits:{};
   cashTemporary=false;
  }catch{cashTemporary=true}
  cashStart.value=cashData.start;
@@ -129,6 +132,20 @@ function saveCash(){
   if(!cashSubmit.disabled)id('cash-error').textContent='';
  }catch(e){cashTemporary=true;id('cash-error').textContent='無法儲存，這次修改只在本頁有效。請先備份。'}
 }
+const budgetRow=doc.createElement('label'),customLimit=doc.createElement('input');
+budgetRow.className='cash-budget-row';
+customLimit.id='cash-limit';customLimit.type='number';customLimit.min='0';customLimit.max='99999999';
+customLimit.step='0.01';customLimit.inputMode='decimal';customLimit.autocomplete='off';
+budgetRow.append('自訂當日預算（MOP）',customLimit);
+cashFilter.parentElement.after(budgetRow);
+customLimit.oninput=()=>{
+ if(!cashFilter.value||!customLimit.validity.valid||!syncLedger())return;
+ cashData.limits??={};
+ if(customLimit.value==='')delete cashData.limits[cashFilter.value];
+ else cashData.limits[cashFilter.value]=customLimit.valueAsNumber;
+ saveCash();renderCash();
+};
+customLimit.onblur=()=>{customLimit.value=cashData.limits?.[cashFilter.value]??''};
 const splitBill=billSplit(id('cash-compare'),engine,trip.currency);
 const receiptSearch=receiptFilter(id('cash-total'),renderCash);
 function renderCash(){
@@ -163,17 +180,29 @@ function renderCash(){
   box.append(s,st);cashSummary.append(box);
  }
  const days=cashFilter.value?[cashFilter.value.toLowerCase()]:Object.keys(dayDates);
- const budget=sumRanges(days.map(day=>dayDetails(day).total));
- const remaining=Math.round((budget[1]-sum(scopeItems,'cash')-sum(scopeItems,'card'))*100)/100;
+ const ranges=days.map(day=>dayDetails(day).total);
+ const budget=sumRanges(ranges);
+ const custom=days.filter(day=>cashData.limits?.[day.toUpperCase()]!=null);
+ const ceiling=days.reduce((n,day,i)=>n+Math.round((cashData.limits?.[day.toUpperCase()]??ranges[i][1])*100),0)/100;
+ const remaining=Math.round((ceiling-sum(scopeItems,'cash')-sum(scopeItems,'card'))*100)/100;
+ budgetRow.hidden=!cashFilter.value;
+ if(doc.activeElement!==customLimit)customLimit.value=cashData.limits?.[cashFilter.value]??'';
+ customLimit.placeholder='預估上限 '+fmt(budget[1]);
  id('cash-compare').textContent=(receiptSearch.active()?'預算依所選日期的全部支出計算。':'')+'行程預估 MOP '+amount(budget)+' · 已記金額'+
   (remaining<0?'超過上緣 MOP ':'距上緣 MOP ')+fmt(Math.abs(remaining))+'。預估未含機票、住宿、摩天輪與購物。';
+ if(custom.length)id('cash-compare').textContent='自訂預算 MOP '+fmt(ceiling)+' · '+
+  (remaining<0?'已超過 MOP ':'剩餘 MOP ')+fmt(Math.abs(remaining))+'。'+
+  (custom.length<days.length?'未設定的日期按行程預估上限計。':'')+
+  (receiptSearch.active()?'含未顯示的帳目。':'')+'原行程預估 MOP '+amount(budget)+'。';
  const dashboard=id('spending').querySelector('div');
  dashboard.replaceChildren();
  for(const [day,date] of Object.entries(dayDates)){
   const items=cashData.items.filter(it=>it.day===day.toUpperCase());
   const total=sum(items,'cash')+sum(items,'card');
   const label=items.length?'MOP '+fmt(total)+' · 約 NT$ '+fmt(Math.round(total*mopTwd)):'未記帳';
-  dashboard.append(control(date+'　'+label,()=>{
+  const limit=cashData.limits?.[day.toUpperCase()];
+  const target=limit==null?'':' · 預算 '+fmt(limit)+(total>limit?'（超支）':'');
+  dashboard.append(control(date+'　'+label+target,()=>{
    cashFilter.value=day.toUpperCase();cashFilter.onchange();id('spending').open=false;
    cashFilter.focus();
   }));

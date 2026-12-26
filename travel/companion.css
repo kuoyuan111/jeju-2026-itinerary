@@ -147,3 +147,14 @@
   color: var(--ink);
   user-select: text;
 }
+
+#cash-box .cash-budget-row:has(#cash-limit) {
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+#cash-box #cash-limit {
+  width: 10.5rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+}
