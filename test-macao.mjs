@@ -742,6 +742,14 @@ try {
         await page.click('#calcBtn');await page.fill('#calc-mop','200');await page.click('#calc-log');
         assert.match(await page.innerText('#calc-status'),/未儲存/);
       },
+      async function run26() {
+        await open();await page.click('#d2 .journal summary');
+        await page.fill('#d2 .journal textarea','私人回顧-景點');
+        await open('prep');await page.click('#recap summary');
+        await page.waitForSelector('#recap p');
+        assert.equal(await page.locator('#recap p').count(),5);
+        assert.match(await page.innerText('#recap'),/私人回顧-景點/);
+      },
     ];
     for (const run of cases) {
       await run();
