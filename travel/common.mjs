@@ -172,9 +172,25 @@ function portalShortcuts(catalog) {
     a.href = './' + t.id + '/index.html' + hash;
     a.dataset.openTrip = t.id;
     a.className = 'continue';
-    a.textContent = label + '　→';
+    const labelText = document.createElement('span');
+    labelText.textContent = label;
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '→';
+    a.append(labelText, ' ', arrow);
     return a;
   }
+  // Keep focus order in sync with the visual order, including after rotation.
+  const narrow = matchMedia('(max-width: 640px)');
+  const shelf = document.querySelector('.shelf');
+  function positionShortcuts() {
+    const first = narrow.matches && !current.childElementCount && recent.childElementCount <= 2;
+    const focused = recent.contains(document.activeElement) ? document.activeElement : null;
+    if (first && shelf.previousElementSibling !== recent) shelf.before(recent);
+    if (!first && shelf.nextElementSibling !== recent) shelf.after(recent);
+    if (focused && document.activeElement !== focused) focused.focus({ preventScroll: true });
+  }
+  narrow.addEventListener?.('change', positionShortcuts);
   let fingerprint;
   function refresh() {
     const raw = saved('last');
@@ -212,6 +228,7 @@ function portalShortcuts(catalog) {
         recent.append(action(trip, progress.hash, '接續 ' + trip.destination + ' · ' + progress.label));
       }
     }
+    positionShortcuts();
   }
   refresh();
   for (const event of ['pageshow', 'focus', 'storage']) addEventListener(event, refresh);

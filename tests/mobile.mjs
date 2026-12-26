@@ -117,3 +117,21 @@ scenario('tickets', async () => {
   await tap('[data-trip="macao-2027"] h3');
   await p.waitForURL('**/macao-2027/index.html#home');
 });
+
+scenario('resume', async () => {
+  await p.clock.setFixedTime(new Date('2026-12-26T02:30:00Z'));
+  await go(mac, 'd4~dual');
+  await go('', '');
+  await target('#continue');
+  assert.ok((await rect('#continue')).y < (await rect('.shelf')).y);
+  await shot('resume');
+  await view(980);
+  assert.ok((await rect('#continue')).y > (await rect('.shelf')).y);
+  await view(320, 650);
+  await tap('#continue');
+  await p.waitForURL('**/macao-2027/index.html#d4~dual');
+  await p.clock.setFixedTime(new Date('2027-01-30T02:30:00Z'));
+  await go('', '');
+  assert.ok((await rect('#today-trips a')).y < (await rect('.shelf')).y);
+  assert.ok((await rect('#continue')).y > (await rect('.shelf')).y);
+});
