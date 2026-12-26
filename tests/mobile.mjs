@@ -586,3 +586,31 @@ scenario('family', async () => {
     await tap('#quick .quick-head button:last-child');
   }
 });
+
+scenario('picture-viewer', async () => {
+  for (const trip of [mac, jeju]) {
+    await view();
+    await go(trip);
+    const m = trip === mac;
+    const frame = m ? '#poster-frame' : '#album-panel';
+    const zoom = m ? '#poster-size' : '#album-zoom';
+    const next = m ? '.poster-nav [data-page="3"]' : '#album-next';
+    await tap(m ? '.postcard-book' : '.album-launch');
+    await tap(next);
+    await one(frame + ' img').evaluate(e => e.decode());
+    await shot('viewer-' + trip);
+    await view(320, 568);
+    await target(next);
+    await target(zoom);
+    await target(m ? '#poster-save' : '#album-save');
+    await target(m ? '#poster-variant' : '#album-select');
+    assert.ok((await rect(frame)).height > 240);
+    await tap(zoom);
+    await draw();
+    assert.ok(await one(frame).evaluate(e => e.scrollWidth > e.clientWidth));
+    await tap(zoom);
+    assert.ok(await one(frame).evaluate(e => e.scrollWidth <= e.clientWidth));
+    await tap(m ? '#poster-close' : '#guide-album [data-close]');
+    assert.equal(await p.locator('dialog[open]').count(), 0);
+  }
+});
