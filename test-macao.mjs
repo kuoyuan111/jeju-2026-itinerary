@@ -696,6 +696,28 @@ try {
     assert.equal(await page.locator('#d2 .stop.is-now').getAttribute('data-live'), '進行中');
     assert.equal(await page.locator('#d2 .stop.is-now h4').textContent(), '澳門大熊貓館');
 
+    await page.waitForFunction(() => {
+      const stop = document.activeElement;
+      return stop.matches('#d2 .stop.is-now') &&
+        stop.getBoundingClientRect().top >= document.querySelector('#d2 .day-nav').getBoundingClientRect().bottom - 1;
+    });
+    await nav('home');
+    assert.match(await page.locator('#today-banner').innerText(), /下一站 12:15 .*還有 60 分鐘/);
+    await page.evaluate(() => {
+      window.__macaoTestNow = '2027-01-30T10:00';
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    assert.match(await page.locator('#today-banner').innerText(), /還有 10 分鐘/);
+    await page.locator('#today-banner a').click();
+    await page.locator('#d2 .stop.is-next:focus').waitFor();
+    await nav('home');
+    await page.evaluate(() => {
+      window.__macaoTestNow = '2027-01-30T23:55';
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    assert.match(await page.locator('#today-banner').innerText(), /行程已結束/);
+    assert.equal(await page.locator('.stop[data-live]').count(), 0);
+
     // RFC 5545 ICS line-length compliance (<= 75 UTF-8 bytes per physical line)
     const icsPath = await dlDual.path();
     const icsBytes = fs.readFileSync(icsPath, 'utf8');

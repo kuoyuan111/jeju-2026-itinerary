@@ -132,7 +132,7 @@ figure .caption{margin:.18rem 1rem .5rem}
 .day-nav{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;top:var(--nav-height,62px);gap:.56rem;margin:0 0 1rem;padding:.45rem 0;background:var(--cream);z-index:4}
 .day-nav button{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:46px;color:var(--deep);border:1px solid #cddfdc;border-radius:10px;background:white;font-size:.97rem;font-weight:680}
 .day-nav button[aria-current],.day-nav button:focus-visible,.day-nav button:active{background:var(--sky);border-color:var(--tone);color:#10574e;box-shadow:inset 0 -2px var(--tone)}
-:is(.schedule,.dining,.estimate,.atlas,.route-map,.day-map){scroll-margin-top:calc(var(--nav-height,100px) + 76px)}
+:is(.schedule,.stop,.dining,.estimate,.atlas,.route-map,.day-map){scroll-margin-top:calc(var(--nav-height,100px) + 76px)}
 #home .atlas{scroll-margin-top:calc(var(--nav-height,100px) + 10px)}
 .chapter~.split aside>.route-map{margin:0}
 @media(hover:hover){
@@ -353,7 +353,7 @@ html:not(.active) .variant+.variant{margin-top:1rem}
 @media screen and (max-height:560px){
  .nav{position:static}
  .day-nav{top:0}
- :is(.schedule,.dining,.estimate,.atlas,.route-map,.day-map),#home .atlas{scroll-margin-top:78px}
+ :is(.schedule,.stop,.dining,.estimate,.atlas,.route-map,.day-map),#home .atlas{scroll-margin-top:78px}
 }
 @media print{
 @page{size:A4;margin:11mm}
@@ -1919,6 +1919,14 @@ function queueShortcuts(){
 window.addEventListener('resize',queueShortcuts);
 window.addEventListener('scroll',queueShortcuts,{passive:true});
 
+// Keep ordinary day URLs shareable. Only an explicit stop shortcut moves focus.
+let pendingStop=null;
+function goToStop(stop){
+ const day=stop.closest('.panel').id;
+ if(day===dest){jumpTo(stop);return}
+ pendingStop=stop;
+ location.hash=hashFor(day,plan);
+}
 function jumpTo(section){
  section.tabIndex=-1;
  section.focus({preventScroll:true});
@@ -1995,6 +2003,8 @@ function render(initial){
  if(!initial)id('head-'+dest).focus({preventScroll:true});
  if(dest==='home')window.scrollTo(0,0);
  else window.scrollTo(0,$('.banner').offsetHeight);
+ if(pendingStop&&!pendingStop.closest('[hidden]'))jumpTo(pendingStop);
+ pendingStop=null;
  queueShortcuts();
 }
 function renderActions(){
@@ -2044,12 +2054,18 @@ function updateLiveTrip(){
  copy.append(strong,span);
  const link=doc.createElement('a');
  link.href=hashFor(todayId,plan);
- link.textContent='進入今日行程 →';
+ const target=id(todayId).querySelector('.stop[data-live]');
+ link.textContent=target?(target.classList.contains('is-now')?'查看這一站 →':'查看下一站 →'):'查看今日行程 →';
+ if(target)link.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();
+  goToStop(target);
+ };
  banner.append(copy,link);
 }
 all('[data-choice]').forEach(btn=>btn.addEventListener('click',()=>{
  if(btn.getAttribute('aria-pressed')==='true')return;
- plan=btn.dataset.choice;mark();updateLiveTrip();
+ plan=btn.dataset.choice;mark();
  try{history.replaceState(null,'',hashFor(dest,plan))}catch(e){location.hash=hashFor(dest,plan)}
  const m={regular:'週一吃黃枝記，逛賽車館',dual:'週日吃旋轉午餐，週一逛兩館',science:'週一午餐後逛科學館',early:'下午場備案，週一吃黃枝記'};
  notify(m[plan]);
@@ -2511,11 +2527,17 @@ function setupDayClock(schedule,number){
     li.classList.add('is-now');
     li.dataset.live='進行中';
     picked='進行中：'+row.name+'（'+clockRange(start,end)+'）';
+    const next=lastProjected[i+1];
+    if(next){
+     const wait=next.start-nowMin;
+     picked+=' · 下一站 '+tripTime(next.start)+' '+rows[i+1].name+
+      (wait>0?'（還有 '+wait+' 分鐘）':'（時間重疊，請核對行程）');
+    }
     matched=true;
    }else if(nowMin<start){
     li.classList.add('is-next');
     li.dataset.live='下一站';
-    picked='下一站：'+tripTime(start)+' '+row.name;
+    picked='下一站：'+tripTime(start)+' '+row.name+'（還有 '+(start-nowMin)+' 分鐘）';
     matched=true;
    }
   });
@@ -3071,7 +3093,10 @@ async function checkOffline(){
 checkOffline();
 
 countdown();
-setInterval(()=>{countdown();updateLiveTrip()},60000);
+function refreshTripTime(){countdown();updateLiveTrip()}
+setInterval(refreshTripTime,60000);
+doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)refreshTripTime()});
+window.addEventListener('pageshow',refreshTripTime);
 renderActions();
 all('.panel[id^="d"] .schedule').forEach(setupDayClock);
 doc.documentElement.classList.add('active');render(true);updateLiveTrip();
