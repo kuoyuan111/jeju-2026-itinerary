@@ -584,6 +584,12 @@ try {
         await page.click('#quick-list button');
         await page.waitForSelector('#d3 .stop:focus');
       },
+      async function run02() {
+        await open('home~early');await quick();
+        await page.click('#quick-days button:nth-child(3)');
+        assert.match(await page.innerText('#quick-list'), /下午場/);
+        assert.ok(page.url().endsWith('#home~early'));
+      },
     ];
     for (const run of cases) {
       await run();

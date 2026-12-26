@@ -808,6 +808,9 @@ a.loc:hover{transform:scale(1.15)}
 #quick-list button:hover,#quick-actions button{background:var(--sky)}
 #quick-actions{display:flex;flex-wrap:wrap;gap:.4rem}
 @media print{.quick-open,#quick[open]{display:none!important}}
+#quick-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem;margin-bottom:.8rem}
+#quick #quick-days button{padding:.4rem 0;font-size:.9rem;background:var(--sky)}
+#quick #quick-days [aria-pressed=true]{background:#156e65;color:white}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -1591,6 +1594,7 @@ a.loc:hover{transform:scale(1.15)}
  <dialog id="quick" aria-labelledby="quick-title">
   <div class="quick-head"><strong id="quick-title">家人快覽</strong><button type="button" id="quick-close">關閉</button></div>
   <div class="quick-body">
+   <div id="quick-days" role="group" aria-label="快覽日期"></div>
    <p id="quick-date"></p>
    <div id="quick-actions"></div>
    <ol id="quick-list"></ol>
@@ -2990,7 +2994,7 @@ function makeFile(){
  const root=doc.documentElement.cloneNode(true);
  clearPersonalTimes(root);
  root.querySelectorAll('.quick-open').forEach(el=>el.remove());
- root.querySelectorAll('#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
+ root.querySelectorAll('#quick-days,#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
  root.className='';root.removeAttribute('data-theme');root.querySelector('body').dataset.open=hashFor(dest,plan).slice(1);root.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));
  root.querySelectorAll('[data-vault]').forEach(el=>{el.value='';el.removeAttribute('value');el.textContent=''});
  if(root.querySelector('#vault-status'))root.querySelector('#vault-status').textContent='輸入後自動存於本機瀏覽器。';
@@ -3538,6 +3542,14 @@ function quickRows(){
 }
 function drawQuick(){
  const rows=quickRows();
+ id('quick-days').replaceChildren();
+ for(const [day,date] of Object.entries(dayDates)){
+  const b=control(date,()=>{
+   quickDay=day;drawQuick();quick.scrollTop=0;
+   id('quick-days').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  });
+  b.setAttribute('aria-pressed',String(day===quickDay));id('quick-days').append(b);
+ }
  id('quick-date').textContent=tripDayNames[quickDay]+' · '+planNames[plan];
  quickList.replaceChildren();quickActions.replaceChildren();
  for(const row of rows){
