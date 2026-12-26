@@ -64,79 +64,130 @@ export function forecastTools() {
 
 export async function showForecast(trip, engine, key, signal) {
   const id = (k) => document.getElementById(k);
-  const api = forecastTools(),
-    range = api.request(trip, engine.localTime(trip.zone).iso);
-  const card = id('weather-card');
-  if (!range || !card || !/^https?:$/.test(location.protocol)) return;
-  let cached;
-  try {
-    cached = JSON.parse(localStorage.getItem(key));
-  } catch {}
-  const age = Date.now() - cached?.ts;
-  let values = cached?.url === range.url && age >= 0 && age < 1800000 ? api.rows(cached.daily, range) : [];
-  if (!values.length) {
-    try {
-      const res = await fetch(range.url, { referrerPolicy: 'no-referrer', credentials: 'omit', signal });
-      if (!res.ok) return;
-      const { daily } = await res.json();
-      values = api.rows(daily, range);
-      if (signal?.aborted || !values.length) return;
-      cached = { ts: Date.now(), url: range.url, daily };
+  const api = forecastTools(), card = id('weather-card');
+  if (!trip.weather || !card || !/^https?:$/.test(location.protocol)) return;
+  const dates = engine.localDateTable(trip).ids;
+  let request = 0;
+  async function refresh(force = false) {
+    const token = ++request;
+    const today = engine.localTime(trip.zone).iso;
+    const range = api.request(trip, today);
+    if (!range) { card.hidden = true; return; }
+    if (!range.first) range.first = today;
+    let cached;
+    try { cached = JSON.parse(localStorage.getItem(key)); } catch {}
+    const age = Number.isFinite(cached?.ts) ? Date.now() - cached.ts : Infinity;
+    const locationKey = (url) => (typeof url === 'string' ? url : '').replace(/&forecast_days=\d+/, '');
+    const usable = cached && locationKey(cached.url) === locationKey(range.url) &&
+      Number.isFinite(cached.ts) && age >= 0 && age < 86400000;
+    let values = usable ? api.rows(cached.daily, range) : [];
+    let stale = age >= 1800000 || !navigator.onLine || cached?.url !== range.url;
+    if (navigator.onLine && (force || stale || !values.length)) {
+      const timeout = new AbortController();
+      const cancel = () => timeout.abort();
+      const stop = setTimeout(cancel, 10000);
+      signal?.addEventListener('abort', cancel, { once: true });
       try {
-        localStorage.setItem(key, JSON.stringify(cached));
-      } catch {}
-    } catch {
-      return;
+        const res = await fetch(range.url, {
+          referrerPolicy: 'no-referrer', credentials: 'omit', signal: timeout.signal,
+        });
+        if (!res.ok) throw Error('Weather unavailable');
+        const { daily } = await res.json();
+        if (token !== request || signal?.aborted) return;
+        const updated = api.rows(daily, range);
+        if (!updated.length) throw Error('No forecast days');
+        values = updated;
+        cached = { ts: Date.now(), url: range.url, daily };
+        stale = false;
+        try { localStorage.setItem(key, JSON.stringify(cached)); } catch {}
+      } catch { stale = true; }
+      finally {
+        clearTimeout(stop);
+        signal?.removeEventListener('abort', cancel);
+      }
     }
-  }
-  const list = id('weather-list');
-  list.replaceChildren();
-  for (const row of values) {
-    const li = document.createElement('li');
-    const date = new Intl.DateTimeFormat('zh-TW', {
-      timeZone: 'UTC',
-      month: 'numeric',
-      day: 'numeric',
-      weekday: 'short',
-    }).format(new Date(row.day));
-    for (const [field, value] of [
-      ['day', date],
-      ['desc', row.label + (row.chance >= 20 ? ' · 降雨 ' + row.chance + '%' : '')],
-      ['temp', row.lo + '° / ' + row.hi + '°C'],
-    ]) {
-      const span = document.createElement('span');
-      span.className = 'weather-' + field;
-      span.textContent = value;
-      li.append(span);
-    }
-    list.append(li);
-  }
-  const link = document.createElement('a');
-  link.href = 'https://open-meteo.com/';
-  link.textContent = 'Open-Meteo';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  id('weather-meta').replaceChildren(
-    link,
-    ' · ' +
-      trip.localTime +
-      ' ' +
-      new Date(cached.ts).toLocaleString('zh-TW', {
-        timeZone: trip.zone,
+    if (token !== request || signal?.aborted) return;
+    if (!values.length) { card.hidden = true; return; }
+    const list = id('weather-list');
+    list.replaceChildren();
+    for (const row of values) {
+      const li = document.createElement('li');
+      const date = new Intl.DateTimeFormat('zh-TW', {
+        timeZone: 'UTC',
         month: 'numeric',
         day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      }) +
-      ' 更新'
-  );
-  const tips = [];
-  if (values.some((row) => row.lo <= 16)) tips.push('早晚偏涼，記得帶防風外套。');
-  if (values.some((row) => row.rain)) tips.push('可能有雨，準備摺疊傘及室內備案。');
-  id('weather-tip').textContent = tips.join(' ');
-  id('weather-tip').hidden = !tips.length;
-  card.hidden = false;
+        weekday: 'short',
+      }).format(new Date(row.day));
+      for (const [field, value] of [
+        ['day', date],
+        ['desc', row.label + (row.chance >= 20 ? ' · 降雨 ' + row.chance + '%' : '')],
+        ['temp', row.lo + '° / ' + row.hi + '°C'],
+      ]) {
+        const span = document.createElement('span');
+        span.className = 'weather-' + field;
+        span.textContent = value;
+        li.append(span);
+      }
+      const day = dates[row.day];
+      if (day) {
+        const jump = document.createElement('button');
+        jump.type = 'button';
+        jump.textContent = '查看 Day ' + day.slice(1) + ' 行程';
+        jump.onclick = () => document.querySelector('.nav .dates a[href^="#' + day + '~"], .nav .dates a[href="#' + day + '"]')?.click();
+        li.append(jump);
+      }
+      list.append(li);
+    }
+    const link = document.createElement('a');
+    link.href = 'https://open-meteo.com/';
+    link.textContent = 'Open-Meteo';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    id('weather-meta').replaceChildren(
+      link,
+      ' · ' +
+        trip.localTime +
+        ' ' +
+        new Date(cached.ts).toLocaleString('zh-TW', {
+          timeZone: trip.zone,
+          month: 'numeric',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        }) +
+        ' 更新' + (stale ? ' · 暫用上次預報，請連網更新' : '')
+    );
+    const tips = [];
+    if (trip.weather.recent && !values.some((row) => dates[row.day])) tips.push('近期天氣，日期與這趟旅程不同。');
+    if (values.some((row) => row.lo <= 16)) tips.push('早晚偏涼，記得帶防風外套。');
+    if (values.some((row) => row.rain)) tips.push('可能有雨，準備摺疊傘及室內備案。');
+    id('weather-tip').textContent = tips.join(' ');
+    id('weather-tip').hidden = !tips.length;
+    let retry = id('weather-refresh');
+    if (!retry) {
+      retry = document.createElement('button');
+      retry.id = 'weather-refresh';
+      retry.type = 'button';
+      retry.className = 'outside';
+      retry.textContent = '更新預報';
+      retry.onclick = async () => {
+        retry.disabled = true;
+        await refresh(true);
+        retry.disabled = !navigator.onLine;
+      };
+      card.append(retry);
+    }
+    retry.disabled = !navigator.onLine;
+    card.hidden = false;
+  }
+  addEventListener('online', () => refresh(true), { signal });
+  addEventListener('offline', () => refresh(), { signal });
+  addEventListener('pageshow', (e) => { if (e.persisted) refresh(); }, { signal });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  }, { signal });
+  await refresh();
 }
 
 // Relative time survives changes of time zone and sleep. No permission or push service needed.

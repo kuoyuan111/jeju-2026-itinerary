@@ -574,3 +574,28 @@ field('other-stars', async ({ ctx, go, p, loc, click }) => {
     assert.equal(await loc('.stop:focus .save-place').getAttribute('aria-pressed'), 'true');
   }
 });
+
+field('weather', async ({ p, go, text, ctx, loc, click }) => {
+  const weather = 'https://api.open-meteo.com/**';
+  await p.clock.setFixedTime(new Date('2027-01-29T15:53Z'));
+  await p.route(weather, (r) => r.fulfill({ json: { daily: {
+    time: ['2027-01-29', '2027-01-30', '2027-01-31'],
+    temperature_2m_min: [15, 16, 17], temperature_2m_max: [22, 24, 26], weather_code: [0, 61, 1],
+  } } }));
+  await go(mac, '#home~dual');
+  await loc('#weather-list li').waitFor();
+  assert.equal(await p.locator('#weather-list li').count(), 3);
+  await p.unroute(weather);
+  await p.clock.setFixedTime(new Date('2027-01-29T17:10Z'));
+  await ctx.setOffline(true);
+  await p.locator('#weather-meta').filter({ hasText: '上次預報' }).waitFor();
+  assert.equal(await p.locator('#weather-list li').count(), 2);
+  assert.ok(await loc('#weather-refresh').isDisabled());
+  await click('#weather-list button');
+  await p.waitForURL('**/#d2~dual');
+  await click('.nav a[href="#home~dual"]');
+  await loc('#weather-card').waitFor();
+  await p.clock.setFixedTime(new Date('2027-01-30T17:00Z'));
+  await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  assert.ok(await loc('#weather-card').isHidden());
+});

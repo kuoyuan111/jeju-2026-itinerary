@@ -259,3 +259,14 @@ body[data-family] #quick-actions {
   line-height: 1.55;
   padding-block: 0.6rem;
 }
+
+#weather-list button, #weather-refresh {
+  min-height: 44px;
+  padding: 0.42rem 0.75rem;
+  border-radius: 10px;
+  color: var(--jade);
+  background: var(--wash);
+  font-weight: 680;
+}
+#weather-list button { grid-column: 1 / -1; }
+#weather-refresh { margin-top: 0.5rem; }

@@ -1267,7 +1267,8 @@ try {
     assert.match(exportedText, /id="vault-import-box"[^>]*hidden/);
     await page.locator('#closeSharing').click();
 
-    // 5-day Macau Weather card (mocked Open-Meteo + offline silent hide verified above)
+    // Anchor the mocked five-day response to its local date even after this trip ends.
+    await page.clock.setFixedTime(new Date('2027-01-29T01:00:00Z'));
     await page.route('https://api.open-meteo.com/**', route => route.fulfill({
       contentType: 'application/json',
       body: JSON.stringify({
