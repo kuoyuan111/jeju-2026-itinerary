@@ -63,9 +63,28 @@ function updateToday(){
  id('countdown').replaceChildren(el('span',left>0?'出發倒數':todayIndex>=0?'行程第':'旅程共'),
  el('b',left>0?left:todayIndex>=0?todayIndex+1:t.count),left>0||todayIndex>=0?'天':'天'+(t.nights?' '+t.nights+' 夜':''));
 }
-updateToday();const timeTick=setInterval(updateToday,60000);
-addEventListener('pageshow',updateToday,{signal});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateToday()},{signal});
+function showToday(){
+ updateToday();
+ for(const x of allStops){
+  x.row.classList.remove('is-now','is-next');delete x.row.dataset.live;
+ }
+ if(todayIndex<0)return;
+ const {timed}=blocks[todayIndex],banner=id('today-banner');
+ const current=timed.length&&engine.activeStop(timed.map(x=>x.projected),Math.floor((Date.now()-timed[0].rule.origin)/60000));
+ if(!current){
+  banner.append(el('span',timed.length?'今天定時的行程已結束，其他時段請看當日安排。':'今天是彈性行程，請依現場情況安排。'));
+  return;
+ }
+ const x=timed[current.index];
+ const status=current.state==='now'?'進行中':'下一站';
+ x.row.classList.add('is-'+current.state);x.row.dataset.live=status;
+ const jump=button(status+' · '+title(x.s)+(current.minutes?'（還有 '+current.minutes+' 分鐘）':'')+' →',()=>toRow(x));
+ jump.className='guide-btn';banner.append(jump);
+}
+document.addEventListener('guide-clock',showToday,{signal});
+const timeTick=setInterval(showToday,60000);
+addEventListener('pageshow',showToday,{signal});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)showToday()},{signal});
 const panels=$$('main>.panel'), allStops=days.flatMap((d,i)=>d.stops.map((s,j)=>({s,d,i,j,k:d.id+':'+s.id})));
 const rows=$$('.trip-day .stop');allStops.forEach((x,i)=>x.row=rows[i]);
 const blocks=attachTimeline({t,days,allStops,engine,get,put,signal,prefix,el,button,toast});
@@ -173,6 +192,7 @@ function quick(i){
  for(const x of allStops.filter(x=>x.i===i)){
   const li=el('li'),b=button(title(x.s),()=>toRow(x));b.prepend(el('small',fullTime(x.s)));
   if(x.report?.textContent)b.append(el('small',x.report.textContent,'guide-actual'));
+  if(x.row.dataset.live){li.classList.add('quick-live');b.prepend(el('small',x.row.dataset.live))}
   if(x.s.flight)b.classList.add('flight-row');li.append(b);
   if(x.s.place)li.append(button('地名',()=>place(x.s.place)));
   list.append(li);
@@ -274,7 +294,7 @@ id('add-expense').onsubmit=event=>{
  id('amount').value='';id('expense-item').value='';drawCash();toast('已記下這筆花費');
 };
 rate.oninput=()=>{if(!rate.value||Number.isFinite(+rate.value)&&+rate.value>0)put('rate',rate.value);drawCash()};calc.oninput=drawCash;drawCash();
-render();addEventListener('load',()=>{if(active==='home')window.scrollTo(0,0)},{once:true,signal});
+showToday();render();addEventListener('load',()=>{if(active==='home')window.scrollTo(0,0)},{once:true,signal});
 }
 mount();
 })();

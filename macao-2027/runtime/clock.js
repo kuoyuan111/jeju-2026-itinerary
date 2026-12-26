@@ -173,6 +173,7 @@ function setupDayClock(schedule,number){
   when.prepend(button);button.append(range,label);when.append(note);
   const row={name,labels,journey,from:minutesOf(begin.textContent),to:minutesOf(finish.textContent),
    inKey:i*2+1,outKey:i*2+2,departure:stop.hasAttribute('data-departure'),slot,until,firstBus:firstBus!==undefined,approach:Number(stop.dataset.approach||0),
+   tip:(dayInfo.alternatives?.find(a=>a.id===variant)?.stops||dayInfo.stops)[i].tip,
    availability:(dayInfo.alternatives?.find(a=>a.id===variant)?.stops||dayInfo.stops)[i].availability,
    button,begin,finish,dash:range.querySelector('i'),duration:when.querySelector('small'),note,label};
   button.onclick=()=>editStop(view,row);
@@ -223,15 +224,7 @@ function setupDayClock(schedule,number){
   if(minutes<30)return;
   const upcoming=rows.slice(Math.ceil(last/2));
   if(!upcoming.length)return;
-  const options={
-   d2:[['官也街','縮短逛街時間'],['摩天輪','先確認是否已購票，未購票可略過'],['永利皇宮','可省下等候表演的時間']],
-   d3:[['安德魯','可略過排隊，優先前往 teamLab']],
-   d4:[['瑪嘉烈','可略過排隊'],['大三巴','縮短拍照停留'],['漁人碼頭','可略過拍照，另確認回程上車處']]
-  };
-  const choices=(options[day]||[]).flatMap(([name,tip])=>{
-   const row=upcoming.find(r=>r.name.includes(name)&&!r.slot&&!r.until&&!r.journey);
-   return row?[{row,tip}]:[];
-  });
+  const choices=engine.delayOptions(upcoming,minutes).map(row=>({row,tip:row.tip}));
   if(!choices.length)return;
   const title=doc.createElement('strong');
   title.textContent='最近紀錄晚 '+minutes+' 分鐘 · 可調整的停留';
@@ -317,11 +310,12 @@ function setupDayClock(schedule,number){
   const activeDay=todayId===day&&!schedule.closest('.variant[hidden]');
   let picked='';
   let matched=false;
+  const current=activeDay&&engine.activeStop(lastProjected,nowMin);
   rows.forEach((row,i)=>{
    const li=row.button.closest('.stop');
    li.classList.remove('is-now','is-next');
    li.removeAttribute('data-live');
-   if(!activeDay||!lastProjected[i]||matched)return;
+   if(!activeDay||current?.index!==i||!lastProjected[i]||matched)return;
    const {start,end}=lastProjected[i];
    if(nowMin>=start&&nowMin<end){
     li.classList.add('is-now');

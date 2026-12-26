@@ -113,5 +113,17 @@ function projectTimes(rows,actual,lead=0){
     }
     return Object.keys(actual).every(k=>keys.includes(k));
   }
-  return {schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
+  function activeStop(rows,minute) {
+    for(const [index,{start,end}] of rows.entries()){
+      if(minute<start)return {index,state:'next',minutes:start-minute};
+      if(minute<end || (start===end&&minute===start))return {index,state:'now',minutes:0};
+    }
+    return null;
+  }
+  function delayOptions(rows,minutes) {
+    if(minutes<30)return [];
+    return rows.filter(row=>row.tip&&!row.slot&&!row.until&&!row.journey&&!row.by)
+      .slice(0,minutes>=60?2:1);
+  }
+  return {activeStop,delayOptions,schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
 }

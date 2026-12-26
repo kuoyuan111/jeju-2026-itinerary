@@ -114,3 +114,7 @@
 .guide-time input[type=time]{color:var(--ink);background:var(--wash);border:1px solid var(--edge);border-radius:8px;min-height:44px;padding:.3rem;min-width:0;max-width:100%}
 .guide-time input[type=checkbox]{width:1.25rem;height:1.25rem}.guide-time button[type=submit]{background:#13665f;color:white}
 .guide #quick .guide-actual{display:block;grid-column:1/-1;font-size:.9rem;font-weight:550}
+
+
+.guide-advice button{display:block;color:var(--jade);background:var(--wash);padding:.6rem .9rem;min-height:44px;border-radius:10px;margin-top:.6rem;text-align:left;font-weight:650}
+.guide .day-nav~.split .stop:focus{scroll-margin-top:calc(var(--nav-height) + 90px)}

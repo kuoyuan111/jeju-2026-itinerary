@@ -73,7 +73,8 @@ export function attachTimeline({t,days,allStops,engine,get,put,signal,prefix,el,
       if(!confirm('確定清除此日這個方案的實際時間？'))return;
       block.actual={};put(key,null);block.update();document.dispatchEvent(new Event('guide-clock'));
     });
-    summary.append(total,reset);area.querySelector('.events').before(summary);
+    const advice=el('div',null,'guide-advice js-only');
+    summary.append(total,reset);area.querySelector('.events').before(summary,advice);
     for(const x of timed){
       const edit=button('記時間',()=>open(block,x));
       edit.className='guide-edit js-only';edit.setAttribute('aria-label',x.s.name+'，記錄實際時間');
@@ -94,6 +95,17 @@ export function attachTimeline({t,days,allStops,engine,get,put,signal,prefix,el,
         x.report.classList.toggle('late',Boolean(v.warning));
         x.report.textContent=parts.join(' · ');
         x.report.hidden=!parts.length;
+      }
+      const last=timed.findLast(x=>x.projected.arrive!=null||x.projected.leave!=null);
+      advice.replaceChildren();
+      if(last){
+        const {leave,arrive}=last.projected;
+        const delay=leave!=null?leave-last.rule.to:arrive-last.rule.from;
+        const future=items.slice(last.j+1).map(x=>({...x.rule,x,tip:x.s.tip}));
+        for(const {tip,x} of engine.delayOptions(future,delay)){
+          const link=button('晚 '+delay+' 分鐘 · '+tip+' →',()=>x.row.focus());
+          advice.append(link);
+        }
       }
       total.textContent='已記錄結束 '+timed.filter(x=>x.projected.leave!=null).length+' / '+timed.length+' 站';
       reset.hidden=Object.keys(block.actual).length===0;

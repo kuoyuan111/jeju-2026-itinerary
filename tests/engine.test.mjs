@@ -34,3 +34,15 @@ test('projection respects fixed slots, opening windows, cross-zone elapsed time 
  assert.equal(views[2].start,1080);
  assert.match(views[2].warning,/晚 30 分鐘/);
 });
+
+test('only future flexible stops are suggested as delays grow',()=>{
+ const rows=[{tip:'a',slot:'show'},{tip:'b',journey:true},{tip:'c'},{tip:'d'}];
+ assert.deepEqual(guide.delayOptions(rows,29),[]);
+ assert.deepEqual(guide.delayOptions(rows,30),[rows[2]]);
+ assert.deepEqual(guide.delayOptions(rows,60),rows.slice(2));
+ const times=[{start:15,end:20},{start:30,end:40}];
+ assert.equal(guide.activeStop(times,10).minutes,5);
+ assert.equal(guide.activeStop(times,15).state,'now');
+ assert.equal(guide.activeStop(times,20).index,1);
+ assert.equal(guide.activeStop(times,40),null);
+});
