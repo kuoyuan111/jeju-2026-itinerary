@@ -647,6 +647,25 @@ try {
     await page.reload();
     assert.equal(await diary.locator('textarea').inputValue(), 'RESTORED-旅程');
     assert.equal(await page.locator('#d3 .day-kit:has(input:checked)').count(), 3);
+    await nav('rides');
+    const receipt = async name => {
+      await page.fill('#cash-form [name=item]',name);
+      await page.fill('#cash-form [name=amt]','20');
+      await page.click('#cash-form [type=submit]');
+    };
+    await receipt('蛋塔');
+    await receipt('車費');
+    await page.locator('.cash-del').first().click();
+    await receipt('午餐');
+    await page.click('#cash-undo');
+    assert.deepEqual(await page.locator('.cash-name').allTextContents(), ['午餐 · 修改','車費 · 修改','蛋塔 · 修改']);
+    page.once('dialog', d => d.accept());
+    await page.click('#cash-clear');
+    assert.equal(await page.locator('.cash-name').count(), 0);
+    await page.click('#cash-undo');
+    await page.reload();
+    assert.equal(await page.locator('.cash-name').count(), 3);
+    assert.ok(await page.isHidden('#cash-undo'));
     console.log('Travel day tools passed');
   }
 
