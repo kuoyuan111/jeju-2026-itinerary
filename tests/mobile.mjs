@@ -674,3 +674,28 @@ scenario('rotate', async () => {
   assert.ok(Math.abs((await rect('.search-line')).y) < 2);
   await tap('#stop-clear');
 });
+
+scenario('secondary-tools', async () => {
+  await view(320, 660);
+  await go(mac, 'd2');
+  await tap('#d2 .dwell-guard > summary');
+  for (const selector of ['.dwell-start','.dwell-now','.dwell-limit','.dwell-save']) await target('#d2 ' + selector);
+  assert.ok(parseFloat(await css('#d2 .dwell-start','font-size')) >= 16);
+  for (const [field, action] of [['start','now'], ['limit','save']]) {
+    const a = await rect('#d2 .dwell-' + field), b = await rect('#d2 .dwell-' + action);
+    assert.ok(a.x + a.width < b.x && Math.abs(a.y - b.y) < 2);
+  }
+  await shot('small-tools', '#d2 .dwell-guard', 146);
+  await go(mac, 'rides');
+  await target('#rides-calc');
+  await target('#rides-taxi');
+  await go(mac, 'prep');
+  assert.ok(parseFloat(await css('#vault-file','font-size')) >= 16);
+  await target('.en-inquiry > summary');
+  await go(mac);
+  await target('.ics-setting select');
+  await target('.ics-export');
+  await p.emulateMedia({ forcedColors: 'active' });
+  assert.equal(await css('.nav .dates [aria-current]', 'outline-style'), 'solid');
+  await fit();
+});
