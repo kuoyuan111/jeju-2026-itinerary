@@ -284,8 +284,8 @@
   }
   .panel .chapter .day-photo {
     display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
-    grid-template-rows: clamp(110px, 31vw, 178px) auto;
-    gap: 0.67rem 0.52rem; padding: 0; min-height: 0; height: auto;
+    grid-template-rows: clamp(104px, 28vw, 168px) auto;
+    gap: 0.6rem 0.52rem; padding: 0; min-height: 0; height: auto;
   }
   .panel .chapter .day-photo::before { display: none; }
   .panel .chapter .day-photo :is(img,.art-fallback) {
@@ -312,7 +312,7 @@
   .panel .chapter .quick-open { margin-left: 0.75rem; background: #116657; color: #fff; }
   .panel .chapter .postcard-launch { margin-right: 0.75rem; background: #ffedca; color: #153c44; }
   .panel .chapter .postcard-launch .ico { color: #176351; }
-  .panel .chapter > div { padding: 0.8rem 0.94rem 0.96rem; }
+  .panel .chapter > div { padding: 0.66rem 0.9rem 0.78rem; }
   .panel .chapter h2 { margin: 0 0 0.28rem; font-size: clamp(1.28rem, 5.8vw, 1.65rem); }
   .panel .chapter p { font-size: 0.96rem; line-height: 1.66; text-wrap: pretty; }
   :root .panel .pagehead.chapter .kicker {
@@ -726,6 +726,32 @@
 
 /* Touch targets in secondary tools should be as usable as the main actions */
 @media screen and (max-width: 760px) {
+  .panel a.jump, .panel .outside, .panel button.outside { min-height: 44px; }
+  #calc .controls button, #zoom .controls button { min-width: 44px; min-height: 44px; }
+  #calc #calc-log {
+    min-height: 48px; border-radius: 13px; background: #11665a; color: #fff; font-weight: 740;
+  }
+  #vault-box .diary-choice {
+    display: flex; align-items: center; gap: 0.75rem;
+    min-height: 48px; padding-block: 0.5rem; cursor: pointer;
+  }
+  #vault-box .diary-choice input { width: 22px; height: 22px; flex-shrink: 0; margin: 0; }
+  dialog:is(#calc,#meeting) {
+    inset: auto 0 0; margin: 0 auto; width: min(100%, 32rem); max-width: 100%;
+    max-height: min(92dvh, 100dvh - env(safe-area-inset-top));
+    border-radius: 24px 24px 0 0; overflow: auto; overscroll-behavior: contain;
+    box-shadow: 0 -12px 50px #071e2829;
+  }
+  dialog#calc .controls, dialog#meeting .quick-head { position: sticky; top: 0; z-index: 2; }
+  dialog#calc .calc-body, dialog#meeting .quick-body {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+  dialog#zoom {
+    width: min(100%, 36rem); max-width: calc(100vw - 12px);
+    max-height: 94dvh; border-radius: 20px; background: var(--paper); color: var(--ink);
+  }
+  #zoom #viewport { max-height: 74dvh; }
+  .trip-clock { padding: 0.62rem 0.72rem; }
   .panel .ics-setting select, .panel .en-inquiry > summary,
   .panel .linkrow .outside, .panel .dwell-row :is(input,select,button) {
     min-height: 46px;
@@ -776,10 +802,97 @@
   }
   @media (orientation: landscape) {
     body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
-    dialog[open]:is(#postcards,#guide-album,#quick,#taxiCard,#recordTime,#travel-picker,.guide-time) {
+    dialog[open]:is(#postcards,#guide-album,#quick,#taxiCard,#recordTime,#travel-picker,.guide-time,#calc,#meeting,#zoom) {
       max-width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
       inset-inline: env(safe-area-inset-left) env(safe-area-inset-right);
       margin-inline: auto;
     }
   }
+}
+
+/* Sticky section jumps, home shortcuts, live day bar, quick chips and dwell pill */
+.sub-nav {
+  display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.5rem 0 0.9rem;
+}
+.sub-nav button {
+  min-height: 44px; padding: 0.42rem 0.85rem; border-radius: 11px;
+  background: var(--paper); border: 1px solid var(--edge);
+  color: var(--ink); font-size: 0.92rem; font-weight: 660;
+}
+.sub-nav button[aria-current=location] { background: #105c55; color: #fff; border-color: #105c55; }
+.home-tools {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem; margin-bottom: 0.7rem;
+}
+.home-tools button {
+  display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 46px; padding: 0.45rem 0.4rem; border-radius: 13px;
+  background: var(--paper); border: 1px solid var(--edge);
+  color: var(--jade); font-weight: 720; font-size: clamp(0.84rem, 3.5vw, 0.94rem);
+}
+.home-tools button:active { background: var(--wash); border-color: var(--jade); }
+.day-live {
+  background: linear-gradient(110deg, #0d3a44, #12665c); color: #fff;
+  border-radius: 15px; padding: 0.68rem 0.85rem; margin-bottom: 0.8rem;
+  display: grid; gap: 0.5rem;
+}
+.day-live-copy strong { display: block; color: #ffdf9f; font-size: 0.95rem; margin-bottom: 0.14rem; }
+.day-live-copy span { display: block; color: #e6f6f0; font-size: 0.9rem; line-height: 1.5; }
+.day-live-dwell, #quick-dwell:not(:empty) {
+  display: block; padding: 0.36rem 0.62rem; border-radius: 10px;
+  font-size: 0.84rem; font-weight: 700; line-height: 1.45;
+  background: #e1f0ec; color: #125149;
+}
+.day-live-dwell[data-state=warn], #quick-dwell[data-state=warn] { background: #ffebd2; color: #8e4410; }
+.day-live-dwell[data-state=over], #quick-dwell[data-state=over] { background: #ffdcd4; color: #992817; }
+#quick-dwell:not(:empty) { margin-bottom: 0.72rem; }
+.day-live-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.day-live-actions button {
+  flex: 1 1 8rem; min-height: 44px; padding: 0.4rem 0.75rem; border-radius: 11px;
+  background: #fff8e6; color: #113e47; font-size: 0.9rem; font-weight: 740;
+}
+.day-live-actions .day-live-taxi { background: #ffdf9f; color: #0d3a44; }
+.cash-presets, .dinner-chips {
+  display: flex; flex-wrap: wrap; gap: 0.42rem; margin: 0.35rem 0 0.7rem;
+}
+.dinner-chips { grid-column: 1 / -1; margin: 0.18rem 0 0.15rem; }
+.cash-presets button, .dinner-chips button {
+  min-height: 44px; padding: 0.35rem 0.76rem; border-radius: 999px;
+  background: var(--wash); border: 1px solid var(--edge);
+  color: var(--jade); font-size: 0.88rem; font-weight: 680;
+}
+.cash-presets button[aria-pressed=true], .dinner-chips button[aria-pressed=true] {
+  background: #105c55; color: #fff; border-color: #105c55;
+}
+.cash-preview { font-size: 0.88rem; color: var(--jade); font-weight: 660; margin: -0.35rem 0 0.65rem; font-variant-numeric: tabular-nums; }
+.cash-preview:empty { display: none; }
+.sub-anchor { scroll-margin-top: calc(var(--nav-height, 60px) + 74px); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) #quick-dwell[data-state=ok] { background: #1a474c; color: #c4f4e5; }
+  :root:not([data-theme=light]) #quick-dwell[data-state=warn] { background: #4e3418; color: #ffdfa8; }
+  :root:not([data-theme=light]) #quick-dwell[data-state=over] { background: #5a2620; color: #ffc9bd; }
+}
+:root[data-theme=dark] #quick-dwell[data-state=ok] { background: #1a474c; color: #c4f4e5; }
+:root[data-theme=dark] #quick-dwell[data-state=warn] { background: #4e3418; color: #ffdfa8; }
+:root[data-theme=dark] #quick-dwell[data-state=over] { background: #5a2620; color: #ffc9bd; }
+@media screen and (max-width: 760px) {
+  .sub-nav {
+    position: sticky; top: var(--nav-height, 57px); z-index: 4;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    gap: 3px; padding: 0.25rem; margin: 0.5rem 0 0.85rem;
+    background: var(--paper); border: 1px solid var(--edge); border-radius: 16px;
+    box-shadow: 0 3px 12px #092e390d;
+  }
+  .sub-nav button {
+    min-width: 0; min-height: 46px; padding: 0.25rem 0.1rem; border: 0; border-radius: 12px;
+    background: transparent; font-size: clamp(0.76rem, 3.2vw, 0.89rem);
+    color: var(--soft); white-space: nowrap;
+  }
+  .sub-nav button[aria-current=location] { background: #105c55; color: #fff; font-weight: 740; }
+  :root.big .sub-nav button { font-size: 0.74rem; }
+  .home-tools button { flex-direction: column; gap: 0.18rem; padding: 0.35rem 0.2rem; }
+}
+@media screen and (max-height: 560px) {
+  .sub-nav { top: 0; }
+  .sub-anchor { scroll-margin-top: 74px; }
 }

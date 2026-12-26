@@ -248,7 +248,7 @@
 #quick-kit summary { min-height: 44px; }
 #quick-kit label { overflow-wrap: anywhere; }
 body[data-family] #quick-actions {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 @media (max-width: 510px) {
   body[data-family] #quick-actions {

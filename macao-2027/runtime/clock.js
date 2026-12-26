@@ -13,7 +13,7 @@ const originalTimes=[];
 let editing;
 function bindNow(container){
  for(const button of container.querySelectorAll('.clock-now')){
-  button.onclick=()=>{const input=button.previousElementSibling;input.value=macaoNow();input.dispatchEvent(new Event('input'));input.focus()};
+  button.onclick=()=>{const input=button.previousElementSibling;input.value=macaoNow();input.dispatchEvent(new Event('input'));if(!matchMedia('(pointer: coarse)').matches)input.focus()};
  }
 }
 function fieldTime(field){
@@ -150,7 +150,20 @@ function makeKit(day,schedule){
 window.addEventListener('storage',e=>{
  if(e.key===dayKitKey||e.key===null){packed=readKit();refreshKits()}
 });
-const clockBackups=new Map();
+const clockBackups=new Map(),dwellRegistry=new Map();
+function getDayDwell(day){
+ const set=dwellRegistry.get(day);
+ if(!set)return null;
+ let active=null;
+ for(const entry of set){
+  if(!entry.schedule.closest('.variant[hidden]')){active=entry;break;}
+  if(!active)active=entry;
+ }
+ return active?.state?.start?active.state:null;
+}
+function refreshAllDwells(){
+ for(const set of dwellRegistry.values())for(const entry of set)entry.paint();
+}
 function setupDayClock(schedule,number){
  const day=schedule.closest('.panel').id;
  const dayInfo=trip.days.find(d=>d.id===day),lead=dayInfo.lead||0;
@@ -201,21 +214,43 @@ function setupDayClock(schedule,number){
  const dwellPill=dwellEl.querySelector('.dwell-pill');
  const dwellReport=dwellEl.querySelector('.dwell-report');
  const dwellClear=dwellEl.querySelector('.dwell-clear');
- const dwellKey=(bucket??"")+'macao-2027-dwell-v1-'+(own?'family':'travel')+'-'+day+'-'+variant;
+ const dwellDayKey=(bucket??"")+'macao-2027-dwell-v1-'+(own?'family':'travel')+'-'+day;
+ const legacyDwellKey=dwellDayKey+'-'+variant;
  let dwellState={start:'',limit:630};
+ const dwellEntry={schedule,legacyDwellKey,state:null,sync:next=>{
+  dwellState=next;
+  dwellStartInput.value=next.start;
+  dwellLimitSelect.value=String(next.limit);
+  paintDwell();
+ },paint:()=>paintDwell()};
+ if(!dwellRegistry.has(day))dwellRegistry.set(day,new Set());
+ dwellRegistry.get(day).add(dwellEntry);
+ function parseDwell(raw){
+  try{
+   const saved=JSON.parse(raw||'null');
+   if(saved&&typeof saved==='object')return {start:typeof saved.start==='string'?saved.start:'',limit:[600,630,660].includes(saved.limit)?saved.limit:630};
+  }catch(e){}
+  return null;
+ }
  function loadDwell(){
   try{
-   const saved=JSON.parse(localStorage.getItem(dwellKey)||'null');
-   if(saved&&typeof saved==='object')return {start:typeof saved.start==='string'?saved.start:'',limit:[600,630,660].includes(saved.limit)?saved.limit:630};
+   return parseDwell(localStorage.getItem(dwellDayKey))||parseDwell(localStorage.getItem(legacyDwellKey))||{start:'',limit:630};
   }catch(e){}
   return {start:'',limit:630};
  }
  function saveDwell(next){
   dwellState=next;
   try{
-   if(next.start)localStorage.setItem(dwellKey,JSON.stringify(next));
-   else localStorage.removeItem(dwellKey);
+   if(next.start){
+    localStorage.setItem(dwellDayKey,JSON.stringify(next));
+   }else{
+    localStorage.removeItem(dwellDayKey);
+    for(const entry of dwellRegistry.get(day)||[])localStorage.removeItem(entry.legacyDwellKey);
+   }
   }catch(e){}
+  for(const entry of dwellRegistry.get(day)||[])entry.sync(next);
+  updateLiveTrip();
+  if(typeof quick!=='undefined'&&quick.open)refreshQuick();
  }
  dwellState=loadDwell();
  dwellStartInput.value=dwellState.start;
@@ -245,28 +280,28 @@ function setupDayClock(schedule,number){
  completion.setAttribute('role','status');
  schedule.querySelector('.schedHead').after(bar,completion,delayTip,dwellEl,makeKit(day,schedule));
  bindNow(bar);
- dwellEl.querySelector('.dwell-now').onclick=()=>{dwellStartInput.value=macaoNow();dwellStartInput.focus()};
+ dwellEl.querySelector('.dwell-now').onclick=()=>{dwellStartInput.value=macaoNow();if(!matchMedia('(pointer: coarse)').matches)dwellStartInput.focus()};
  const applyDwell=()=>{
   if(!dwellStartInput.value){notify('請先填入出門前換妥時間。');dwellStartInput.focus();return}
   saveDwell({start:dwellStartInput.value,limit:Number(dwellLimitSelect.value)||630});
-  paintDwell();
  };
  dwellEl.querySelector('.dwell-save').onclick=applyDwell;
  dwellStartInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyDwell()}};
  dwellClear.onclick=()=>{
   dwellStartInput.value='';
   saveDwell({start:'',limit:Number(dwellLimitSelect.value)||630});
-  paintDwell();
  };
  dwellLimitSelect.onchange=()=>{
-  if(dwellState.start){saveDwell({start:dwellState.start,limit:Number(dwellLimitSelect.value)||630});paintDwell()}
+  if(dwellState.start)saveDwell({start:dwellState.start,limit:Number(dwellLimitSelect.value)||630});
  };
  window.addEventListener('storage',event=>{
-  if(event.key===null||event.key===dwellKey){
+  if(event.key===null||event.key===dwellDayKey||event.key===legacyDwellKey){
    dwellState=loadDwell();
    dwellStartInput.value=dwellState.start;
    dwellLimitSelect.value=String(dwellState.limit);
    paintDwell();
+   updateLiveTrip();
+   if(typeof quick!=='undefined'&&quick.open)refreshQuick();
   }
  });
  let lastProjected=[];
@@ -281,6 +316,7 @@ function setupDayClock(schedule,number){
   if(!dwellState.start||!lastProjected.length){
    dwellPill.textContent='未設定';
    dwellReport.textContent='';
+   dwellEntry.state=null;
    return;
   }
   const startMin=minutesOf(dwellState.start);
@@ -290,24 +326,37 @@ function setupDayClock(schedule,number){
   let elapsed=targetAt-startMin;
   if(elapsed<0)elapsed+=1440;
   const limit=dwellState.limit, deadline=startMin+limit;
+  let status='ok',baseReport='';
   if(elapsed>limit){
    const over=elapsed-limit;
+   status='over';
    dwellEl.classList.add('is-over');
    dwellPill.textContent='⚠️ 超過 '+fmtDur(over);
    dwellReport.classList.add('over');
-   dwellReport.textContent='預估 '+tripTime(targetAt)+' '+targetLabel+'，已留置 '+fmtDur(elapsed)+'（超過上限 '+fmtDur(over)+'，期限 '+tripTime(deadline)+'）。建議提早叫車回飯店或縮短後段停留。';
+   baseReport='預估 '+tripTime(targetAt)+' '+targetLabel+'，已留置 '+fmtDur(elapsed)+'（超過上限 '+fmtDur(over)+'，期限 '+tripTime(deadline)+'）。建議提早叫車回飯店或縮短後段停留。';
   }else if(limit-elapsed<=30){
    const left=limit-elapsed;
+   status='warn';
    dwellEl.classList.add('is-warn');
    dwellPill.textContent='⏳ 僅餘 '+left+' 分';
    dwellReport.classList.add('warn');
-   dwellReport.textContent='預估 '+tripTime(targetAt)+' '+targetLabel+'，留置約 '+fmtDur(elapsed)+'（距期限 '+tripTime(deadline)+' 僅剩 '+left+' 分鐘，預留餘裕偏緊）。';
+   baseReport='預估 '+tripTime(targetAt)+' '+targetLabel+'，留置約 '+fmtDur(elapsed)+'（距期限 '+tripTime(deadline)+' 僅剩 '+left+' 分鐘，預留餘裕偏緊）。';
   }else{
    const left=limit-elapsed;
    dwellPill.textContent='✅ 預估 '+fmtDur(elapsed);
    dwellReport.classList.add('ok');
-   dwellReport.textContent='預估 '+tripTime(targetAt)+' '+targetLabel+'，留置約 '+fmtDur(elapsed)+'（期限 '+tripTime(deadline)+'，尚餘 '+fmtDur(left)+'）。'+(day==='d5'?'請另加計航程與返家路程。':'');
+   baseReport='預估 '+tripTime(targetAt)+' '+targetLabel+'，留置約 '+fmtDur(elapsed)+'（期限 '+tripTime(deadline)+'，尚餘 '+fmtDur(left)+'）。'+(day==='d5'?'請另加計航程與返家路程。':'');
   }
+  let liveText='';
+  const live=liveDate();
+  if(live.day===day&&live.minute>=startMin){
+   const elapsedNow=live.minute-startMin;
+   liveText=elapsedNow>limit
+    ?'目前已留置 '+fmtDur(elapsedNow)+'（已超過上限 '+fmtDur(elapsedNow-limit)+'）。'
+    :'目前已留置 '+fmtDur(elapsedNow)+'（距期限 '+tripTime(deadline)+' 尚餘 '+fmtDur(limit-elapsedNow)+'）。';
+  }
+  dwellReport.textContent=baseReport+(liveText?' '+liveText:'');
+  dwellEntry.state={start:dwellState.start,limit,deadline,targetAt,targetLabel,status,pill:dwellPill.textContent,liveText};
  }
  overnightChecks.push((id,minute)=>day===id&&!schedule.closest('.variant[hidden]')&&
   lastProjected.some(({start,end})=>start<=minute&&minute<end));

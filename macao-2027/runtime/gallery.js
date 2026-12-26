@@ -127,7 +127,17 @@ all('dialog').forEach(d=>d.addEventListener('click',ev=>{
  const rect=d.getBoundingClientRect();
  if(ev.clientX<rect.left||ev.clientX>rect.right||ev.clientY<rect.top||ev.clientY>rect.bottom)d.close();
 }));
-let px=0,py=0,sx=0,sy=0;
+let px=0,py=0,sx=0,sy=0,lastMapTap=0;
+viewport.addEventListener('pointerup',e=>{
+ if(!dlg.open||!viewport.firstElementChild||e.pointerType==='mouse'||e.target.closest('a'))return;
+ const now=Date.now();
+ if(now-lastMapTap<320){
+  zoomTo(scale>=2.4?1.5:2.5);
+  lastMapTap=0;
+ }else{
+  lastMapTap=now;
+ }
+});
 viewport.addEventListener('pointerdown',e=>{
  if(e.pointerType!=='mouse'||e.target.closest('a'))return;
  e.preventDefault();px=e.clientX;py=e.clientY;sx=viewport.scrollLeft;sy=viewport.scrollTop;viewport.setPointerCapture(e.pointerId);

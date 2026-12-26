@@ -45,6 +45,16 @@ function drawQuick(){
   quick.close();
   goToStop(id(quickDay).querySelector('.route-map'));
  }));
+ quickActions.append(quickAction('coin','匯率換算',openCalc));
+ quickActions.append(quickAction('phone','緊急電話',()=>{
+  quick.close();
+  const go=()=>{const target=id('prep-contacts');if(target)jumpTo(target);};
+  if(dest==='prep')go();
+  else{
+   window.addEventListener('hashchange',()=>{if(dest==='prep')go();},{once:true});
+   location.hash=hashFor('prep',plan);
+  }
+ }));
  for(const row of rows){
   const li=doc.createElement('li');
   const jump=control(row.time+'　'+row.name,()=>{quick.close();goToStop(row.stop)});

@@ -983,7 +983,17 @@ a.loc:hover{transform:scale(1.15)}
 @media(prefers-color-scheme:dark){
  :root:not([data-theme="light"]) .dwell-guard{background:#12333a;border-color:#2c565d}
  :root:not([data-theme="light"]) .dwell-guard>summary{color:#95e6ce}
+ :root:not([data-theme="light"]) .dwell-guard>summary .dwell-pill{background:#1a474c;color:#c4f4e5}
+ :root:not([data-theme="light"]) .dwell-guard.is-warn>summary .dwell-pill{background:#4e3418;color:#ffdfa8}
+ :root:not([data-theme="light"]) .dwell-guard.is-over>summary .dwell-pill{background:#5a2620;color:#ffc9bd}
+ :root:not([data-theme="light"]) .dwell-clear{color:#9be2cf}
+ :root:not([data-theme="light"]) .dwell-report.ok{background:#16443d;color:#c8f5e7}
+ :root:not([data-theme="light"]) .dwell-report.warn{background:#4a3115;color:#ffe0aa}
+ :root:not([data-theme="light"]) .dwell-report.over{background:#56231d;color:#ffccc0}
  :root:not([data-theme="light"]) .dwell-inner{border-top-color:#264c53}
+ :root:not([data-theme="light"]) dialog:is(#zoom,#sharing){background:#112e36;color:#e8f2ef}
+ :root:not([data-theme="light"]) #viewport{background:#14323a}
+ :root:not([data-theme="light"]) #zoom .controls button:hover{background:#1c474e;color:#bcebe0}
  :root:not([data-theme="light"]) .dwell-row input[type=time],:root:not([data-theme="light"]) .dwell-row select,:root:not([data-theme="light"]) .dwell-now{background:#0e272e;color:#e8f2ef;border-color:#4b8079}
  :root:not([data-theme="light"]) .taxi-btn,:root:not([data-theme="light"]) .day-map .leaflet-popup-content .popup-taxi{background:#3c2d17;border-color:#7c5b29;color:#ffdca1}
  :root:not([data-theme="light"]) .cash-stat,:root:not([data-theme="light"]) .weather-list li{background:#153840}
@@ -999,7 +1009,17 @@ a.loc:hover{transform:scale(1.15)}
 }
 :root[data-theme="dark"] .dwell-guard{background:#12333a;border-color:#2c565d}
 :root[data-theme="dark"] .dwell-guard>summary{color:#95e6ce}
+:root[data-theme="dark"] .dwell-guard>summary .dwell-pill{background:#1a474c;color:#c4f4e5}
+:root[data-theme="dark"] .dwell-guard.is-warn>summary .dwell-pill{background:#4e3418;color:#ffdfa8}
+:root[data-theme="dark"] .dwell-guard.is-over>summary .dwell-pill{background:#5a2620;color:#ffc9bd}
+:root[data-theme="dark"] .dwell-clear{color:#9be2cf}
+:root[data-theme="dark"] .dwell-report.ok{background:#16443d;color:#c8f5e7}
+:root[data-theme="dark"] .dwell-report.warn{background:#4a3115;color:#ffe0aa}
+:root[data-theme="dark"] .dwell-report.over{background:#56231d;color:#ffccc0}
 :root[data-theme="dark"] .dwell-inner{border-top-color:#264c53}
+:root[data-theme="dark"] dialog:is(#zoom,#sharing){background:#112e36;color:#e8f2ef}
+:root[data-theme="dark"] #viewport{background:#14323a}
+:root[data-theme="dark"] #zoom .controls button:hover{background:#1c474e;color:#bcebe0}
 :root[data-theme="dark"] .dwell-row input[type=time],:root[data-theme="dark"] .dwell-row select,:root[data-theme="dark"] .dwell-now{background:#0e272e;color:#e8f2ef;border-color:#4b8079}
 :root[data-theme="dark"] .taxi-btn,:root[data-theme="dark"] .day-map .leaflet-popup-content .popup-taxi{background:#3c2d17;border-color:#7c5b29;color:#ffdca1}
 :root[data-theme="dark"] .cash-stat,:root[data-theme="dark"] .weather-list li{background:#153840}
@@ -1014,7 +1034,7 @@ a.loc:hover{transform:scale(1.15)}
 :root[data-theme="dark"] #calc-tip,:root[data-theme="dark"] .weather-tip{background:#3f2d18;color:#ffd8a1}
 @media print{
  :root,:root[data-theme="dark"]{--ink:#163942;--soft:#49626a;--deep:#113e47;--tone:#156e65;--line:#dce6e3;--cream:#fff;--sky:#e1f0ec;background:#fff;color:#163942}
- .stop-search,#offline-status,#offline-check,.today-banner,.taxi-btn,.dwell-guard,.cash-box,.vault-box,.weather-box,.copy-btn,.ics-export,.en-inquiry,#taxiCard,#calc{display:none!important}
+ .stop-search,#offline-status,#offline-check,.today-banner,.taxi-btn,.dwell-guard,.cash-box,.vault-box,.weather-box,.copy-btn,.ics-export,.en-inquiry,#taxiCard,#calc,.sub-nav,.home-tools,.day-live,.cash-presets,.cash-preview,.dinner-chips,#quick-dwell{display:none!important}
  .stop[data-live] h4::before{display:none!important}
 }
 /* v2.23 · Harbour cover and utility shelf */

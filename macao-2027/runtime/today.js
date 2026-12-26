@@ -25,6 +25,16 @@ function liveDate(){
  if(day&&overnightChecks.some(check=>check(day,minute+1440)))return {day,minute:minute+1440,overnight:true};
  return {day:tripIsoDates[cur.iso],minute,overnight:false};
 }
+const dayLives=new Map();
+for(const day of Object.keys(tripIsoDates).map(k=>tripIsoDates[k])){
+ const navBar=id(day)?.querySelector('.day-nav');
+ if(!navBar)continue;
+ const strip=doc.createElement('div');
+ strip.className='day-live js-only';
+ strip.hidden=true;
+ navBar.after(strip);
+ dayLives.set(day,strip);
+}
 function updateLiveTrip(){
  const {day:todayId,minute:nowMin,overnight}=liveDate();
  markTravelDay(todayId,overnight);
@@ -33,6 +43,9 @@ function updateLiveTrip(){
  for(const fn of liveUpdaters){
   const res=fn(todayId,nowMin);
   if(res)summaryText=res;
+ }
+ for(const [day,strip] of dayLives){
+  if(day!==todayId){strip.hidden=true;strip.replaceChildren();}
  }
  if(!todayId){
   banner.hidden=true;
@@ -57,6 +70,53 @@ function updateLiveTrip(){
   goToStop(target);
  };
  banner.append(copy,link);
+ const strip=dayLives.get(todayId);
+ const dwell=typeof getDayDwell==='function'?getDayDwell(todayId):null;
+ if(strip&&(target||dwell)){
+  strip.replaceChildren();
+  const sCopy=doc.createElement('div');
+  sCopy.className='day-live-copy';
+  const sStrong=doc.createElement('strong');
+  sStrong.textContent=(overnight?'跨日接續 · ':'📍 現在行程 · ')+tripDayNames[todayId];
+  const sSpan=doc.createElement('span');
+  sSpan.textContent=summaryText||'今日預定行程已結束。';
+  sCopy.append(sStrong,sSpan);
+  strip.append(sCopy);
+  if(dwell){
+   const dPill=doc.createElement('div');
+   dPill.className='day-live-dwell';
+   dPill.dataset.state=dwell.status;
+   dPill.textContent='💧 換妥 '+dwell.start+' · 期限 '+tripTime(dwell.deadline)+' · '+dwell.pill;
+   strip.append(dPill);
+  }
+  const actions=doc.createElement('div');
+  actions.className='day-live-actions';
+  if(target){
+   const goBtn=doc.createElement('button');
+   goBtn.type='button';
+   goBtn.textContent='定位到這一站 ↓';
+   goBtn.onclick=()=>goToStop(target);
+   actions.append(goBtn);
+  }
+  let taxiKey=target?.querySelector('[data-place]')?.dataset.place;
+  if(!taxiKey&&target){
+   const list=activeStops(todayId),idx=list.indexOf(target);
+   for(let i=idx+1;i<list.length&&!taxiKey;i++)taxiKey=list[i].querySelector('[data-place]')?.dataset.place;
+  }
+  if(taxiKey&&taxiCards[taxiKey]){
+   const tBtn=doc.createElement('button');
+   tBtn.type='button';
+   tBtn.className='day-live-taxi';
+   tBtn.textContent='司機卡 · '+places[taxiKey][0];
+   tBtn.onclick=()=>showTaxiCard(taxiKey);
+   actions.append(tBtn);
+  }
+  if(actions.childElementCount)strip.append(actions);
+  strip.hidden=false;
+ }else if(strip){
+  strip.hidden=true;
+  strip.replaceChildren();
+ }
 }
 all('[data-choice]').forEach(btn=>btn.addEventListener('click',()=>{
  if(btn.getAttribute('aria-pressed')==='true')return;

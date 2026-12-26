@@ -763,5 +763,161 @@ scenario('rotate-day', async () => {
   assert.equal(await p.evaluate(() => document.activeElement.matches('.travel-switch')), true);
 });
 
+scenario('macao-dark-zoom-dwell', async () => {
+  await p.emulateMedia({ colorScheme: 'dark' });
+  await go(mac, 'd4');
+  const contrast = async (selector) => {
+    const ratio = await one(selector).evaluate((el) => {
+      const parse = (s) => {
+        const m = s.match(/rgba?\(([^)]+)\)/);
+        if (!m) return null;
+        const p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+        return [p[0], p[1], p[2], p[3] ?? 1];
+      };
+      const blend = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3])).concat(1);
+      const getBg = (node) => {
+        const chain = [];
+        for (let cur = node; cur && cur.nodeType === 1; cur = cur.parentElement) {
+          const c = parse(getComputedStyle(cur).backgroundColor);
+          if (c && c[3] > 0) chain.push(c);
+        }
+        let col = [11, 30, 36, 1];
+        for (const c of chain.reverse()) col = blend(c, col);
+        return col;
+      };
+      const lum = ([r, g, b]) => [r, g, b].reduce((sum, v, i) => {
+        const x = v / 255;
+        return sum + [0.2126, 0.7152, 0.0722][i] * (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+      }, 0);
+      const bg = getBg(el);
+      const fg = blend(parse(getComputedStyle(el).color), bg);
+      const a = lum(fg) + 0.05, b = lum(bg) + 0.05;
+      return Math.max(a / b, b / a);
+    });
+    assert.ok(ratio >= 4.5, selector + ' contrast ' + ratio);
+  };
+  await tap('#d4 .schedule:visible .dwell-guard > summary');
+  for (const theme of [null, 'dark']) {
+    await p.evaluate((value) => {
+      if (value) document.documentElement.dataset.theme = value;
+      else document.documentElement.removeAttribute('data-theme');
+    }, theme);
+    for (const start of ['10:00', '08:05', '07:00']) {
+      await one('#d4 .schedule:visible .dwell-start').fill(start);
+      await tap('#d4 .schedule:visible .dwell-save');
+      await contrast('#d4 .schedule:visible .dwell-clear');
+      await contrast('#d4 .schedule:visible .dwell-pill');
+      await contrast('#d4 .schedule:visible .dwell-report');
+    }
+  }
+  await tap('#d4 .enlarge');
+  await one('#zoom[open]').waitFor();
+  await contrast('#maptitle');
+  await contrast('#zoom-reset');
+  await contrast('#zoom p');
+  for (const selector of ['#smaller', '#bigger', '#close']) await target(selector);
+  await tap('#close');
+  await one('#zoom').waitFor({ state: 'hidden' });
+});
+
+scenario('macao-dwell-sync', async () => {
+  await p.clock.setFixedTime(new Date('2027-02-01T07:30:00Z'));
+  await go(mac, 'd4');
+  await tap('#d4 .schedule:visible .dwell-guard > summary');
+  await one('#d4 .schedule:visible .dwell-start').fill('10:00');
+  await tap('#d4 .schedule:visible .dwell-save');
+  assert.match(await one('#d4 .schedule:visible .dwell-report').innerText(), /18:20 回房.*目前已留置 5 小時 30 分/);
+  await tap('#d4 .plans [data-choice="dual"]');
+  await p.waitForFunction(() => location.hash === '#d4~dual');
+  await tap('#d4 .schedule:visible .dwell-guard > summary');
+  assert.equal(await one('#d4 .schedule:visible .dwell-start').inputValue(), '10:00');
+  assert.match(await one('#d4 .schedule:visible .dwell-report').innerText(), /19:15 回房.*目前已留置 5 小時 30 分/);
+  assert.match(await one('#d4 .day-live').innerText(), /換妥 10:00/);
+  await tap('#d4 .quick-open');
+  assert.match(await one('#quick-dwell').innerText(), /換妥 10:00/);
+  await tap('#quick .quick-head button:last-child');
+});
+
+scenario('macao-subnav-tools', async () => {
+  await go(mac, 'home');
+  for (const width of [390, 320]) {
+    await view(width, 660);
+    for (const selector of ['#home .home-tools button:nth-child(1)', '#home .home-tools button:nth-child(2)', '#home .home-tools button:nth-child(3)']) {
+      await target(selector);
+    }
+    await fit();
+  }
+  await tap('#home .home-tools button:nth-child(2)');
+  await one('#calc[open]').waitFor();
+  await target('#calc-close');
+  await target('#calc-log');
+  await tap('#calc-close');
+  await tap('.more a[href="#rides"]');
+  await one('#rides').waitFor();
+  await tap('#rides .sub-nav button:first-child');
+  await p.waitForFunction(() => document.activeElement.id === 'cash-box');
+  await target('#cash-csv');
+  await tap('.more a[href="#prep"]');
+  await one('#prep').waitFor();
+  await tap('#prep .sub-nav button:last-child');
+  await p.waitForFunction(() => document.activeElement.id === 'prep-contacts');
+  await target('#prep-contacts a.outside');
+  await target('#vault-box .diary-choice');
+  await tap('#prep .sub-nav button:first-child');
+  await p.waitForFunction(() => document.activeElement.id === 'vault-box');
+  await tap('.more a[href="#free"]');
+  await one('#free').waitFor();
+  await tap('#free .sub-nav button:last-child');
+  await one('#taxiCard[open]').waitFor();
+  await tap('#taxi-close');
+  await tap('#free [data-taxi="wynn-macau"]');
+  await one('#taxiCard[open]').waitFor();
+  assert.match(await one('#taxi-warn').innerText(), /唔係路氹「永利皇宮」/);
+  await tap('#taxi-close');
+  await one('#taxiCard').waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('#taxi-pick option').count(), 18);
+  await tap('.more a[href="#food"]');
+  await one('#food').waitFor();
+  await tap('#food .sub-nav button:nth-child(2)');
+  await p.waitForFunction(() => document.activeElement.id === 'food-more');
+  await tap('#food [data-taxi="taipa"]');
+  await one('#taxiCard[open]').waitFor();
+  await tap('#taxi-close');
+  await one('#taxiCard').waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('#taxi-pick option').count(), 18);
+});
+
+scenario('macao-fast-entry', async () => {
+  await p.clock.setFixedTime(new Date('2027-01-30T03:15:00Z'));
+  await go(mac, 'd2');
+  await one('#d2 .day-live').waitFor();
+  assert.match(await one('#d2 .day-live').innerText(), /澳門大熊貓館/);
+  await tap('#d2 .day-live-taxi');
+  await one('#taxiCard[open]').waitFor();
+  assert.match(await one('#taxi-main').innerText(), /大熊貓/);
+  await tap('#taxi-close');
+  await tap('#d2 .day-live-actions button:first-child');
+  await p.waitForSelector('#d2 .stop.is-now:focus');
+  await go(mac, 'd1');
+  await tap('#arrival-dinner > summary');
+  await tap('#arrival-dinner .dinner-chips button:nth-child(2)');
+  assert.equal(await one('#arrival-dinner .dinner-chips button:nth-child(2)').getAttribute('aria-pressed'), 'true');
+  assert.ok(await p.locator('#arrival-dinner li:visible').count() > 0);
+  await tap('#arrival-dinner .dinner-chips button:nth-child(2)');
+  assert.equal(await one('#find-dinner').inputValue(), '');
+  await tap('#arrival-dinner .dinner-chips button:nth-child(4)');
+  assert.ok(await p.locator('#arrival-dinner li:visible').count() > 0);
+  await go(mac, 'rides');
+  await tap('#cash-box .cash-presets button:first-child');
+  assert.equal(await one('#cash-form [name=item]').inputValue(), '的士');
+  await one('#cash-form [name=amt]').fill('45');
+  assert.match(await one('#cash-preview').innerText(), /約 NT\$/);
+  await p.emulateMedia({ media: 'print' });
+  for (const selector of ['#rides .sub-nav', '#home .home-tools', '#d2 .day-live', '#cash-box .cash-presets', '#cash-preview', '#arrival-dinner .dinner-chips', '#quick-dwell']) {
+    assert.ok(await one(selector).isHidden(), selector + ' should be hidden in print');
+  }
+  await p.emulateMedia({ media: 'screen' });
+});
+
 // Register a failure even when a typo filters out every scenario, so after() closes Chromium.
 if (chosen.size) test('requested scenarios exist', () => assert.fail('Unknown scenario ' + [...chosen]));

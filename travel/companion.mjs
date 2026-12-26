@@ -37,9 +37,9 @@ export function offerPlans(trip, engine, current, query, hasResults, details) {
   }
 }
 
-export function destinationTools(trip, key) {
+export function destinationTools(trip, key, overridePlace) {
   const card = document.getElementById('taxiCard');
-  const place = trip.places[key];
+  const place = overridePlace || trip.places[key];
   const naver = trip.map === 'naver';
   const url = (naver ? 'https://map.naver.com/p/search/' : 'https://www.google.com/maps/search/?api=1&query=') +
     encodeURIComponent(place.search || (naver ? place.local : place.query || place.local));

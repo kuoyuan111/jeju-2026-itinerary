@@ -20,23 +20,40 @@ const stacked=matchMedia('(max-width:770px)');
 let pendingScroll=false;
 function updateShortcuts(){
  pendingScroll=false;
- const bar=id(dest).querySelector('.day-nav');
- if(!bar)return;
- let current=null;
- if(stacked.matches){
-  const edge=bar.getBoundingClientRect().bottom+40;
-  current='schedule';
-  for(const key of ['route-map','dining','estimate']){
-   if(id(dest).querySelector('.'+key).getBoundingClientRect().top<=edge)current=key;
+ const panel=id(dest);
+ const bar=panel.querySelector('.day-nav');
+ if(bar){
+  let current=null;
+  if(stacked.matches){
+   const edge=bar.getBoundingClientRect().bottom+40;
+   current='schedule';
+   for(const key of ['route-map','dining','estimate']){
+    if(panel.querySelector('.'+key).getBoundingClientRect().top<=edge)current=key;
+   }
+  }
+  for(const btn of bar.children){
+   if(current===btn.dataset.jump)btn.setAttribute('aria-current','location');
+   else btn.removeAttribute('aria-current');
   }
  }
- for(const btn of bar.children){
-  if(current===btn.dataset.jump)btn.setAttribute('aria-current','location');
-  else btn.removeAttribute('aria-current');
+ const sub=panel.querySelector('.sub-nav');
+ if(sub){
+  const jumpBtns=Array.from(sub.querySelectorAll('button[data-sub-jump]'));
+  let activeBtn=null;
+  if(stacked.matches&&jumpBtns.length){
+   const edge=sub.getBoundingClientRect().bottom+40;
+   const targets=jumpBtns.map(btn=>({btn,el:panel.querySelector(btn.dataset.subJump)})).filter(x=>x.el);
+   targets.sort((a,b)=>(a.el.getBoundingClientRect().top-b.el.getBoundingClientRect().top));
+   activeBtn=targets.findLast(x=>x.el.getBoundingClientRect().top<=edge)?.btn||jumpBtns[0];
+  }
+  for(const btn of jumpBtns){
+   if(btn===activeBtn)btn.setAttribute('aria-current','location');
+   else btn.removeAttribute('aria-current');
+  }
  }
 }
 function queueShortcuts(){
- if(!pendingScroll&&id(dest).querySelector('.day-nav')){
+ if(!pendingScroll&&id(dest).querySelector('.day-nav, .sub-nav')){
   pendingScroll=true;
   requestAnimationFrame(updateShortcuts);
  }
@@ -70,6 +87,79 @@ for(const btn of all('[data-jump]')){
  };
 }
 
+// Reference tab sticky section jump bars for one-handed phone navigation.
+const subNavSpecs={
+ rides:[
+  ['記帳','#cash-box'],
+  ['接駁車','#rides-shuttle'],
+  ['計程車','#rides-taxi-info'],
+  ['票價','#rides-tickets'],
+  ['換算',null,()=>openCalc()]
+ ],
+ prep:[
+  ['訂位備忘','#vault-box'],
+  ['清單','#prep-checks'],
+  ['打包','.personal-pack',null,true],
+  ['換液','#prep-dwell'],
+  ['緊急電話','#prep-contacts']
+ ],
+ free:[
+  ['路氹 A–F','#free-cotai'],
+  ['半島 G–H','#free-peninsula'],
+  ['地圖','#free .atlas',null,true],
+  ['回飯店',null,()=>showTaxiCard('hotel')]
+ ],
+ food:[
+  ['官也街','#food-taipa'],
+  ['其他小吃','#food-more'],
+  ['地圖','#food .atlas',null,true],
+  ['回飯店',null,()=>showTaxiCard('hotel')]
+ ]
+};
+for(const [panelId,items] of Object.entries(subNavSpecs)){
+ const panel=id(panelId),head=panel?.querySelector('.pagehead');
+ if(!head)continue;
+ const bar=doc.createElement('nav');
+ bar.className='sub-nav js-only';
+ bar.setAttribute('aria-label','段落快速導覽');
+ for(const [label,selector,action,openDetails] of items){
+  const btn=doc.createElement('button');
+  btn.type='button';btn.textContent=label;
+  if(selector){
+   btn.dataset.subJump=selector;
+   btn.onclick=()=>{
+    const target=panel.querySelector(selector);
+    if(!target)return;
+    if(openDetails&&target.tagName==='DETAILS')target.open=true;
+    jumpTo(target);
+   };
+  }else if(action){
+   btn.onclick=action;
+  }
+  bar.append(btn);
+ }
+ head.after(bar);
+}
+
+// Direct quick-action strip above search on the overview page.
+const homeTools=doc.createElement('div');
+homeTools.className='home-tools js-only';
+homeTools.setAttribute('role','group');
+homeTools.setAttribute('aria-label','常用旅途工具');
+for(const [sym,label,action] of [
+ ['taxi','司機卡',()=>showTaxiCard('hotel')],
+ ['coin','匯率換算',()=>openCalc()],
+ ['wallet','快速記帳',()=>openDayCash(liveDate().day||'d1')]
+]){
+ const btn=doc.createElement('button');
+ btn.type='button';
+ btn.innerHTML='<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-'+sym+'"/></svg><span></span>';
+ btn.querySelector('span').textContent=label;
+ btn.onclick=action;
+ homeTools.append(btn);
+}
+$('.stop-search').before(homeTools);
+
 // Keep the first evening's original groups and remember which were expanded.
 const dinner=id('arrival-dinner'),findDinner=id('find-dinner');
 const dinnerGroups=all('#arrival-dinner .meal-group');
@@ -78,9 +168,27 @@ const dinnerItems=all('#arrival-dinner li').map(el=>{
  const area=group?group.querySelector('summary').textContent.split('·')[0]:'威尼斯人';
  return {el,keywords:(area+' '+el.textContent).toLowerCase()};
 });
+const dinnerChips=doc.createElement('div');
+dinnerChips.className='dinner-chips js-only';
+dinnerChips.setAttribute('role','group');
+dinnerChips.setAttribute('aria-label','快速篩選晚餐');
+for(const [label,kw] of [['威尼斯人 3 樓','3 樓'],['24 小時','24 小時'],['深夜宵夜','翌日'],['可刷卡','visa']]){
+ const chip=doc.createElement('button');
+ chip.type='button';chip.textContent=label;chip.dataset.kw=kw;chip.setAttribute('aria-pressed','false');
+ chip.onclick=()=>{
+  const next=findDinner.value.trim().toLowerCase()===kw.toLowerCase()?'':kw;
+  findDinner.value=next;
+  filterDinner();
+ };
+ dinnerChips.append(chip);
+}
+id('dinner-count').after(dinnerChips);
 let openGroups;
 function filterDinner(){
  const query=findDinner.value.trim().toLowerCase();
+ for(const chip of dinnerChips.children){
+  chip.setAttribute('aria-pressed',String(query===chip.dataset.kw.toLowerCase()));
+ }
  if(query&&!openGroups)openGroups=dinnerGroups.map(group=>group.open);
  dinner.classList.toggle('filtering',!!query);
  let count=0;
@@ -156,8 +264,8 @@ function render(initial){
  plan=cfg.includes(s)?s:'regular';
  pages.forEach(p=>p.hidden=p.id!==dest);mark();
  if(!initial)id('head-'+dest).focus({preventScroll:true});
- if(dest==='home')window.scrollTo(0,0);
- else window.scrollTo(0,$('.banner').offsetHeight);
+ if(dest==='home')window.scrollTo({top:0,behavior:'instant'});
+ else window.scrollTo({top:$('.banner').offsetHeight,behavior:'instant'});
  if(pendingStop&&!pendingStop.closest('[hidden]'))jumpTo(pendingStop);
  pendingStop=null;
  queueShortcuts();

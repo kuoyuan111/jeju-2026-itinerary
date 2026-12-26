@@ -1,10 +1,20 @@
 countdown();
 function refreshTripTime(){
- countdown();updateLiveTrip();
+ countdown();refreshAllDwells();updateLiveTrip();
  if(quick.open)refreshQuick();
 }
 function refreshQuick(){
  const rows=quickRows();
+ const dwellEl=id('quick-dwell'),dwell=typeof getDayDwell==='function'?getDayDwell(quickDay):null;
+ if(dwellEl){
+  if(dwell){
+   dwellEl.textContent='💧 出門前換妥 '+dwell.start+' · 期限 '+tripTime(dwell.deadline)+' · '+dwell.pill;
+   dwellEl.dataset.state=dwell.status;
+  }else{
+   dwellEl.textContent='';
+   delete dwellEl.dataset.state;
+  }
+ }
  rows.forEach(({stop,time},i)=>{
   const li=quickList.children[i],live=stop.dataset.live;
   li.classList.toggle('quick-live',!!live);

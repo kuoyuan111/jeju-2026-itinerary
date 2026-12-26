@@ -102,6 +102,7 @@ function resetExpense(){
  cashSubmit.textContent='記一筆';cashCancel.hidden=true;
  fields.namedItem('item').value='';fields.amt.value='';
  fields.day.value=cashFilter.value||cashDay();
+ updateCashPreview();
 }
 cashCancel.onclick=resetExpense;
 cashFilter.onchange=()=>{
@@ -166,9 +167,38 @@ customLimit.oninput=()=>{
  saveCash();renderCash();
 };
 customLimit.onblur=()=>{customLimit.value=cashData.limits?.[cashFilter.value]??''};
+const cashPresets=doc.createElement('div');
+cashPresets.className='cash-presets js-only';
+cashPresets.setAttribute('role','group');
+cashPresets.setAttribute('aria-label','常用花費項目');
+const cashPreview=doc.createElement('p');
+cashPreview.id='cash-preview';cashPreview.className='cash-preview js-only';cashPreview.setAttribute('aria-live','polite');
+function updateCashPreview(){
+ const itemVal=fields.namedItem('item').value.trim();
+ for(const b of cashPresets.children)b.setAttribute('aria-pressed',String(itemVal===b.textContent));
+ const amt=fields.amt.valueAsNumber;
+ cashPreview.textContent=Number.isFinite(amt)&&amt>0
+  ?'約 NT$ '+Math.round(amt*currentRates.mopTwd).toLocaleString('en-US')
+  :'';
+}
+for(const label of ['的士','蛋塔','小吃','正餐','飲品','門票','手信']){
+ const chip=doc.createElement('button');
+ chip.type='button';chip.textContent=label;chip.setAttribute('aria-pressed','false');
+ chip.onclick=()=>{
+  fields.namedItem('item').value=label;
+  updateCashPreview();
+  fields.amt.focus();
+ };
+ cashPresets.append(chip);
+}
+cashForm.before(cashPresets);
+cashForm.after(cashPreview);
+fields.namedItem('item').addEventListener('input',updateCashPreview);
+fields.amt.addEventListener('input',updateCashPreview);
 const splitBill=billSplit(id('cash-compare'),engine,trip.currency);
 const receiptSearch=receiptFilter(id('cash-total'),renderCash);
 function renderCash(){
+ updateCashPreview();
  const mopTwd=currentRates.mopTwd;
  const scopeItems=cashData.items.filter(it=>!cashFilter.value||it.day===cashFilter.value);
  const visible=scopeItems.filter(receiptSearch.matches);
@@ -278,7 +308,7 @@ cashForm.onsubmit=e=>{
 
 const backToDay=control('',null);
 backToDay.hidden=true;backToDay.className='outside day-spend';backToDay.id='cash-back';
-cashForm.after(backToDay);
+cashPreview.after(backToDay);
 function openDayCash(day){
  // Prepare the filter before publishing the URL. Wait for the panel only to focus and scroll.
  const draft=editingExpense||fields.amt.value||fields.namedItem('item').value;
