@@ -3658,6 +3658,44 @@ id('meet-tools').append(control('複製集合資訊',async()=>{
  try{await navigator.clipboard.writeText(content);ok=true}catch{}
  id('meet-status').textContent=ok?'已複製集合資訊。':'請長按上方集合卡複製。';
 }));
+// Lay out at export resolution, independently of device zoom and screen width.
+function saveTripImage(filename,title,subtitle,rows){
+ const canvas=doc.createElement('canvas');canvas.width=1080;
+ const ctx=canvas.getContext('2d');
+ const wrap=(value,size,width)=>{
+  ctx.font='700 '+size+'px system-ui,sans-serif';
+  const lines=[];let line='';
+  for(const c of value){
+   if(line&&ctx.measureText(line+c).width>width){lines.push(line);line=''}
+   line+=c;
+  }
+  return [...lines,line];
+ };
+ const entries=rows.map(([time,text])=>[time,wrap(text,44,670)]);
+ canvas.height=390+entries.reduce((sum,[,lines])=>sum+60+lines.length*64,0);
+ const draw=(text,x,y,size,color,max=940)=>{
+  ctx.fillStyle=color;ctx.font='700 '+size+'px system-ui,sans-serif';ctx.fillText(text,x,y,max);
+ };
+ ctx.fillStyle='#f7f4eb';ctx.fillRect(0,0,1080,canvas.height);
+ ctx.fillStyle='#113e47';ctx.fillRect(0,0,1080,266);
+ draw('MACAO   /   2027',64,75,34,'#ffda94');
+ draw(title,64,160,68,'#ffffff');draw(subtitle,64,224,36,'#cce8df');
+ let y=266;
+ for(const [time,lines] of entries){
+  draw(time,64,y+78,51,'#116c60',230);
+  lines.forEach((s,i)=>draw(s,320,y+76+i*64,44,'#163942',690));
+  y+=60+lines.length*64;
+  ctx.fillStyle='#c6d6ce';ctx.fillRect(64,y,952,2);
+ }
+ draw('澳門五天四夜    ·    UTC+8',64,y+80,34,'#49626a');
+ const a=doc.createElement('a');a.download=filename;a.href=canvas.toDataURL('image/png');a.click();
+}
+id('meet-tools').append(control('下載集合圖',()=>{
+ if(!meetTime.reportValidity())return;
+ const text=meetCard.querySelector('div').textContent;
+ saveTripImage('meeting-'+quickDay+'.png','集合卡',meetCard.firstChild.textContent,
+  [[meetTime.value,text+(meetNote.value.trim()?' · '+meetNote.value.trim():'')]]);
+}));
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){

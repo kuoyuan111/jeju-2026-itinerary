@@ -631,6 +631,13 @@ try {
         await page.getByText('已複製集合資訊。').waitFor();
         assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/正門右邊/);
       },
+      async function run10() {
+        await open();await quick();await page.getByRole('button',{name:'集合卡'}).click();
+        await page.fill('#meet-note','大門右側的旅客服務中心前方集合');
+        const png=await download('#meet-tools button:last-child');
+        assert.equal(png.readUInt32BE(16),1080);
+        assert.ok(png.readUInt32BE(20)>500);
+      },
     ];
     for (const run of cases) {
       await run();
