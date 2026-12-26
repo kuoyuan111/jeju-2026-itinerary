@@ -1,6 +1,6 @@
 {
   "name": "jeju-2026-itinerary",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "以澳門版為主的家庭旅行手帳、旅程選單與可攜式 AI 樣版",
   "engines": { "node": ">=24" },
   "private": true,
@@ -24,7 +24,7 @@
     "test:offline": "npm run build && node tests/offline.mjs",
     "test:mobile": "npm run build && node tests/mobile.mjs",
     "test:field": "npm run build && node tests/field.mjs",
-    "test": "npm run check && node tests/field.mjs && node tests/portal.mjs && node tests/offline.mjs && node test-macao.mjs && node test-jeju.mjs",
+    "test": "npm run check && node tests/field.mjs && node tests/mobile.mjs && node tests/portal.mjs && node tests/offline.mjs && node test-macao.mjs && node test-jeju.mjs",
     "test:portal": "npm run build && node tests/portal.mjs"
   },
   "devDependencies": {

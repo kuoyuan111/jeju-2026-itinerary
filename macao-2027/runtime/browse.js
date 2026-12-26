@@ -162,6 +162,12 @@ function render(initial){
  pendingStop=null;
  queueShortcuts();
 }
+// Back/forward and shared deep links can change the day while a sheet is open.
+// Close the old view before focusing the new heading, including nested dialogs.
+window.addEventListener('hashchange',()=>{
+ for(const dialog of Array.from(doc.querySelectorAll('dialog[open]')).reverse())dialog.close();
+ render(false);
+});
 function renderActions(){
  id('larger').setAttribute('aria-pressed',String(lastBig));doc.documentElement.classList.toggle('big',lastBig);
 }

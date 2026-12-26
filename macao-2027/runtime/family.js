@@ -71,11 +71,6 @@ for(const day of ['home',...Object.keys(dayDates)]){
  else id(day).querySelector('.day-photo').append(launch);
 }
 id('quick-close').onclick=()=>quick.close();
-window.addEventListener('hashchange',()=>{
- if(meeting.open)meeting.close();
- if(taxiDialog.open)taxiDialog.close();
- if(quick.open)quick.close();
-});
 function updateDeadline(rows){
  const cur=getMacaoDateObj(),now=cur.h*60+cur.min;
  const label=id('quick-deadline');label.textContent='';

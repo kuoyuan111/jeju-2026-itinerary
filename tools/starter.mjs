@@ -57,6 +57,7 @@ export function starterFiles() {
     'packing.mjs',
     'conditions.mjs',
     'core.mjs',
+    'DESIGN.md',
     'downloads.mjs',
     'engine.mjs',
     'evidence.mjs',
@@ -214,7 +215,7 @@ ${examplesMarkdown()}
 
 ## 建立、預覽與收錄
 
-1. 參考 trip.schema.json 與 trips/sample-bay.json。只使用合法圖片、公開資訊及去識別化的行程內容。
+1. 參考 trip.schema.json、trips/sample-bay.json 和 [手機設計指引](travel/DESIGN.md)。只使用合法圖片、公開資訊及去識別化的行程內容。
 2. 執行 npm run trip:new -- --id fukuoka-2028 --city 福岡 --start 2028-05-12 --days 4 --zone Asia/Tokyo --currency JPY --mode 大眾運輸
 3. 編輯 drafts/fukuoka-2028.json。每站選 at、slot 或 flight 的其中一種。at 使用 HH:mm，slot 表示時段，flight 的 start 和 end 要含兩地日期及 UTC 偏移量。每次出遊用新 ID。同一天的景點調整順序時請保留原有站點 ID。
 4. 圖片可放 drafts/fukuoka-2028/，資料內只填 jpg、jpeg、webp、png 檔名。缺圖時略過 cover 和 image。可用 art 和 homeArt 選擇 city、mountain、island 插畫，或指定每日 scene。

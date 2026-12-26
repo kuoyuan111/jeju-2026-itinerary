@@ -151,7 +151,7 @@ export function landing(trips, symbols, css, skyline, starter = false) {
       <p>建議出發前連上 Wi-Fi 儲存。天氣、線上地圖與外部連結仍需網路。</p></section>
     ${creator(e, icon, starter)}
     </main>
-    <footer class="wrap">家庭旅行手帳 v3.1 · 行程內可隨時換旅程</footer>
+    <footer class="wrap">家庭旅行手帳 v3.2 · 行程內可隨時換旅程</footer>
     <script>
       (${portalShortcuts.toString()})(${safe(trips.map(({ id, destination, start, zone, count, plans }) => ({
         id, destination, start, zone, count, plans: plans?.map((p) => [p.id, p.name]) || [],

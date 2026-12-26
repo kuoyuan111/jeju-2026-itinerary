@@ -1,6 +1,6 @@
 # 用澳門版建立新旅程
 
-在原專案中，先讀這一頁和 [濟州資料](trips/jeju-2026.json)。若只拿到 [AI 樣版包](https://kuoyuan111.github.io/jeju-2026-itinerary/travel-starter.zip)，解壓後依包內同名指引操作。樣版包只有虛構資料，不含本專案的家庭行程。
+在原專案中，先讀這一頁、[手機設計指引](travel/DESIGN.md) 和 [濟州資料](trips/jeju-2026.json)。若只拿到 [AI 樣版包](https://kuoyuan111.github.io/jeju-2026-itinerary/travel-starter.zip)，解壓後依包內同名指引操作。樣版包只有虛構資料，不含本專案的家庭行程。
 
 ## 先填需求再交給 AI
 

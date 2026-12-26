@@ -238,7 +238,12 @@
       window.scrollTo(0, Math.max(0, window.scrollY + target.getBoundingClientRect().top - top - extra - 12));
     }
     // Follow finger scrolling as well as button taps. Each plan owns its listeners.
-    const stacked = matchMedia('(max-width: 760px)');
+    const stacked = matchMedia('(max-width: 770px)');
+    stacked.addEventListener?.('change', () => {
+      if (!stacked.matches) {
+        for (const selected of $$('.day-nav [aria-current="location"]')) selected.removeAttribute('aria-current');
+      } else trackSection();
+    }, { signal });
     let tracking = false;
     function trackSection() {
       if (tracking || !stacked.matches || !/^d\d+$/.test(active)) return;
@@ -248,8 +253,8 @@
         if (signal.aborted || !stacked.matches) return;
         const panel = id(active), bar = panel?.querySelector('.day-nav');
         const map = panel?.querySelector('.places');
-        if (!bar || !map) return;
-        const atMap = map.getBoundingClientRect().top <= bar.getBoundingClientRect().bottom + 40;
+        if (!bar) return;
+        const atMap = map && map.getBoundingClientRect().top <= bar.getBoundingClientRect().bottom + 40;
         const name = atMap ? 'places' : 'schedule';
         for (const button of bar.querySelectorAll('[data-jump]')) {
           if (button.dataset.jump === name) button.setAttribute('aria-current', 'location');

@@ -65,10 +65,7 @@ function scenario(name, run) {
     } finally { await context.close(); }
   });
 }
-after(async () => {
-  await browser.close();
-  assert.equal(chosen.size, 0, 'Unknown scenario ' + [...chosen]);
-});
+after(() => browser.close());
 
 scenario('reading', async () => {
   for (const trip of [mac, jeju]) {
@@ -699,3 +696,72 @@ scenario('secondary-tools', async () => {
   assert.equal(await css('.nav .dates [aria-current]', 'outline-style'), 'solid');
   await fit();
 });
+
+scenario('safe-area', async () => {
+  const session = await p.context().newCDPSession(p);
+  const insets = (top, right, bottom, left) =>
+    session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, right, bottom, left } });
+  for (const trip of [mac, jeju]) {
+    await view();
+    await go(trip, 'd3');
+    await insets(47, 0, 34, 0);
+    await shot('insets-' + trip, '#d3 .stop:nth-child(2)', 252);
+    const dates = await rect('.nav .dates'), dock = await rect('.more a');
+    assert.ok(dates.y >= 47);
+    assert.ok(dock.y + dock.height <= 844 - 34);
+    assert.ok((await rect('#d3 .day-nav')).y >= dates.y + dates.height - 1);
+    await insets(0, 48, 18, 48);
+    await view(844,390);
+    const bar = await rect('#d3 .day-nav');
+    assert.ok(bar.x >= 48 && bar.x + bar.width <= 844 - 48);
+    await fit();
+  }
+  await go('', '');
+  const ticket = await rect('.ticket');
+  assert.ok(ticket.x >= 48 && ticket.x + ticket.width <= 844 - 48);
+});
+
+scenario('rotate-day', async () => {
+  for (const trip of [mac, jeju]) {
+    await go(trip);
+    await tap('.nav .dates a[href="#d2"]');
+    await one('#d2').waitFor();
+    await tap('.travel-switch');
+    await p.goBack();
+    await one('#home').waitFor();
+    await one('#travel-picker').waitFor({ state: 'hidden' });
+    await p.goForward();
+    await one('#d2').waitFor();
+    await tap('#d2 .stop:nth-child(2) .when button');
+    await one('dialog[open] input[type=time]').fill('12:01');
+    await p.goBack();
+    await one('#home').waitFor();
+    await one('dialog[open]').waitFor({ state: 'detached' });
+    await p.goForward();
+    await one('#d2').waitFor();
+    await tap('#d2 .stop:nth-child(2) .when button');
+    assert.equal(await one('dialog[open] input[type=time]').inputValue(), '');
+    await p.keyboard.press('Escape');
+  }
+  await go(jeju, 'd4~rain');
+  // The rain plan has no mapped stops on day 4.
+  await one('#d4 .day-nav [data-jump=schedule][aria-current]').waitFor();
+  await tap('.dates a[href="#d3~rain"]');
+  const plan = '#d3 .day-nav [data-jump=places]';
+  await tap(plan);
+  await one(plan + '[aria-current]').waitFor();
+  await view(844,390);
+  await one(plan + '[aria-current]').waitFor({ state: 'detached' });
+  await view(768,1024);
+  await p.evaluate(() => window.scrollTo(0, document.querySelector('.banner').offsetHeight));
+  await one('#d3 .day-nav [data-jump=schedule][aria-current]').waitFor();
+  await view();
+  assert.match(p.url(), /#d3~rain$/);
+  await tap('.travel-switch');
+  await one('#travel-picker').waitFor();
+  await p.keyboard.press('Escape');
+  assert.equal(await p.evaluate(() => document.activeElement.matches('.travel-switch')), true);
+});
+
+// Register a failure even when a typo filters out every scenario, so after() closes Chromium.
+if (chosen.size) test('requested scenarios exist', () => assert.fail('Unknown scenario ' + [...chosen]));

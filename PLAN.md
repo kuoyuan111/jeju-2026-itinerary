@@ -1,6 +1,6 @@
-# 家庭旅行手帳 v3.1 開發紀錄
+# 家庭旅行手帳 v3.2 開發紀錄
 
-[操作說明](README.md) · [換城市的範例 Prompt 與 AI 指引](AI-START.md) · [v3.1 的 30 輪實作紀錄](#旅程手帳-v31-實作紀錄) · [v3.0 樣版紀錄](#旅程手帳-v30-實作紀錄)
+[操作說明](README.md) · [換城市的範例 Prompt 與 AI 指引](AI-START.md) · [v3.2 手機版 30 輪](#旅程手帳-v32-手機版實作紀錄) · [v3.1 的 30 輪實作紀錄](#旅程手帳-v31-實作紀錄) · [v3.0 樣版紀錄](#旅程手帳-v30-實作紀錄)
 
 ## 目前架構與四階段成果
 
@@ -8,6 +8,45 @@
 2. **以澳門為母版**　共用行程、方案、時間、費用、地圖、匯率、圖冊、離線安裝和分享檔邏輯。澳門保留原有家庭章節、手繪圖、接駁細節和專用工具，其他城市無需附帶這些內容。
 3. **換城市與 AI**　透過 `trip:new`、`trip:check`、`trip:preview`、`trip:add` 管理草稿、資料查核與正式收錄。提供三段可修改的指令，獨立樣版包只有虛構範例。
 4. **發布和驗證**　每趟可獨立安裝和下載。網站只發布 `dist/site`，家用 ZIP 留在本機。測試涵蓋舊資料、斷線、備份、錯誤更新、桌機與手機、列印和跨瀏覽器使用。
+
+## 旅程手帳 v3.2 手機版實作紀錄
+
+這次以澳門為主要操作情境，濟州八天用來驗證共用版型。手機樣式也包含在可攜式樣版包。換城市時可參考[設計指引](travel/DESIGN.md)與[範例 Prompt](AI-START.md)。
+
+下表每輪列出實作和複查的重點。執行 `npm run test:mobile` 可重跑手機情境。若已建置，可用 `node tests/mobile.mjs rotate safe-area` 指定情境。下載進度另在 `npm run test:offline` 的網站與快取測試中驗證。這些檢查採用瀏覽器模擬的尺寸和觸控事件。
+
+| 輪次 | 畫面或用途 | 複查重點 | 測試情境 | 提交 |
+| --- | --- | --- | --- | --- |
+| R01 | 手機字體與焦點 | 中英文標題、鍵盤焦點與樣版包共用樣式 | `reading` | [51b3579](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/51b357933e6af359511892568db567b76a92fa7b) |
+| R02 | 旅程首頁封面 | 海港插圖、飛行路徑與標題分區 | `harbour` | [bcae44f](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/bcae44fb3ce440b82c081888b26048ece3c9cc08) |
+| R03 | 城市票卡 | 起訖日期、行程狀態與整張卡片的入口 | `tickets` | [b31b601](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/b31b601c6288aebcdfef2c31c475c9e2658ce1c8) |
+| R04 | 接續旅程 | 出遊當日優先，轉向後仍保持鍵盤順序 | `resume` | [96569b2](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/96569b27f6c66e9a6af230c7c5b1a16c6e6819b8) |
+| R05 | 離線下載進度 | 區分正在準備、已備妥與需要重試，保留可用的旅程 | [離線測試](tests/offline.mjs) | [e711e04](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/e711e040e9e88792319d3c847eb92470cb0946bd) |
+| R06 | 換城市指令 | 城市、日期、天數、範例與複製鍵在窄螢幕可用 | `editor` | [3c3d5a8](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/3c3d5a8244bbf5fbb71f8c09d954ef20c5ba879d) |
+| R07 | 旅程封面 | 城市插圖、倒數、長標題與大字模式 | `cover` | [6126f26](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/6126f2632dfc81453fbe2a2cbc80fb58520f8365) |
+| R08 | 常用工具 | 深色、大字、列印、匯率與離線檢查 | `toolbar` | [54cd4fe](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/54cd4fed4922a8d58cecf054f72a79d4e4fb3426) |
+| R09 | 底部導覽 | 固定入口不遮住最後一筆內容和操作 | `dock` | [2bc87b2](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/2bc87b2926c2d0089eac18b86c13fc06736fd369) |
+| R10 | 日期列 | 分辨今天、跨日接續及目前查閱的日期 | `date` | [21f5889](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/21f58899ca40ec3dea491896549cf4fd22e428cc) |
+| R11 | 切換城市 | 從下方展開，保留各地的日期與行程方案 | `cities` | [1cbbc1d](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/1cbbc1d93f14e4c2df07faceacf4838e5475d3cf) |
+| R12 | 搜尋結果 | 保留輸入框和清除鍵，捲動後能繼續搜尋 | `finder` | [b089467](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/b089467fde41c3bfac662e4c68f757385f0d148c) |
+| R13 | 總覽入口 | 預算摘要與離線圖冊入口留出操作空間 | `album-entry` | [3200728](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/32007289a9951b7e5e24d6907d0a7bb0f7945f88) |
+| R14 | 每日索引 | 區分天數與日期，放大縮圖 | `index` | [9f7eb10](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/9f7eb1037051a39e03f7e90cb205df11d8c0f29b) |
+| R15 | 每天的封面 | 快覽與圖卡操作移到插圖下方 | `chapter` | [c81cfa2](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/c81cfa2cc7740d4794aac2b15e8dc991ac9ca174) |
+| R16 | 分段導覽 | 捲動時間軸、地圖等段落時標出當前區段 | `sections` | [5bc55ce](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/5bc55ce70b9e0af4e7767fad406a1b83cd73d8b2) |
+| R17 | 方案切換 | 金色選取狀態與對應方案說明 | `plans` | [1b1241d](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/1b1241d49fe7aa3f3b5cf9c8f4f8a2b2a5b09b4c) |
+| R18 | 時間軸 | 時間、站名、交通和付款資訊的閱讀順序 | `route` | [97e0e3d](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/97e0e3dc87ee8f765f85f8fc0c8433047347311a) |
+| R19 | 記錄實際時間 | 核對原訂時間、填入現在時刻、儲存與關閉 | `time-sheet` | [c1f079d](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/c1f079dc53a65f611f7a3f2763a4e3ebedc5cf7f) |
+| R20 | 地圖與站序 | 按順序列出離線目的地，回程保留原地點編號 | `map-legend` | [1d398b7](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/1d398b70b4dc89d73dab8d92e79bf0e9a13aa015) |
+| R21 | 餐飲 | 澳門價目與付款資訊、濟州圖文菜單 | `dining` | [362e80d](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/362e80d0cf5af0418a436d9af786067ceb83e9e9) |
+| R22 | 行李與出門清單 | 長品名、勾選與全部完成提示 | `packing-rows` | [494f871](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/494f8715d4f24f027729c7c497ef7435d6d597d6) |
+| R23 | 旅費 | 日期、付款、金額、整列儲存鍵及分帳 | `wallet` | [4a6978e](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/4a6978e90771f9a549c8aa50e137267c3d891986) |
+| R24 | 地名卡 | 長地名、韓文、目的地警示與地圖操作 | `driver` | [a6cc0ae](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/a6cc0aea947611ce5e6eb026c0b1995f82d93912) |
+| R25 | 家人快覽 | 大字、換日、出門清單、地名卡與返回 | `family` | [22d5d71](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/22d5d71bb688e2e009a25dcc113e418aa3a82e79) |
+| R26 | 直式圖冊 | 切換圖卡、放大、縮小和儲存 | `picture-viewer` | [4107a1a](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/4107a1abf570d2a2e3e00a43c518636534beabb9) |
+| R27 | 文字對比 | 手動和系統主題下的站號、餐別、導航與提示文字 | `contrast` | [3c1885d](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/3c1885dedf08484a8fff67fb87064d902dabcb6c) |
+| R28 | 橫向閱讀 | 並排顯示圖卡和工具，搜尋框貼齊可用空間 | `rotate` | [8f8a5d6](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/8f8a5d68dc99b3281afee1ec5f58d1ffa11593f9) |
+| R29 | 小螢幕工具 | 放大次要控制項，時間與套用動作成對排列 | `secondary-tools` | [bcff628](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/bcff6283d77632e56c239ed14365f3bd6c5b44f9) |
+| R30 | 螢幕安全區與發布 | 檢查螢幕切口、轉向、跨平台按鈕寬度、瀏覽器返回與跨引擎離線操作 | `safe-area rotate-day` | 本次發布提交 |
 
 ## 既有濟州原版與澳門版本紀錄
 
@@ -617,7 +656,7 @@ hotfix/緊急修復       - 緊急修復
 
 **最後更新** 2026/12/26
 
-**版本** v3.1（以澳門版為主的多旅程手帳）
+**版本** v3.2（以澳門版為主的多旅程手帳）
 
 **驗證** 執行 `npm test`，另以 `npm run test:browsers` 驗證三種瀏覽器引擎。
 

@@ -1059,3 +1059,8 @@ footer.wrap {
     #prompt-form label:nth-child(4) { grid-column: span 2; }
   }
 }
+
+/* Allow room for the phone cutout when the city selector is sideways */
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+}

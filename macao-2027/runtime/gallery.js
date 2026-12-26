@@ -100,10 +100,6 @@ album.addEventListener('close',()=>{
  art.remove();art.removeAttribute('src');
  download.removeAttribute('href');
 });
-window.addEventListener('hashchange',()=>{
- if(album.open)album.close();
- render(false);
-});
 
 const dlg=id('zoom'),viewport=id('viewport');
 let scale=1;

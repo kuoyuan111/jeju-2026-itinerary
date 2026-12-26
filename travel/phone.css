@@ -742,6 +742,10 @@
     .panel .dwell-row label { grid-template-columns: 6em minmax(0,1fr); }
   }
   .panel .dwell-row button, .panel .linkrow .outside { border-radius: 12px; }
+  /* Short translations and fallback fonts can make two-character actions unusually narrow. */
+  .panel .clock-inputs button, #recordTime button, .guide-time button,
+  .panel :is(.dwell-row,.personal-pack) button, #quick button, #topbtn { min-width: 44px; }
+  .panel .dwell-row button, #recordTime .clock-now, .guide-time [data-now] { min-width: 52px; }
   .panel :is(.checks,.day-kit,.personal-pack) label {
     -webkit-tap-highlight-color: #1380671c;
   }
@@ -753,6 +757,29 @@
   @media (forced-colors: active) {
     :is(.nav a[aria-current],.day-nav [aria-current],button[aria-pressed=true]) {
       outline: 2px solid Highlight; outline-offset: -3px;
+    }
+  }
+}
+
+/* Account for screen cutouts in installed guides, including after rotation */
+@media screen and (max-width: 760px), screen and (orientation: landscape) and (max-height: 540px) {
+  @media (min-height: 561px) {
+    /* The outer nav observes its content box to offset each sticky section. */
+    .nav .navrow { padding-top: calc(0.32rem + env(safe-area-inset-top)); }
+  }
+  dialog#quick { max-height: min(96dvh, 100dvh - env(safe-area-inset-top)); }
+  @media (orientation: portrait) {
+    dialog:is(#postcards,#guide-album) {
+      max-height: min(96dvh, 100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      inset-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    }
+  }
+  @media (orientation: landscape) {
+    body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+    dialog[open]:is(#postcards,#guide-album,#quick,#taxiCard,#recordTime,#travel-picker,.guide-time) {
+      max-width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+      inset-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+      margin-inline: auto;
     }
   }
 }

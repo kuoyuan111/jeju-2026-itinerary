@@ -34,6 +34,9 @@ test('Starter contains working fictional data and all three AI examples', () => 
   assert.equal(starterArchive().readUInt32LE(), 0x04034b50);
   assert.ok(starterArchive().equals(starterArchive()));
   for (const prompt of examples) assert.ok(files.get('AI-START.md').includes(prompt.text));
+  assert.ok(files.get('AI-START.md').includes('travel/DESIGN.md'));
+  assert.ok(files.get('travel/DESIGN.md').includes('phone.css'));
+  assert.ok(files.get('travel/phone.css').includes('safe-area-inset-bottom'));
   const samples = Array.from(files.keys()).filter((k) => k.startsWith('trips/'));
   assert.equal(samples.length, 2);
   for (const file of samples) validate(JSON.parse(files.get(file)));

@@ -1,14 +1,23 @@
-# 家庭旅行手帳 v3.1
+# 家庭旅行手帳 v3.2
 
 [選擇旅程](https://kuoyuan111.github.io/jeju-2026-itinerary/) · [建立新旅程](https://kuoyuan111.github.io/jeju-2026-itinerary/#create-trip) · [下載 AI 樣版包](https://kuoyuan111.github.io/jeju-2026-itinerary/travel-starter.zip) · [AI 操作指引](AI-START.md)
 
-這套靜態網站沿用澳門版的手機介面和每日時間軸。每趟行程的封面左上角有「旅程首頁」，可以回到全部行程。右上角的「切換城市」可直接選另一趟，接續上次瀏覽的日期和方案。往下滑時也能按日期列旁的「換旅程」。每次出遊都有自己的網址、帳本、收藏、日記和備份。
+這套靜態網站沿用澳門版的手機介面和每日時間軸。每趟行程的封面左上角有「旅程首頁」，可以回到全部行程。右上角的「切換城市」可直接選另一趟，接續上次瀏覽的日期和方案。往下滑後也能按「換旅程」，直式手機可在底部找到這個入口。每次出遊都有自己的網址、帳本、收藏、日記和備份。
 
 | 旅程 | 用途 |
 | --- | --- |
 | [澳門五天四夜](https://kuoyuan111.github.io/jeju-2026-itinerary/macao-2027/#home) | 保留四套方案、十張手繪圖卡、完整家庭工具與原有網址。[直接看第 4 天雙館版](https://kuoyuan111.github.io/jeju-2026-itinerary/macao-2027/#d4~dual) |
 | [濟州島八天七夜](https://kuoyuan111.github.io/jeju-2026-itinerary/jeju-2026/#home) | 把原行程套入澳門版設計。含 45 項安排、15 張中韓地名卡、[第 4 天雨備](https://kuoyuan111.github.io/jeju-2026-itinerary/jeju-2026/#d4~rain) 和第 6 天輕鬆版。 |
 | [濟州島原版](https://kuoyuan111.github.io/jeju-2026-itinerary/jeju-2026-original/) | 保留原有編輯、同步、舊分享連結和 [PNG 長圖](jeju-2026-itinerary.png)。新版使用原始靜態行程，原版的私人修改沒有自動複製到新版。 |
+
+## 手機版快速上手
+
+1. **接續昨天看到的行程**　出遊期間從旅程首頁直接開啟今天。平時可按最近看過的行程，回到上次的日期與方案。
+2. **認日期和方案**　日期列的深綠底表示正在看的那一天。「今天」是當地日期，「接續」表示前一天跨夜的行程還在進行。金色代表目前選用的方案。
+3. **查看下一站**　點當天的「地圖」可找目的地。離線時按站名，可開啟司機卡或地名卡。點站點時間或「記時間」會從下方展開原訂與實際時間。
+4. **給家人看**　點「家人快覽」切換大字，或從總覽開圖冊。圖卡可放大，手機橫放時控制鍵會排在圖卡旁，圖冊中的選擇不會更改行程。
+
+[查看手機版 30 輪實作與測試](PLAN.md#旅程手帳-v32-手機版實作紀錄) · [換城市時沿用的設計指引](travel/DESIGN.md)
 
 ## 旅途中怎麼用
 
@@ -115,13 +124,13 @@ npm test
 npm run preview
 ```
 
-`npm run test:field` 可單獨驗證旅途操作與指令草稿。`npm test` 會執行 `npm run check`、旅途操作、行程頁與首頁、離線安裝、澳門及原版濟州的完整回歸測試。`npm run preview` 僅在本機 `http://127.0.0.1:3456/` 提供驗證後的網站。若要跨引擎測試，執行 `npx playwright install chromium webkit firefox` 後再執行 `npm run test:browsers`。這項測試會先下載兩趟旅程，再停掉測試伺服器檢查離線切換。
+`npm run test:field` 可單獨驗證旅途操作與指令草稿。`npm run test:mobile` 會重建網站並執行 30 個手機情境，包含旋轉、安全區、深色、大字及觸控。`npm test` 會執行 `npm run check`、旅途操作、手機版、行程頁與首頁、離線安裝、澳門及原版濟州的完整回歸測試。`npm run preview` 僅在本機 `http://127.0.0.1:3456/` 提供驗證後的網站。若要跨引擎測試，執行 `npx playwright install chromium webkit firefox` 後再執行 `npm run test:browsers`。這項測試會先下載兩趟旅程，再停掉測試伺服器檢查離線切換。
 
 `CHROMIUM_PATH` 可指定本機瀏覽器執行檔。`npm run export:png` 只更新濟州原版長圖。調整原版時請同步檢查 [圖片參照](validate-assets.mjs)、[資料](itinerary-data.json) 和 [同步功能](test-jeju.mjs)。部署流程見 [GitHub Pages workflow](.github/workflows/deploy-pages.yml)。
 
 ## 發布與回復
 
-合併至 `main` 後，GitHub Actions 會以 Node.js 24 安裝鎖定版本、核對資料與發布檔案，並執行 Chromium 離線、旅途操作與換城市測試。只有通過驗證的 `dist/site` 會上傳。請核對 Actions 的 commit、首頁版本、兩個目的地與舊濟州入口。若需要回復，透過新的回復提交重新建置及發布，保留原始歷史和各趟儲存鍵。
+合併至 `main` 後，GitHub Actions 會以 Node.js 24 安裝鎖定版本、核對資料與發布檔案，並執行 Chromium 離線、旅途操作、換城市與手機觸控測試。只有通過驗證的 `dist/site` 會上傳。請核對 Actions 的 commit、首頁版本、兩個目的地與舊濟州入口。若需要回復，透過新的回復提交重新建置及發布，保留原始歷史和各趟儲存鍵。
 
 每一趟以資料和程式產生不同的離線版本。更新時須所有必要檔案都成功取得且內容吻合，才會取代同一路徑的舊快取。重遊同一城市請新增 ID，避免改動之前那趟的行程或帳本。
 

@@ -12,6 +12,7 @@ for (const engine of [chromium, webkit, firefox]) {
     browser = await engine.launch(engine === chromium ? { executablePath: process.env.CHROMIUM_PATH } : {});
     const ctx = await browser.newContext({
       viewport: { width: 375, height: 768 },
+      hasTouch: true,
       reducedMotion: 'reduce',
       locale: 'zh-TW',
     });
@@ -23,6 +24,14 @@ for (const engine of [chromium, webkit, firefox]) {
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     const click = (s) => p.locator(s).first().click();
+    const useDock = async () => {
+      const link = p.locator('.more .travel-switch');
+      const box = await link.boundingBox();
+      assert.ok(box && box.width >= 44 && box.height >= 44 && box.y > 690, 'bottom travel switch');
+      await link.tap();
+      await p.locator('#travel-picker[open]').waitFor();
+      assert.equal(await p.locator('.destination-stamp:visible').count(), 2);
+    };
     await p.goto(url);
     await p.locator('#offline-home').filter({ hasText: '首頁可離線' }).waitFor();
     await click('.jump-create');
@@ -60,7 +69,7 @@ for (const engine of [chromium, webkit, firefox]) {
     await click('#larger');
     await click('#themeBtn');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
-    await click('.travel-switch');
+    await useDock();
     await click('[data-guide="macao-2027"]');
     await p.waitForURL('**/macao-2027/index.html#home');
     await p.locator('#offline-status').filter({ hasText: /可離線|可用/ }).waitFor();
@@ -81,7 +90,7 @@ for (const engine of [chromium, webkit, firefox]) {
     await p.waitForURL('**/macao-2027/index.html#d4~dual');
     assert.equal(await p.locator('#d4 [data-choice="dual"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
-    await click('.travel-switch');
+    await useDock();
     await click('[data-guide="jeju-2026"]');
     await p.waitForURL('**/jeju-2026/index.html#d4~rain');
     await click('.travel-switch');
@@ -92,7 +101,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),
-      'offline integrity, custom prompt, album, dark mode, large text and two-way plan resume passed'
+      'touch dock, offline integrity, custom prompt, album, dark mode, large text and two-way plan resume passed'
     );
   } finally {
     await browser?.close();
