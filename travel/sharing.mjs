@@ -5,7 +5,7 @@ export function captureGuide() {
   const root = doc.importNode(document.documentElement, true);
   root
     .querySelectorAll(
-      'link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"],.travel-switch,#travel-picker+script,#travel-picker,.tail a[href="../index.html"]'
+      'link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"],.travel-nav,.travel-switch,#travel-picker+script,#travel-picker,.tail a[href="../index.html"]'
     )
     .forEach((n) => n.remove());
   const body = root.querySelector('body');

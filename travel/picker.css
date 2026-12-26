@@ -1,4 +1,40 @@
 @media screen {
+  .travel-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    padding-block: max(0.45rem, env(safe-area-inset-top)) 0.45rem;
+    border-bottom: 1px solid #d4fff238;
+  }
+  .travel-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42em;
+    min-height: 44px;
+    color: #f2fcf9;
+    font-size: 0.94rem;
+    font-weight: 670;
+    border-radius: 12px;
+  }
+  .travel-nav .travel-cities {
+    background: #ffda94;
+    color: #103b42;
+    padding-inline: 0.9rem;
+    font-weight: 760;
+  }
+  .travel-nav .travel-cities:hover {
+    background: #ffebc4;
+    text-decoration: none;
+  }
+  .travel-nav .travel-cities .ico:last-child {
+    width: 1em;
+  }
+  .travel-nav + .mast .intro {
+    padding-top: 0.95rem;
+  }
   .nav .more a.travel-switch {
     background: var(--sky, #e1f0ec);
     color: var(--jade, #13665e);
@@ -130,6 +166,7 @@
   }
 }
 @media print {
+  .travel-nav,
   #travel-picker,
   .travel-switch {
     display: none !important;

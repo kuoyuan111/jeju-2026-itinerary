@@ -88,10 +88,12 @@ try {
   await page.waitForURL(macao + 'index.html#home');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   assert.equal(await page.locator('[data-vault="flight"]').inputValue(), 'OLD_PRIVATE_VALUE');
-  await click('.travel-switch');
+  await click('.travel-cities');
   await click('[data-guide="jeju-2026"]');
   await page.locator('#travel-message').filter({ hasText: '還沒存好' }).waitFor();
-  await click('.travel-all');
+  assert.equal(page.url(), macao + 'index.html#home');
+  await click('#travel-picker button');
+  await click('.travel-home');
   await page.waitForURL(url + 'index.html');
   console.log(
     'No eager download. Scoped migration, old preferences, private data and uncached travel warnings passed.'
@@ -122,6 +124,12 @@ try {
   const [archive] = await Promise.all([page.waitForEvent('download'), click('[download][href$=".zip"]')]);
   assert.ok(fs.readFileSync(await archive.path()).equals(read('travel-starter.zip')));
   await button(destination).click();
+  await page.waitForURL(jeju + 'index.html#home');
+  await click('.travel-cities');
+  await click('[data-guide="macao-2027"]');
+  await page.waitForURL(macao + 'index.html#home');
+  await click('.travel-cities');
+  await click('[data-guide="jeju-2026"]');
   await page.waitForURL(jeju + 'index.html#home');
   await click('.nav a[href="#d8"]');
   await click('.travel-switch');
@@ -250,6 +258,20 @@ try {
     localStorage.getItem('macao-2027-theme-v1'),
   ]);
   assert.deepEqual(personal, ['untouched', 'dark']);
+  // A missing portal must not strand someone who still has a working guide.
+  const portalCache = names.find((k) => k.startsWith(cacheKey(url)));
+  await page.evaluate(
+    async ({ directory, key }) => {
+      await (await caches.open(key)).delete(directory);
+      await (await caches.open('other-app')).put(directory, new Response('unrelated'));
+    },
+    { directory: url, key: portalCache }
+  );
+  await click('.travel-home');
+  await page.locator('#travel-message').filter({ hasText: '旅程首頁尚未儲存' }).waitFor();
+  assert.equal(page.url(), jeju + 'index.html?again#d8');
+  await click('[data-guide="macao-2027"]');
+  await page.waitForURL(macao + 'index.html#d4~dual');
   assert.deepEqual(errors, []);
   console.log(
     'Truncated update retained the prior version. Successful upgrade replaced only its own cache. No uncaught errors.'

@@ -7,14 +7,13 @@ import { starterArchive } from '../tools/starter.mjs';
 import { journeyEngine } from './engine.mjs';
 import { routeTools } from './maps.mjs';
 import { macaoRoutes } from './macao.mjs';
-import { safe, escapeText } from './common.mjs';
+import { safe, escapeText, picker, switchLink, travelNav } from './common.mjs';
 import { validate } from './schema.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { storageNamespace, macaoLegacy } from './storage.mjs';
 import { dayDate } from './schema.mjs';
-import { picker, switchLink } from './common.mjs';
 import { build, generatePages } from './core.mjs';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
@@ -77,6 +76,7 @@ function macao(trips, trip) {
     skin: skin + '\n' + switchStyle,
     icons: symbols,
     skyline: sky,
+    travelNav,
     switch: switchLink,
     picker: picker(trips, trip.id),
   };

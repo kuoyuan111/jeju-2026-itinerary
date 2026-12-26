@@ -837,6 +837,7 @@ try {
           const localUrl=pathToFileURL(saved).href;
           await page.route(localUrl,route=>route.continue(),{times:1});
           await page.goto(localUrl);
+          assert.equal(await page.locator('.travel-nav, .travel-switch, #travel-picker').count(),0);
           assert.equal(await page.locator('#taxi-pick option').count(),18);
           await quick();
           assert.equal(await page.locator('#quick-share button').count(),2);

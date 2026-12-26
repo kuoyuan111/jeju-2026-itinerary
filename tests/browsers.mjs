@@ -53,6 +53,16 @@ for (const engine of [chromium, webkit, firefox]) {
     await click('.travel-switch');
     await click('[data-guide="macao-2027"]');
     await p.waitForURL('**/macao-2027/index.html#home');
+    await click('.travel-home');
+    await p.waitForURL(url + 'index.html');
+    await click('[data-trip="macao-2027"]');
+    await p.waitForURL('**/macao-2027/index.html#home');
+    await click('.travel-cities');
+    await click('[data-guide="jeju-2026"]');
+    await p.waitForURL('**/jeju-2026/index.html#d4~rain');
+    await click('.travel-switch');
+    await click('[data-guide="macao-2027"]');
+    await p.waitForURL('**/macao-2027/index.html#home');
     await click('.nav a[href="#d4"]');
     await click('#d4 [data-choice="dual"]');
     await p.waitForURL('**/macao-2027/index.html#d4~dual');

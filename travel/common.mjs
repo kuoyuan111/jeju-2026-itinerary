@@ -1,4 +1,5 @@
 import { creator } from './prompts.mjs';
+import { cacheKey } from './offline.mjs';
 export const escapeText = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,
@@ -20,10 +21,17 @@ export const weekday = (d) => '週' + '日一二三四五六'[new Date(d + 'T00:
 export const pad = (n) => String(n).padStart(2, '0');
 export const switchIcon =
   '<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>';
-export const switchLink = `<a class="travel-switch" aria-haspopup="dialog" href="../index.html">${switchIcon}<span>換旅程</span></a>`;
+const pickerLink = 'href="../index.html" aria-haspopup="dialog" aria-controls="travel-picker"';
+const homeIcon =
+  '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8M5 9v12h5v-7h4v7h5V9"/></svg>';
+export const travelNav = `<nav class="wrap travel-nav" aria-label="城市導覽">
+  <a class="travel-home" href="../index.html">${homeIcon}旅程首頁</a>
+  <a class="travel-cities" ${pickerLink}>${switchIcon}切換城市${icon('angle')}</a>
+</nav>`;
+export const switchLink = `<a class="travel-switch" ${pickerLink}>${switchIcon}<span>換旅程</span></a>`;
 export function picker(trips, active) {
   return `<dialog id="travel-picker" aria-labelledby="travel-label">
-  <header><h2 id="travel-label">切換旅程</h2><button type="button" aria-label="關閉旅程選單">關閉</button></header>
+  <header><h2 id="travel-label">切換城市</h2><button type="button" aria-label="關閉旅程選單">關閉</button></header>
   <div>${trips
     .map(
       (
@@ -33,25 +41,37 @@ export function picker(trips, active) {
     ${t.id === active ? '<em>目前</em>' : icon('next')}</a>`
     )
     .join('')}
-  <a class="travel-all" href="../index.html">${icon('map')} 回旅程首頁</a></div><p id="travel-message" role="status"></p></dialog>
-  <script>(()=>{const a=document.querySelector('.travel-switch'),dialog=document.getElementById('travel-picker');
-    if(dialog.showModal)a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();remember();resume();dialog.showModal()};
+  <a class="travel-all" href="../index.html">${homeIcon} 回旅程首頁</a></div><p id="travel-message" role="status"></p></dialog>
+  <script>(()=>{const dialog=document.getElementById('travel-picker');
+    ${cacheKey.toString()}
+    const modified=e=>e.ctrlKey||e.metaKey||e.shiftKey||e.altKey;
+    function openPicker(){remember();resume();dialog.showModal()}
+    if(dialog.showModal)for(const link of document.querySelectorAll('[aria-controls="travel-picker"]')){
+      link.onclick=e=>{if(modified(e))return;e.preventDefault();openPicker()};
+    }
     dialog.querySelector('button').onclick=()=>dialog.close();
     const message=document.getElementById('travel-message');
     dialog.addEventListener('close',()=>{message.textContent=''});
-    for(const link of dialog.querySelectorAll('a:not([aria-current])'))link.addEventListener('click',async e=>{
-      if(navigator.onLine||location.protocol==='file:'||!navigator.serviceWorker||!('caches' in window)||
-         e.metaKey||e.altKey||e.ctrlKey||e.shiftKey)return;
-      const url=new URL('./',link.href).href;
-      e.preventDefault();
+    async function saved(url){
       try{
         const reg=await navigator.serviceWorker.getRegistration(url);
-        if(reg?.scope===url&&reg.active&&await caches.match(url)){
-          if(dialog.open)location.assign(link.href);
-          return;
+        if(reg?.scope!==url||!reg.active)return false;
+        const scope=cacheKey(url);
+        for(const cacheName of await caches.keys()){
+          if(cacheName.startsWith(scope)&&(await caches.match(url,{cacheName}))?.ok)return true;
         }
       }catch{}
-      message.textContent='目前離線，這一頁還沒存好。請連網後從首頁下載。';
+      return false;
+    }
+    for(const link of document.querySelectorAll('.travel-home, #travel-picker a:not([aria-current])'))link.addEventListener('click',async e=>{
+      if(navigator.onLine||location.protocol==='file:'||modified(e)||!dialog.showModal)return;
+      e.preventDefault();
+      const ready=await saved(new URL('./',link.href).href);
+      if(dialog.contains(link)&&!dialog.open)return;
+      if(ready){location.assign(link.href);return}
+      if(!dialog.open)openPicker();
+      message.textContent=link.dataset.guide?'目前離線，這一頁還沒存好。請連網後從首頁下載。':'旅程首頁尚未儲存，請連網後再開啟。';
+      message.scrollIntoView({block:'nearest'});
     });
     dialog.querySelector('[aria-current]').onclick=e=>{e.preventDefault();dialog.close()};
     dialog.onclick=e=>{if(e.target===dialog)dialog.close()};

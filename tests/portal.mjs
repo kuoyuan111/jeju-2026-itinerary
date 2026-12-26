@@ -184,6 +184,31 @@ try {
   await selected('**/index.html#d8');
   await switchTo('macao-2027');
   await selected('**/macao-2027/index.html#home');
+  const cityButton = page.getByRole('link', { name: '切換城市', exact: true });
+  const cityDialog = page.getByRole('dialog', { name: '切換城市' });
+  await cityButton.press('Enter');
+  await cityDialog.waitFor();
+  assert.equal(await cityDialog.locator('[aria-current] b').innerText(), '澳門');
+  assert.match(await txt('[data-guide="jeju-2026"] .resume-hint'), /Day 8/);
+  await page.keyboard.press('Escape');
+  await cityDialog.waitFor({ state: 'hidden' });
+  assert.ok(await cityButton.evaluate((a) => document.activeElement === a));
+  await cityButton.click();
+  await click('[data-guide="macao-2027"]');
+  await cityDialog.waitFor({ state: 'hidden' });
+  await page.getByRole('link', { name: '旅程首頁', exact: true }).click();
+  await page.waitForURL(local('index.html'));
+  await click('#continue');
+  await selected('**/macao-2027/index.html#home');
+  await cityButton.click();
+  await click('[data-guide="jeju-2026"]');
+  await selected('**/jeju-2026/index.html#d8');
+  await switchTo('macao-2027');
+  await selected('**/macao-2027/index.html#home');
+  await page.emulateMedia({ media: 'print' });
+  assert.ok(await loc('.travel-nav').isHidden());
+  await page.emulateMedia({ media: 'screen' });
+  console.log('Cover links, keyboard focus, direct portal return, city resume and print passed.');
   await click('.nav a[href="#d4"]');
   await click('#d4 button[data-choice="dual"]');
   await switchTo('jeju-2026');
@@ -421,7 +446,7 @@ try {
   assert.equal(await loc('[data-booking="lodging"]').inputValue(), '');
   assert.equal(await loc('#d4 .journal textarea').inputValue(), '');
   assert.equal(await txt('#ledger'), '');
-  assert.equal(await page.locator('.travel-switch').count(), 0);
+  assert.equal(await page.locator('.travel-nav, .travel-switch, #travel-picker').count(), 0);
   assert.equal(await page.locator('#d4 .stop').count(), fixture.days[3].alternatives[0].stops.length);
   console.log('Shared text and HTML are clean. Downloaded HTML reopened the selected alternate plan.');
   console.log('Private backup, trip detection, preview, restore and retained diary passed.');
@@ -465,7 +490,10 @@ try {
   await click('#d10 .quick-open');
   assert.equal(await page.locator('#quick-days button').count(), 12);
   await click('#quick [data-close]');
-  await switchTo('demo-1');
+  await click('.nav a[href="#home"]');
+  await click('.travel-cities');
+  assert.equal(await page.locator('#travel-picker [data-guide]').count(), 3);
+  await click('[data-guide="demo-1"]');
   await selected('**/demo-1/index.html#home');
   assert.equal(await page.locator('.trip-day').count(), 1);
   assert.equal(await page.locator('.return-hotel').count(), 0);
@@ -573,6 +601,15 @@ try {
               ctx.font = cs.fontSize + ' ' + cs.fontFamily;
               if (ctx.measureText(field.placeholder).width + parseFloat(cs.paddingLeft) * 2 > field.clientWidth)
                 result.push(['placeholder', field.clientWidth]);
+            }
+            const links = document.querySelectorAll('.travel-nav a');
+            if (links.length !== 2) result.push(['city links', links.length]);
+            for (const link of links) {
+              const r = link.getBoundingClientRect();
+              const visible = r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
+              const firstRow = Math.abs(r.top - links[0].getBoundingClientRect().top) <= 1;
+              if (r.height < 44 || r.width < 44 || !visible || !firstRow)
+                result.push(['city link outside first row', link.textContent, r.toJSON()]);
             }
             const nav = document.querySelector('.dates');
             if (nav.scrollWidth > nav.clientWidth + 1) result.push(['dates', nav.scrollWidth, nav.clientWidth]);

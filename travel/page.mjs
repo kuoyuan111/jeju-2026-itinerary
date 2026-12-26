@@ -9,6 +9,7 @@ import {
   pad,
   picker,
   switchLink,
+  travelNav,
 } from './common.mjs';
 import { evidencePanel } from './evidence.mjs';
 import { dayDate } from './schema.mjs';
@@ -151,7 +152,7 @@ export function render(t, trips, parts) {
   return (
     meta(t.title + '｜家庭旅行手帳') +
     `<style>${style}</style></head><body class="guide">${symbols}
- <header class="banner"><div class="wrap mast"><div class="intro">
+ <header class="banner">${travelNav}<div class="wrap mast"><div class="intro">
   <div class="dateline">${t.code} &nbsp; / &nbsp; ${range(t)} <span class="family">家庭版</span></div>
   <h1>${e(t.title)}</h1><p>${e(t.subtitle)}</p>
   <div id="countdown"><span>旅程共</span><b>${t.count}</b>天 ${t.nights} 夜</div></div>${art}</div>
