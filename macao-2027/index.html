@@ -129,7 +129,7 @@ figure .caption{margin:.18rem 1rem .5rem}
 .day-photo img{display:block;position:absolute;width:100%;height:100%;object-fit:cover}
 .day2 .day-photo img{object-position:50% 76%}
 .day4 .day-photo img{object-position:50% 38%}
-.day-nav{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;top:var(--nav-height,62px);gap:.56rem;margin:0 0 1rem;padding:.45rem 0;background:var(--cream);z-index:4}
+.day-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:sticky;top:var(--nav-height,62px);gap:.56rem;margin:0 0 1rem;padding:.45rem 0;background:var(--cream);z-index:4}
 .day-nav button{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:46px;color:var(--deep);border:1px solid #cddfdc;border-radius:10px;background:white;font-size:.97rem;font-weight:680}
 .day-nav button[aria-current],.day-nav button:focus-visible,.day-nav button:active{background:var(--sky);border-color:var(--tone);color:#10574e;box-shadow:inset 0 -2px var(--tone)}
 :is(.schedule,.stop,.dining,.estimate,.atlas,.route-map,.day-map){scroll-margin-top:calc(var(--nav-height,100px) + 76px)}
@@ -760,6 +760,8 @@ a.loc:hover{transform:scale(1.15)}
  .actions button{padding:.28rem .42rem;font-size:.8rem;min-height:38px}
 }
 .today-banner{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;padding:.82rem 1rem;margin:0 0 .85rem;border-radius:var(--r);background:linear-gradient(120deg,#124f4e,#187363);color:#fff;box-shadow:0 6px 20px #0d3a3a26}
+@media(max-width:520px){.day-nav button{flex-direction:column;gap:.12rem;padding-inline:0;font-size:.84rem}}
+@media(max-width:360px){.big .day-nav .return-hotel{font-size:.76rem}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -1644,6 +1646,15 @@ function showTaxiCard(key){
  warn.textContent=info.note||'';
  warn.hidden=!info.note;
  if(typeof taxiDialog.showModal==='function'&&!taxiDialog.open)taxiDialog.showModal();
+}
+for(const bar of all('.day-nav')){
+ const home=doc.createElement('button');
+ home.type='button';home.className='return-hotel';
+ home.setAttribute('aria-label','回飯店，顯示威尼斯人西翼大堂司機卡');
+ home.setAttribute('aria-haspopup','dialog');
+ home.innerHTML='<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-taxi"/></svg>回飯店';
+ home.onclick=()=>showTaxiCard('hotel');
+ bar.append(home);
 }
 taxiPick.onchange=()=>showTaxiCard(taxiPick.value);
 id('taxi-hotel').onclick=()=>showTaxiCard('hotel');
@@ -2761,7 +2772,7 @@ function setupDayClock(schedule,number){
  paint();
 }
 function clearPersonalTimes(root){
- root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn').forEach(e=>e.remove());
+ root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel').forEach(e=>e.remove());
  root.querySelectorAll('.stop').forEach(e=>{e.classList.remove('is-now','is-next');e.removeAttribute('data-live')});
  root.querySelectorAll('.when[data-original]').forEach(el=>el.replaceWith(originalTimes[el.dataset.original].cloneNode(true)));
 }

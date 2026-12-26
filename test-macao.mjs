@@ -562,6 +562,20 @@ try {
   }
   await checkPostcards();
   console.log('Ten offline postcards, plan selection, zoom, and clock isolation passed');
+  async function checkV221() {
+    await page.setViewportSize({width:320,height:844});
+    await page.goto(url + '#d2~dual');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    assert.equal(await page.locator('.return-hotel').count(), 5);
+    await page.locator('#d2 .return-hotel').click();
+    assert.match(await page.locator('#taxi-main').innerText(), /威尼斯人・西翼大堂/);
+    await page.locator('#taxi-close').click();
+    assert.ok(page.url().endsWith('#d2~dual'));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    console.log('Travel day tools passed');
+  }
+
   async function checkV219() {
     // Copy fixes verified
     await page.goto(url + '#rides');
@@ -861,6 +875,7 @@ try {
   }
   offline = '';
   await checkV219();
+  await checkV221();
   await checkOfflineInstall(browser);
   console.log('Macao tools, stop search, today mode, daily expenses and private backup recovery passed');
   assert.deepEqual(errors, []);
