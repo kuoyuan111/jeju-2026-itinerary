@@ -663,6 +663,12 @@ try {
         await page.click('#quick-days button:first-child');
         assert.equal(await page.locator('#quick-booking div').textContent(),'');
       },
+      async function run15() {
+        await open();await quick();await page.focus('#quick-list li:first-child button');
+        await page.evaluate(()=>{window.__macaoTestNow='2027-01-30T12:16';document.dispatchEvent(new Event('visibilitychange'))});
+        assert.match(await page.innerText('.quick-live'),/喜蓮/);
+        assert.ok(await page.isVisible('#quick-list li:first-child button:focus'));
+      },
     ];
     for (const run of cases) {
       await run();
