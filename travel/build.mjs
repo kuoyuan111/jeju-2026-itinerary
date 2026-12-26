@@ -75,7 +75,7 @@ function macao(trips, trip) {
     references: evidencePanel(trip),
     album,
     runtime,
-    skin: skin + '\n' + switchStyle + '\n' + read('travel/companion.css'),
+    skin: skin + '\n' + switchStyle + '\n' + read('travel/companion.css') + '\n' + read('travel/phone.css'),
     icons: symbols,
     skyline: sky,
     travelNav,

@@ -1,0 +1,85 @@
+// Open published files without a network. Each scenario gets isolated storage and touch input.
+import { after, test } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { chromium } from 'playwright';
+import { verifyRelease, site } from '../travel/release.mjs';
+import { pathToFileURL } from 'node:url';
+
+verifyRelease();
+const mac = 'macao-2027', jeju = 'jeju-2026';
+const chosen = new Set(process.argv.slice(2));
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+let p;
+const one = (selector) => p.locator(selector).first();
+const tap = (selector) => one(selector).tap();
+const rect = async (selector) => {
+  const box = await one(selector).boundingBox();
+  assert.ok(box, selector + ' should be visible');
+  return box;
+};
+const css = (selector, key, pseudo = null) => one(selector).evaluate((el, [key, pseudo]) =>
+  getComputedStyle(el, pseudo).getPropertyValue(key), [key, pseudo]);
+const draw = () => p.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+async function view(width = 390, height = 844) {
+  await p.setViewportSize({ width, height });
+  await draw();
+}
+async function go(trip = mac, section = 'home') {
+  const url = pathToFileURL(path.join(site, trip, 'index.html'));
+  if (section) url.hash = section;
+  await p.goto(url.href);
+  if (trip) await one('#' + section.split('~')[0]).waitFor();
+  await draw();
+}
+async function fit() {
+  await draw();
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    p.url() + ' overflow at ' + p.viewportSize().width);
+}
+async function target(selector, min = 44) {
+  const { width, height } = await rect(selector);
+  assert.ok(width >= min - 0.1 && height >= min - 0.1, selector + ' ' + width + '×' + height);
+}
+async function shot(name, selector, top = 140) {
+  if (selector) await one(selector).evaluate((el, y) => window.scrollBy(0, el.getBoundingClientRect().top - y), top);
+  await fit();
+  if (process.env.PHONE_SHOTS)
+    await p.screenshot({ path: path.join(process.env.PHONE_SHOTS, name + '.png'), animations: 'disabled' });
+}
+function scenario(name, run) {
+  if (process.argv.length > 2 && !chosen.delete(name)) return;
+  test(name, async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'zh-TW',
+      reducedMotion: 'reduce', offline: true, timezoneId: 'Asia/Taipei',
+    });
+    const errors = [];
+    p = await context.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    p.setDefaultTimeout(9000);
+    try {
+      await run();
+      await fit();
+      assert.deepEqual(errors, []);
+    } finally { await context.close(); }
+  });
+}
+after(async () => {
+  await browser.close();
+  assert.equal(chosen.size, 0, 'Unknown scenario ' + [...chosen]);
+});
+
+scenario('reading', async () => {
+  for (const trip of [mac, jeju]) {
+    await go(trip, 'd3');
+    const head = '#d3 h2';
+    assert.match(await css(head, 'font-family'), /PingFang/);
+    assert.equal(await css(head, 'outline-style'), 'none');
+    await one('#d3 .quick-open').focus();
+    await p.keyboard.press('Tab');
+    assert.ok(await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle !== 'none'));
+    await view(320, 660);
+    await fit();
+  }
+});

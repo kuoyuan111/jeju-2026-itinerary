@@ -71,7 +71,7 @@ export function generatePages(input, dir, extras = {}) {
     '\n' +
     switchStyle +
     '\n' +
-    file('trip.css') + '\n' + file('companion.css');
+    file('trip.css') + '\n' + file('companion.css') + '\n' + file('phone.css');
   const helpers = [
     ...companions,
     cacheKey,

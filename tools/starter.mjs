@@ -68,6 +68,7 @@ export function starterFiles() {
     'offline.mjs',
     'pwa.mjs',
     'page.mjs',
+    'phone.css',
     'picker.css',
     'private.mjs',
     'prompts.mjs',

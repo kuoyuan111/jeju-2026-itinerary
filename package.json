@@ -22,6 +22,7 @@
     "preview": "npm run build && node tools/preview.mjs",
     "test:browsers": "npm run build && node tests/browsers.mjs",
     "test:offline": "npm run build && node tests/offline.mjs",
+    "test:mobile": "npm run build && node tests/mobile.mjs",
     "test:field": "npm run build && node tests/field.mjs",
     "test": "npm run check && node tests/field.mjs && node tests/portal.mjs && node tests/offline.mjs && node test-macao.mjs && node test-jeju.mjs",
     "test:portal": "npm run build && node tests/portal.mjs"

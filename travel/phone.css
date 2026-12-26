@@ -1,0 +1,25 @@
+/* The phone layer is shared by the illustrated guide and all generated trips. */
+@media screen and (max-width: 760px) {
+  :root {
+    --phone-type: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei UI",
+      "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+    --phone-gap: clamp(12px, 3.9vw, 20px);
+    --phone-edge: 18px;
+    font-family: var(--phone-type);
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--phone-type);
+    letter-spacing: 0.015em;
+    line-height: 1.38;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  h1, h2 { font-weight: 790; }
+  /* Heading focus announces navigation. Preserve rings on actual controls. */
+  .panel :is(h2,h3,h4)[tabindex="-1"]:focus-visible { outline: 0; }
+  :is(input,select,textarea):not([type="checkbox"],[type="radio"]) { font-size: max(16px, 1rem); }
+  :is(button,a,summary,input,select,textarea):focus-visible { outline: 3px solid #dc8033; outline-offset: 2px; }
+  button, a, input, textarea, select, summary { scroll-margin-block: 10px; }
+  body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+}
