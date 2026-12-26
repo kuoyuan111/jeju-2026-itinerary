@@ -237,6 +237,28 @@
       target.focus({ preventScroll: true });
       window.scrollTo(0, Math.max(0, window.scrollY + target.getBoundingClientRect().top - top - extra - 12));
     }
+    // Follow finger scrolling as well as button taps. Each plan owns its listeners.
+    const stacked = matchMedia('(max-width: 760px)');
+    let tracking = false;
+    function trackSection() {
+      if (tracking || !stacked.matches || !/^d\d+$/.test(active)) return;
+      tracking = true;
+      requestAnimationFrame(() => {
+        tracking = false;
+        if (signal.aborted || !stacked.matches) return;
+        const panel = id(active), bar = panel?.querySelector('.day-nav');
+        const map = panel?.querySelector('.places');
+        if (!bar || !map) return;
+        const atMap = map.getBoundingClientRect().top <= bar.getBoundingClientRect().bottom + 40;
+        const name = atMap ? 'places' : 'schedule';
+        for (const button of bar.querySelectorAll('[data-jump]')) {
+          if (button.dataset.jump === name) button.setAttribute('aria-current', 'location');
+          else button.removeAttribute('aria-current');
+        }
+      });
+    }
+    addEventListener('scroll', trackSection, { passive: true, signal });
+    addEventListener('resize', trackSection, { signal });
     function render() {
       const name = location.hash.slice(1).split('~')[0];
       active = panels.some((p) => p.id === name) ? name : 'home';
@@ -257,6 +279,7 @@
         menu.scrollLeft = chosen.offsetLeft - (menu.clientWidth - chosen.offsetWidth) / 2;
       if (active !== 'home') id('head-' + active)?.focus({ preventScroll: true });
       window.scrollTo(0, active === 'home' ? 0 : $('.banner').offsetHeight);
+      trackSection();
       if (after) {
         const fn = after;
         after = null;

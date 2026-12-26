@@ -357,3 +357,20 @@ scenario('chapter', async () => {
     }
   }
 });
+
+scenario('sections', async () => {
+  for (const trip of [mac, jeju]) {
+    await go(trip, 'd3');
+    const name = trip === jeju ? 'places' : 'route-map';
+    const jump = '#d3 .day-nav [data-jump=' + name + ']';
+    await tap(jump);
+    await one(jump + '[aria-current]').waitFor();
+    const section = await rect('#d3 .' + name);
+    const bar = await rect('#d3 .day-nav');
+    assert.ok(section.y >= bar.y + bar.height - 1 && section.y < 600);
+    await shot('sections-' + trip);
+    await p.evaluate(() => window.scrollTo(0, document.querySelector('.banner').offsetHeight));
+    await one('#d3 .day-nav [data-jump=schedule][aria-current]').waitFor();
+    assert.equal(await p.locator('#d3 .day-nav [aria-current]').count(), 1);
+  }
+});
