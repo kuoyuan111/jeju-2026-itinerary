@@ -374,3 +374,25 @@ scenario('sections', async () => {
     assert.equal(await p.locator('#d3 .day-nav [aria-current]').count(), 1);
   }
 });
+
+scenario('plans', async () => {
+  for (const trip of [mac, jeju]) {
+    await view(320,680);
+    await go(trip, 'd4');
+    const menu = '#d4 .plans';
+    await tap('#larger');
+    for (const index of [2,3,1]) {
+      await tap(menu + ' button:nth-child(' + index + ')');
+      const chosen = one(menu + ' button:nth-child(' + index + ')');
+      await p.waitForFunction(({ menu,index }) => document.querySelector(
+        menu + ' button:nth-child(' + index + ')').getAttribute('aria-pressed') === 'true', { menu, index });
+      assert.equal(await p.locator(menu + ' [aria-pressed=true]').count(), 1);
+      assert.equal(await chosen.evaluate((b) => getComputedStyle(b).color), 'rgb(18, 57, 65)');
+      await target(menu + ' button:nth-child(' + index + ')');
+      await fit();
+    }
+    await tap('#larger');
+    await view();
+    await shot('plans-' + trip);
+  }
+});
