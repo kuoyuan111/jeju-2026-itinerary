@@ -307,4 +307,42 @@ export function bookingFields(inputs, key, field, status, signal) {
   return () => refresh(true);
 }
 
-export const companions = [offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit, bookingFields, packingList];
+export function familyChecklist() {
+  document.getElementById('quick-kit')?.remove();
+  const kit = document.createElement('details');
+  kit.id = 'quick-kit';
+  kit.className = 'day-kit';
+  kit.hidden = true;
+  document.getElementById('quick-actions').after(kit);
+  const summary = document.createElement('summary');
+  let pairs = [];
+  function refresh() {
+    for (const [source, check] of pairs) check.checked = source.checked;
+    const done = pairs.filter(([source]) => source.checked).length;
+    summary.textContent = '出門前確認 · ' + done + ' / ' + pairs.length +
+      (pairs.length === done ? '　已備妥' : '');
+  }
+  function show(panel) {
+    const sources = [...panel.querySelectorAll('.day-kit input')].filter(
+      (input) => !input.closest('.variant[hidden]'));
+    kit.open = false;
+    kit.hidden = !sources.length;
+    kit.replaceChildren(summary);
+    pairs = sources.map((source) => {
+      const label = document.createElement('label'), check = document.createElement('input');
+      check.type = 'checkbox';
+      check.onchange = () => {
+        source.checked = check.checked;
+        source.dispatchEvent(new Event('change'));
+        refresh();
+      };
+      label.append(check, source.parentElement.textContent);
+      kit.append(label);
+      return [source, check];
+    });
+    refresh();
+  }
+  return { show, refresh };
+}
+
+export const companions = [familyChecklist, offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit, bookingFields, packingList];

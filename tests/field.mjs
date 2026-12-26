@@ -535,3 +535,25 @@ field('packing', async ({ go, p, click, loc, fill, text, download }) => {
     }
   }
 });
+
+field('quick-kit', async ({ p, go, click, loc, text, ctx }) => {
+  const tab = await ctx.newPage();
+  for (const trip of [mac, jeju]) {
+    const hash = trip === mac ? '#d3~dual' : '#d3';
+    await go(trip, hash);
+    await go(trip, hash, tab);
+    await click('#d3 .quick-open');
+    await click('#quick-kit summary');
+    if (trip === mac) assert.match(await text('#quick-kit'), /旋轉餐廳/);
+    await click('#quick-kit label');
+    assert.match(await text('#quick-kit summary'), /1 \/ /);
+    await tab.locator('#d3 .day-kit summary:visible').first().click();
+    await tab.locator('#d3 .day-kit input:visible').nth(1).check();
+    await p.locator('#quick-kit summary').filter({ hasText: '2 /' }).waitFor();
+    await click('#quick-days button:nth-child(2)');
+    assert.match(await text('#quick-kit summary'), /0 \/ /);
+    assert.ok(!await loc('#quick-kit').evaluate((n) => n.open));
+    await p.keyboard.press('Escape');
+    assert.ok(await loc('#d3 .day-kit input').isChecked());
+  }
+});

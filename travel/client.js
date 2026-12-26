@@ -373,7 +373,8 @@
         showStars();
       };
     showStars();
-    for (const kit of $$('.day-kit')) {
+    const quickKit = familyChecklist();
+    for (const kit of $$('main .day-kit')) {
       const boxes = Array.from(kit.querySelectorAll('input'));
       const update = () =>
         (kit.querySelector('[data-progress]').textContent =
@@ -384,8 +385,18 @@
         b.onchange = () => {
           put(key, b.checked);
           update();
+          quickKit.refresh();
         };
       }
+      addEventListener('storage', (event) => {
+        if (event.key !== null && !event.key.startsWith(prefix + 'check:')) return;
+        for (const b of boxes) {
+          const k = 'check:' + b.dataset.check + ':' + b.parentElement.textContent;
+          b.checked = get(k, false) === true;
+        }
+        update();
+        quickKit.refresh();
+      }, { signal });
       update();
     }
     for (const a of $$('[data-note]')) {
@@ -450,6 +461,7 @@
         if (x.s.place) li.append(button('地名', () => place(x.s.place)));
         list.append(li);
       }
+      quickKit.show(id('d' + (i + 1)));
       dailyCalendar(engine, source, selected.plan.id, i);
       refreshQuick();
       id('quick').scrollTop = 0;

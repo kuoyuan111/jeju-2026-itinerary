@@ -235,3 +235,19 @@
 }
 .personal-pack form button { color: white; background: #116957; }
 @media print { .personal-pack { display: none !important; } }
+
+#quick #quick-kit {
+  margin-block: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+#quick-kit summary { min-height: 44px; }
+#quick-kit label { overflow-wrap: anywhere; }
+body[data-family] #quick-actions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 510px) {
+  body[data-family] #quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

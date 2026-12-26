@@ -53,6 +53,7 @@ function drawQuick(){
    taxi.setAttribute('aria-label','司機卡 · '+row.name);li.append(taxi);
   }
  }
+ quickKit.show(id(quickDay));
  dailyCalendar(engine,trip,plan,Number(quickDay.slice(1))-1);
  refreshQuick();
 }

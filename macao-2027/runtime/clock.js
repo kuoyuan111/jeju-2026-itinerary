@@ -104,6 +104,7 @@ for(const [day,date] of Object.entries(dayDates)){
 }
 const dayKitKey=(bucket??"")+'macao-2027-kit-v1-'+(own?'family':'travel');
 const dayKits=[];
+const quickKit=familyChecklist();
 function readKit(){
  try{
   const saved=JSON.parse(localStorage.getItem(dayKitKey));
@@ -118,6 +119,7 @@ function refreshKits(){
   const done=boxes.filter(box=>box.checked).length;
   heading.textContent='出門前確認 · '+done+' / '+boxes.length+(done===boxes.length?'　已備妥':'');
  }
+ quickKit.refresh();
 }
 function makeKit(day,schedule){
  const details=doc.createElement('details'),heading=doc.createElement('summary');
