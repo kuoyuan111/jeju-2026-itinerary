@@ -62,3 +62,18 @@ test('Rollback restores the raw values for a quota failure', () => {
   assert.throws(() => api.restore(payload), /quota/);
   assert.deepEqual(entries, before);
 });
+
+test('old backups preserve personal packing, new ones reject malformed or repeated entries', () => {
+  const { api, entries } = create();
+  const backup = api.snapshot(false);
+  delete backup.values.packing;
+  const before = JSON.stringify([{ text: '轉接頭', done: false }]);
+  entries.set(prefix + 'packing', before);
+  api.restore(backup);
+  assert.equal(entries.get(prefix + 'packing'), before);
+  const current = api.snapshot(true);
+  assert.equal(current.values.packing.length, 1);
+  current.values.packing.push({ text: '轉接頭', done: true });
+  assert.throws(() => api.restore(current));
+  assert.equal(entries.get(prefix + 'packing'), before);
+});

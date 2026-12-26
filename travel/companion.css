@@ -186,3 +186,52 @@
   text-decoration: underline;
   min-height: 44px;
 }
+
+.personal-pack summary {
+  min-height: 44px;
+  font-weight: 750;
+}
+.personal-pack :is(form, li, label) {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  min-width: 0;
+}
+.personal-pack :is(form, li) {
+  justify-content: space-between;
+  margin-top: 0.55rem;
+}
+.personal-pack p { font-size: 0.88rem; }
+.personal-pack form input {
+  font: inherit;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 0.5rem;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.personal-pack ul { list-style: none; padding: 0; }
+.personal-pack label {
+  flex: 1;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.personal-pack li { border-top: 1px solid var(--line); }
+.personal-pack label:has(:checked) { color: var(--soft); text-decoration: line-through; }
+.personal-pack label input { flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--tone); }
+.personal-pack button {
+  flex: none;
+  color: var(--jade);
+  background: var(--wash);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 0.48rem 0.7rem;
+  font-weight: 700;
+}
+.personal-pack form button { color: white; background: #116957; }
+@media print { .personal-pack { display: none !important; } }

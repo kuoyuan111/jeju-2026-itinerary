@@ -504,3 +504,34 @@ field('search-card', async ({ go, p, fill, loc, text, click }) => {
   await loc('#stop-results [aria-label*="地名卡"]').click();
   assert.match(await text('#taxi-main'), /우도/);
 });
+
+field('packing', async ({ go, p, click, loc, fill, text, download }) => {
+  for (const trip of [mac, jeju]) {
+    await go(trip, '#prep');
+    await click('.personal-pack summary');
+    assert.equal(await p.locator('.personal-pack li').count(), 0);
+    const item = trip + ' <插頭>';
+    await fill('.personal-pack form input', item);
+    await p.keyboard.press('Enter');
+    await click('.personal-pack label');
+    await fill('.personal-pack form input', item);
+    await click('.personal-pack form button');
+    assert.match(await text('.personal-pack [role=status]'), /尚未加入/);
+    await click('.personal-pack li button');
+    await click('.personal-pack ul + button');
+    assert.match(await text('.personal-pack summary'), /1 \/ 1/);
+    if (trip === jeju) await click('#bookings summary');
+    p.once('dialog', (d) => d.accept());
+    const backup = JSON.parse(Buffer.from(await download(trip === mac ? '#vault-download' : '[data-backup=file]'), 'base64'));
+    assert.deepEqual((backup.values || backup).packing, [{ text: item, done: true }]);
+    await p.reload();
+    assert.ok(await loc('.personal-pack li input').isChecked());
+    await p.emulateMedia({ media: 'print' });
+    assert.ok(await loc('.personal-pack').isHidden());
+    await p.emulateMedia({ media: 'screen' });
+    if (trip === jeju) {
+      await click('#guide-share-open');
+      assert.ok(!(await download('#share-file')).includes('插頭'));
+    }
+  }
+});

@@ -1,5 +1,7 @@
 // Private local-only booking vault (#prep) + UTF-8 Base64 transfer backup
 const vaultKey=(bucket??"")+'macao-2027-vault-v1', vaultInputs=all('[data-vault]'), vaultStatus=id('vault-status');
+const packingKey=(bucket??'')+'macao-2027-packing-'+(own?'family':'travel');
+const packing=packingList(engine,packingKey,id('vault-box'));
 const loadVault=bookingFields(vaultInputs,vaultKey,'vault',vaultStatus);
 function readVault(){
  const out={};
@@ -24,7 +26,7 @@ id('backup-diary').closest('label').after(clockLabel);
 function backupCode(){
  const clocks=includeClock.checked?Object.fromEntries([...clockBackups].map(([k,c])=>[k,c.snapshot()])):undefined;
  const notes=id('backup-diary').checked?Object.fromEntries([...journals].map(([day,{input}])=>[day,input.value])):undefined;
- return encodeB64({v:2,tripId:trip.id,vault:readVault(),cash:cashData,rates:currentRates,checks:checklist.map(x=>x.checked),kit:[...packed],stars:[...favorites],notes,clocks});
+ return encodeB64({v:2,tripId:trip.id,vault:readVault(),cash:cashData,rates:currentRates,checks:checklist.map(x=>x.checked),kit:[...packed],stars:[...favorites],notes,clocks,packing:packing.snapshot()});
 }
 function resolveBookings(){
  if(!vaultInputs.some(el=>el.hasAttribute('data-conflict')))return true;
@@ -59,6 +61,8 @@ function parseBackup(code){
  const kit=v===2?data.kit:undefined,notes=v===2?data.notes:undefined;
  const stars=v===2?data.stars:undefined;
  const clocks=v===2?data.clocks:undefined;
+ const personalPack=v===2?data.packing:undefined;
+ if(personalPack!==undefined&&!engine.validPacking(personalPack))throw Error('Invalid packing list');
  if(clocks!==undefined){
   if(data.tripId!==trip.id||!clocks||typeof clocks!=='object'||Array.isArray(clocks)||
      Object.keys(clocks).length!==clockBackups.size)throw Error('Clock set mismatch');
@@ -86,12 +90,13 @@ function parseBackup(code){
  }
  if(cash.limits!==undefined&&!validLimits(cash.limits))throw Error('Invalid daily limit');
  const items=cash.items.map(({day,item,amt,pay},i)=>({id:String(i),day,item,amt,pay}));
- return {vault,kit,notes,stars,clocks,cash:{start:cash.start,items,limits:cash.limits??cashData.limits??{}},rates:{mopTwd:rates.mopTwd,hkdMop:rates.hkdMop},
+ return {vault,kit,notes,stars,clocks,personalPack,cash:{start:cash.start,items,limits:cash.limits??cashData.limits??{}},rates:{mopTwd:rates.mopTwd,hkdMop:rates.hkdMop},
   checks:checklist.map((box,i)=>checks[i]??box.checked)};
 }
 // Snapshot first. A quota failure must not be reported as a successful restore.
 function persistBackup(data){
  const entries=[[vaultKey,data.vault],[cashKey,data.cash],[rateKey,data.rates],[storeKey,data.checks]];
+ if(data.personalPack)entries.push([packingKey,data.personalPack]);
  if(data.clocks)for(const [k,c] of clockBackups)entries.push([c.storageKey,data.clocks[k]]);
  if(data.stars)entries.push([favoritesKey,data.stars]);
  if(data.kit)entries.push([dayKitKey,data.kit]);
@@ -124,12 +129,14 @@ id('vault-import-apply').onclick=async()=>{
   ' 筆、每日預算、清單勾選 '+data.checks.filter(Boolean).length+' 項及匯率。'+
   (data.stars?'將取代收藏 '+data.stars.length+' 筆。':'保留本機收藏。')+
   (data.kit?'將取代每日出門清單。':'保留每日出門清單。')+
+  (data.personalPack?'將取代個人打包清單 '+data.personalPack.length+' 項。':'保留個人打包清單。')+
   (data.notes?'將取代五天日記，含空白日。':'保留本機日記。')+
   (data.clocks?'將取代各方案的實際到離時間，含空白紀錄。':'保留本機校時。');
  if(!confirm(summary+'\n將取代目前的備忘、帳本、清單與匯率，確定匯入？'))return;
  try{persistBackup(data)}catch{
   vaultStatus.textContent='儲存失敗，請保留原備份並檢查瀏覽器儲存空間。';return;
  }
+ if(data.personalPack)packing.load();
  loadVault();loadRates();syncCalc(calcSource);refreshTrip(false);
  deleted=null;loadCash();cashFilter.value='';receiptSearch.reset();resetExpense();renderCash();
  id('cash-error').textContent='';

@@ -54,6 +54,7 @@ export function starterFiles() {
     'common.mjs',
     'companion.mjs',
     'companion.css',
+    'packing.mjs',
     'conditions.mjs',
     'core.mjs',
     'downloads.mjs',

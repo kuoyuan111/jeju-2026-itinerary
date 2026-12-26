@@ -304,6 +304,12 @@ export function journeyEngine() {
     }
     return '\ufeff' + rows.map((row) => row.map(cell).join(',')).join('\r\n');
   }
+  function validPacking(items) {
+    return Array.isArray(items) && items.length <= 500 &&
+      items.every((x) => x && Object.keys(x).length === 2 &&
+        typeof x.text === 'string' && x.text.length <= 80 && x.text.trim() &&
+        typeof x.done === 'boolean') && new Set(items.map((x) => x.text)).size === items.length;
+  }
   function validExpense(x, days) {
     return (
       !!x &&
@@ -404,6 +410,7 @@ export function journeyEngine() {
     csv,
     splitCost,
     validExpense,
+    validPacking,
     estimate,
     sumRanges,
     activeStop,

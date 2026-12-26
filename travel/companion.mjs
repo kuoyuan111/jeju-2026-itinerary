@@ -1,3 +1,5 @@
+import { packingList } from './packing.mjs';
+
 // Shared browser controls. Include only the functions themselves in each standalone guide.
 export function offerPlans(trip, engine, current, query, hasResults, details) {
   const count = document.getElementById('stop-count');
@@ -305,4 +307,4 @@ export function bookingFields(inputs, key, field, status, signal) {
   return () => refresh(true);
 }
 
-export const companions = [offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit, bookingFields];
+export const companions = [offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit, bookingFields, packingList];

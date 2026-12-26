@@ -30,6 +30,7 @@ export function personalData(trip, engine, prefix, storage) {
       xs.length <= 20000 &&
       xs.every((x) => exact(x, ['item', 'amount', 'day', 'pay']) && engine.validExpense(x, trip.days))
   );
+  add('packing', [], engine.validPacking);
   add('stars', [], (xs) => unique(xs, stars));
   add('rate', String(trip.referenceRate || ''), amount);
   if (trip.secondaryCurrency) add('secondary-rate', String(trip.secondaryRate || ''), amount);
@@ -64,7 +65,7 @@ export function personalData(trip, engine, prefix, storage) {
       data.tripId !== trip.id ||
       data.start !== trip.start ||
       !bool(data.diary) ||
-      !exact(data.values, allowed(data.diary))
+      !exact(data.values, allowed(data.diary).filter((k) => k !== 'packing' || Object.hasOwn(data.values ?? {}, k)))
     )
       throw Error('備份的旅程、日期或格式不符');
     for (const [k, val] of Object.entries(data.values)) {
@@ -124,6 +125,7 @@ export function attachPersonalData({ t, engine, get, put, prefix, saveFile, copy
     status = id('backup-message'),
     file = id('backup-file'),
     text = id('backup-code');
+  packingList(engine, prefix + 'packing', box, signal);
   const inputs = Array.from(box.querySelectorAll('[data-booking]'));
   bookingFields(inputs, prefix + 'bookings', 'booking', status, signal);
   // Do not pay the cost of checking every alternative until the backup feature is used.
@@ -171,6 +173,7 @@ export function attachPersonalData({ t, engine, get, put, prefix, saveFile, copy
       ' 筆、收藏 ' +
       v.stars.length +
       ' 筆、匯率、預算、勾選、提醒與實際時間。' +
+      (v.packing ? '將取代打包清單 ' + v.packing.length + ' 項。' : '保留打包清單。') +
       (data.diary ? '將覆蓋日記。' : '保留目前日記。');
     if (!confirm(message + '\n確定匯入並重新開啟行程？')) return;
     try {
