@@ -270,3 +270,37 @@ field('day-calendar', async ({ go, p, click, download }) => {
   assert.doesNotMatch(await ics(), /貝果|LJ763/);
   assert.equal(await p.locator('#daily-calendar').count(), 1);
 });
+
+field('cash-tabs', async ({ go, p, ctx, loc, fill, click, text }) => {
+  const second = await ctx.newPage();
+  await go(mac, '#rides');
+  await go(mac, '#rides', second);
+  async function receipt(page, name, value) {
+    await page.fill('#cash-form [name=item]', name);
+    await page.fill('#cash-form [name=amt]', value);
+    await page.click('#cash-form [type=submit]');
+  }
+  await receipt(p, '午餐', '130');
+  await second.locator('.cash-name').filter({ hasText: '午餐' }).waitFor();
+  await second.click('.cash-name');
+  await second.fill('#cash-form [name=amt]', '99');
+  await receipt(p, '車資', '12');
+  await second.locator('.cash-name').filter({ hasText: '車資' }).waitFor();
+  assert.equal(await second.inputValue('#cash-form [name=amt]'), '99');
+  await p.locator('.cash-name').last().click();
+  await fill('#cash-form [name=amt]', '120');
+  await click('#cash-form [type=submit]');
+  await second.locator('#cash-form [type=submit]:disabled').waitFor();
+  assert.match(await second.innerText('#cash-error'), /核對草稿/);
+  assert.equal(await second.inputValue('#cash-form [name=amt]'), '99');
+  await second.click('#cash-cancel');
+  await receipt(second, '早餐', '13');
+  await p.locator('#cash-total').filter({ hasText: 'MOP 145' }).waitFor();
+  await click('.cash-del');
+  await second.locator('#cash-total').filter({ hasText: 'MOP 132' }).waitFor();
+  await second.fill('#cash-start', '800');
+  await loc('#cash-undo').waitFor({ state: 'hidden' });
+  assert.match(await text('#cash-summary'), /MOP 668/);
+  await p.reload();
+  assert.equal(await p.locator('.cash-name').count(), 2);
+});

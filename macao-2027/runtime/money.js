@@ -50,6 +50,7 @@ let cashData={start:1500,items:[]},editingExpense=null;
 let deleted=null;
 const undoCash=id('cash-undo');
 function deleteExpenses(items){
+ if(!syncLedger())return;
  const last=cashData.items.indexOf(items[items.length-1]);
  deleted={items,following:cashData.items[last+1]};
  if(items.includes(editingExpense))resetExpense();
@@ -59,7 +60,7 @@ function deleteExpenses(items){
  undoCash.focus({preventScroll:true});
 }
 undoCash.onclick=()=>{
- if(!deleted)return;
+ if(!deleted||!syncLedger())return;
  const {items,following}=deleted;
  const index=cashData.items.indexOf(following);
  cashData.items.splice(index<0?cashData.items.length:index,0,...items);
@@ -74,6 +75,8 @@ const validExpense=it=>it&&typeof it.item==='string'&&it.item.trim()&&
  typeof it.day==='string'&&/^D[1-5]$/.test(it.day)&&['cash','card'].includes(it.pay)&&validAmount(it.amt)&&it.amt>0;
 function resetExpense(){
  editingExpense=null;
+ if(cashSubmit.disabled)id('cash-error').textContent='';
+ cashSubmit.disabled=false;
  cashSubmit.textContent='記一筆';cashCancel.hidden=true;
  fields.namedItem('item').value='';fields.amt.value='';
  fields.day.value=cashFilter.value||cashDay();
@@ -83,18 +86,48 @@ cashFilter.onchange=()=>{
  if(!editingExpense)fields.day.value=cashFilter.value||cashDay();
  renderCash();
 };
+let cashVersion=null,cashTemporary=false;
 function loadCash(){
  try{
-  const c=JSON.parse(localStorage.getItem(cashKey)||'null');
-  if(c&&Array.isArray(c.items))cashData={start:validAmount(c.start)?c.start:1500,items:c.items.filter(validExpense)};
- }catch(e){}
+  cashVersion=localStorage.getItem(cashKey);
+  const c=JSON.parse(cashVersion||'null');
+  cashData={start:validAmount(c?.start)?c.start:1500,items:Array.isArray(c?.items)?c.items.filter(validExpense):[]};
+  cashTemporary=false;
+ }catch{cashTemporary=true}
  cashStart.value=cashData.start;
 }
+function syncLedger(){
+ try{
+  if(localStorage.getItem(cashKey)===cashVersion)return true;
+ }catch{return true}
+ if(cashTemporary){
+  id('cash-error').textContent='這裡有尚未儲存的花費，另一分頁也有變更。請先匯出明細，重新整理後再核對。';
+  return false;
+ }
+ loadCash();deleted=null;
+ if(editingExpense){
+  const updated=cashData.items.find(it=>it.id&&it.id===editingExpense.id);
+  if(updated&&JSON.stringify(updated)===JSON.stringify(editingExpense))editingExpense=updated;
+  else{
+   cashSubmit.disabled=true;
+   id('cash-error').textContent='另一分頁已修改或刪除這一筆，暫停送出。請核對草稿後取消修改，再重新選取。';
+  }
+ }
+ renderCash();
+ notify('已讀取另一分頁的最新帳目，請核對。');
+ return false;
+}
+window.addEventListener('storage',event=>{
+ if(event.key===cashKey||event.key===null)syncLedger();
+});
+window.addEventListener('pageshow',syncLedger);
 function saveCash(){
  try{
-  localStorage.setItem(cashKey,JSON.stringify(cashData));
-  id('cash-error').textContent='';
- }catch(e){id('cash-error').textContent='無法儲存，這次修改只在本頁有效。請先備份。'}
+  const text=JSON.stringify(cashData);
+  localStorage.setItem(cashKey,text);
+  cashVersion=text;cashTemporary=false;
+  if(!cashSubmit.disabled)id('cash-error').textContent='';
+ }catch(e){cashTemporary=true;id('cash-error').textContent='無法儲存，這次修改只在本頁有效。請先備份。'}
 }
 function renderCash(){
  const mopTwd=Math.max(0.1,Number(rateMopTwd.value)||trip.referenceRate);
@@ -147,6 +180,7 @@ function renderCash(){
   tag.textContent=it.day+' · '+(it.pay==='card'?'刷卡':'現金');
   const name=doc.createElement('button');name.type='button';name.className='cash-name';name.textContent=it.item+' · 修改';
   name.onclick=()=>{
+   if(cashSubmit.disabled)return notify('請先核對草稿並取消修改。');
    editingExpense=it;cashSubmit.textContent='儲存修改';cashCancel.hidden=false;
    for(const key of ['day','item','amt','pay'])fields.namedItem(key).value=it[key];
    fields.namedItem('item').focus();
@@ -165,12 +199,13 @@ function renderCash(){
 }
 loadCash();resetExpense();renderCash();
 cashStart.oninput=()=>{
- if(!cashStart.validity.valid||cashStart.value==='')return;
+ if(!syncLedger()||!cashStart.validity.valid||cashStart.value==='')return;
  cashData.start=Number(cashStart.value);saveCash();renderCash();
 };
 cashStart.onblur=()=>{cashStart.value=cashData.start};
 cashForm.onsubmit=e=>{
  e.preventDefault();
+ if(!syncLedger()||cashSubmit.disabled)return;
  const fd=new FormData(cashForm);
  const entry={day:fd.get('day'),item:fd.get('item').trim(),amt:Number(fd.get('amt')),pay:fd.get('pay')};
  if(!validExpense(entry)){notify('請確認項目和金額');return}
