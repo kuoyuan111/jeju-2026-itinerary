@@ -614,3 +614,32 @@ scenario('picture-viewer', async () => {
     assert.equal(await p.locator('dialog[open]').count(), 0);
   }
 });
+
+scenario('contrast', async () => {
+  await p.emulateMedia({ colorScheme: 'dark' });
+  await go(mac, 'd3');
+  const checkContrast = async (selector, pseudo = null) => {
+    const ratio = await one(selector).evaluate((el, pseudo) => {
+      const lum = color => color.match(/\d+/g).slice(0, 3).reduce((sum, v, i) => {
+        const x = v / 255;
+        return sum + [0.2126,0.7152,0.0722][i] * (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+      }, 0);
+      const a = lum(getComputedStyle(el, pseudo).color) + 0.05;
+      const b = lum(getComputedStyle(el).backgroundColor) + 0.05;
+      return Math.max(a / b, b / a);
+    }, pseudo);
+    assert.ok(ratio >= 4.5, selector + ' contrast ' + ratio);
+  };
+  for (const theme of [null, 'light', 'dark']) {
+    await p.evaluate(value => {
+      if (value) document.documentElement.dataset.theme = value;
+      else document.documentElement.removeAttribute('data-theme');
+    }, theme);
+    await checkContrast('.turn .jump:first-child');
+    await checkContrast('.schedule .stop.rest .num');
+    await checkContrast('.schedule .stop.show .num');
+    await checkContrast('.meal-options:not(.breakfast,.dinner) .meal-label');
+    await checkContrast('.personal-pack form input', '::placeholder');
+  }
+  await shot('macao-night', '#d3 .stop.show', 215);
+});

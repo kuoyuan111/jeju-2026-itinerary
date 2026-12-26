@@ -942,6 +942,7 @@ footer.wrap {
     align-self: end; align-items: baseline;
     z-index: 1; padding: 4.25rem 1.05rem 0.8rem;
     color: white; text-shadow: 0 1px 4px #021d29a3;
+    background: linear-gradient(transparent, #001e2c66 4.25rem, #001e2c75);
   }
   .line h3 { font-size: 1.76rem; line-height: 1.28; overflow-wrap: anywhere; }
   .line b { font-size: 0.97rem; color: #fff6e1; }

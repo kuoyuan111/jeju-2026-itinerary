@@ -387,6 +387,8 @@
     font-weight: 790; border: 1.5px solid var(--tone); color: var(--tone);
     background: var(--paper); box-shadow: 0 0 0 4px var(--cream);
   }
+  .schedule .stop.rest { --tone: var(--rest-tone); }
+  .schedule .stop.show { --tone: var(--show-tone); }
   .schedule .stop:is(.rest,.show) .num { color: var(--tone); }
   .schedule .stop:is([data-live],[data-finished]) .num {
     color: white; background: #116557; border-color: #116557;
@@ -667,4 +669,19 @@
   #guide-album #album-variant { flex-grow: 1.26; }
   #guide-album :is(#album-zoom,#album-save) { flex: 1; border-radius: 13px; }
   #guide-album #album-status { line-height: 1.45; padding-bottom: max(0.58rem,env(safe-area-inset-bottom)); }
+}
+
+/* Respect both system appearance and a traveller’s explicit theme choice */
+@media screen and (max-width: 760px) {
+  :root { --rest-tone: #306c5f; --show-tone: #ad3e25; --phone-fare: #984a0b; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) { --rest-tone: #91dfca; --show-tone: #ffc1a8; --phone-fare: #ffbd83; }
+  }
+  :root[data-theme=dark] { --rest-tone: #91dfca; --show-tone: #ffc1a8; --phone-fare: #ffbd83; }
+  .panel .turn a.jump:first-child { background: var(--wash); color: var(--jade); }
+  .panel .meal-options:not(.breakfast,.dinner) .meal-label { background: var(--wash); color: var(--jade); }
+  .panel .fare { color: var(--phone-fare); }
+  :is(.panel,dialog:not(#taxiCard)) :is(input,textarea)::placeholder {
+    color: var(--soft); opacity: 1;
+  }
 }
