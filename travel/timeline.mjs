@@ -6,9 +6,11 @@ export function attachTimeline({ t, days, allStops, engine, get, put, signal, pr
   dialog.innerHTML = `<form>
     <header><h2 id="time-title">記錄時間</h2><button type="button" data-cancel>關閉</button></header>
     <p class="time-plan"></p>
-    <label>實際開始 <input type="time" name="start"></label>
+    <div class="time-entry"><label>實際開始 <input type="time" name="start"></label>
+      <button type="button" data-now="start" aria-label="填入目前開始時間">現在</button></div>
     <label><input type="checkbox" name="startNext"> 次日開始</label>
-    <label>實際結束 <input type="time" name="end"></label>
+    <div class="time-entry"><label>實際結束 <input type="time" name="end"></label>
+      <button type="button" data-now="end" aria-label="填入目前結束時間">現在</button></div>
     <label><input type="checkbox" name="endNext"> 次日結束</label>
     <p class="time-error" role="alert"></p>
     <div><button type="button" data-reset>清除此站</button><button type="submit">套用時間</button></div>
@@ -32,14 +34,31 @@ export function attachTimeline({ t, days, allStops, engine, get, put, signal, pr
       document.dispatchEvent(new Event('guide-clock'));
     }
     dialog.querySelector('h2').textContent = s.name;
+    const original = display(rule.from + rule.startOffset);
     dialog.querySelector('.time-plan').textContent = s.flight
-      ? '起飛與抵達各填當地時間。'
-      : '請填' + (s.timeLabel || t.localTime) + '，可只記一個時間。';
+      ? '原訂 ' + s.flight.from + ' ' + original + ' → ' + s.flight.to + ' ' +
+        display(rule.to + rule.endOffset) + '。起降各填當地時間。'
+      : '原訂 ' + original + (s.end ? '–' + display(rule.to + rule.endOffset) : '') +
+        '（' + (s.timeLabel || t.localTime) + '），可只記一個時間。';
     error.textContent = '';
     for (const [key, k, shift] of [
       ['start', rule.inKey, rule.startOffset],
       ['end', rule.outKey, rule.endOffset],
     ]) {
+      form.querySelector('[data-now="' + key + '"]').onclick = () => {
+        // The two ends of a flight can use different local dates and time zones.
+        const at = Date.now();
+        const local = engine.localTime(s.zone || t.zone, at);
+        const wall = s.flight
+          ? Math.floor((at - rule.origin) / 60000) + shift
+          : (Date.parse(local.iso) - Date.parse(item.d.date)) / 60000 + local.h * 60 + local.min;
+        field(key).value = engine.clockText(wall);
+        field(key + 'Next').checked = wall >= 0 && wall < 2880
+          ? wall >= 1440
+          : key === 'end' && rule.to + shift >= 1440;
+        error.textContent = wall < 0 || wall >= 2880 ? '現在不在這天的行程內，請核對日期再套用。' : '';
+        field(key).focus();
+      };
       const stored = block.actual[k];
       const value = stored == null ? null : stored + shift;
       field(key).value = value == null ? '' : engine.clockText(value);

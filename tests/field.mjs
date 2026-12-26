@@ -198,3 +198,27 @@ field('clock-backup', async ({ p, go, click, loc, fill, download, text }) => {
   await p.reload();
   assert.equal(await loc('#d3 input[id^="departure-"]:visible').inputValue(), '10:48');
 });
+
+field('now', async ({ go, p, click, text, loc, fill }) => {
+  await p.clock.setFixedTime(new Date('2026-07-11T16:02:00Z'));
+  await p.setViewportSize({ width: 320, height: 560 });
+  await go(jeju, '#d8');
+  await click('#larger');
+  await p.locator('#d8 .guide-edit').last().click();
+  assert.match(await text('.time-plan'), /濟州 22:15.*桃園 次日 00:15/);
+  await click('[data-now=start]');
+  assert.equal(await loc('.guide-time [name=start]').inputValue(), '01:02');
+  assert.ok(await loc('[name=startNext]').isChecked());
+  await fill('.guide-time [name=start]', '22:39');
+  await loc('[name=startNext]').uncheck();
+  await click('[data-now=end]');
+  assert.equal(await loc('.guide-time [name=end]').inputValue(), '00:02');
+  assert.ok(await loc('[name=endNext]').isChecked());
+  assert.ok(await loc('.guide-time').evaluate((d) => d.scrollWidth <= d.clientWidth));
+  await click('.guide-time [type=submit]');
+  assert.match(await p.locator('#d8 .guide-report').last().innerText(), /22:39.*次日 00:02/);
+  await go(jeju, '#d1');
+  await click('#d1 .guide-edit');
+  await click('[data-now=start]');
+  assert.match(await text('.time-error'), /核對日期/);
+});

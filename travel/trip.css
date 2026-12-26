@@ -1041,3 +1041,15 @@
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
+
+.guide-time form .time-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.guide-time .time-entry label {
+  min-width: 0;
+  gap: 0.2rem 0.5rem;
+}
+.guide-time .time-entry button {
+  padding-inline: 0.65rem;
+}
