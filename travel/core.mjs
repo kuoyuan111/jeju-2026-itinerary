@@ -39,7 +39,7 @@ export function generatePages(input,dir,extras={}){
   });
   const trips=[...legacy,...incoming.map(t=>({id:t.id,destination:t.destination,code:t.code,count:t.count,nights:t.nights,start:t.start,end:t.end,intro:t.intro,travelMode:t.travelMode,plans:t.plans,art:t.art,coverURL:dataURL(t,t.cover)}))];
   if(!trips.length)throw Error('請在 trips 中至少放一份旅程 JSON');
-  const pages=new Map([['index.html',landing(trips,symbols,file('home.css'),sky)]]);
+  const pages=new Map([['index.html',landing(trips,symbols,file('home.css'),sky,extras.starter)]]);
   if(extras.decorate)extras.decorate(trips,pages);
   const style=skin.replaceAll('content:"MOP"','content:""').replaceAll('content:"約 NT$"','content:""')+'\n'+switchStyle+'\n'+file('trip.css');
   const helpers=[storageNamespace,attachTimeline,attachLedger,setupAlbum,routeTools,attachMaps,forecastTools,showForecast,attachTimer,personalData,attachPersonalData,captureGuide,shareOptions];
@@ -56,12 +56,15 @@ export function generatePages(input,dir,extras={}){
   }
   return trips.map(t=>({trip:t.id,days:t.count}));
 }
-export function build(generate){
-  const folder=path.join(lab,'trips');
-  const input=fs.readdirSync(folder).filter(n=>n.endsWith('.json')).sort().map(name=>{
+export function readTrips(folder=path.join(lab,'trips')){
+  return fs.readdirSync(folder).filter(n=>n.endsWith('.json')).sort().map(name=>{
     if(!fs.lstatSync(path.join(folder,name)).isFile())throw Error('旅程檔案格式錯誤 '+name);
     const t=JSON.parse(read(path.join(folder,name)));if(name!==t.id+'.json')throw Error(name+' 名稱需要和 id 一致');return t;
   });
+}
+
+export function build(generate){
+  const input=readTrips();
   const dest=path.join(lab,'dist');
   fs.mkdirSync(dest,{recursive:true});
   fs.writeFileSync(path.join(dest,'.gitignore'),'*\n');

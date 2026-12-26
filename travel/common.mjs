@@ -1,3 +1,4 @@
+import {creator} from './prompts.mjs';
 export const escapeText=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const safe=v=>JSON.stringify(v).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
 export const icon=id=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -43,7 +44,7 @@ export function picker(trips,active){
     addEventListener('pagehide',remember);addEventListener('hashchange',remember);addEventListener('pageshow',remember);remember();
   })();</script>`;
 }
-export function landing(trips,symbols,css,skyline){
+export function landing(trips,symbols,css,skyline,starter=false){
   const e=escapeText;
   return meta('旅程首頁｜家庭旅行手帳')+`<style>${css}</style></head><body>${symbols}
     <header class="banner"><div class="wrap mast">
@@ -60,6 +61,7 @@ export function landing(trips,symbols,css,skyline){
        <div class="stub"><span>${icon(i?'map':'bag')} ${e(t.travelMode)}</span><strong>開啟行程 ${icon('next')}</strong></div>
     </a>`).join('')}</div>
     <a class="continue" hidden id="continue"></a>
+    ${creator(e,icon,starter)}
     </main>
     <footer class="wrap">家庭自用 · 行程內點「換旅程」可隨時切換</footer>
     <script>

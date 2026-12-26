@@ -1,5 +1,6 @@
 import {captureGuide} from './sharing.mjs';
 import {forecastTools,showForecast} from './conditions.mjs';
+import {starterArchive} from '../tools/starter.mjs';
 import {journeyEngine} from './engine.mjs';
 import {routeTools} from './maps.mjs';
 import {macaoRoutes} from './macao.mjs';
@@ -41,6 +42,7 @@ function macao(trips,trip){
 }
 function decorate(trips,pages,trip){
   pages.set('macao-2027/index.html',macao(trips,trip));
+  pages.set('travel-starter.zip',starterArchive());
   const legacy='jeju-2026-original/index.html';
   const editor=fs.readFileSync(path.join(root,legacy),'utf8');
   for(const file of [legacy,'jeju-data.js','itinerary-data.json','jeju-2026-itinerary.png',
@@ -55,9 +57,9 @@ function decorate(trips,pages,trip){
     pages.set('macao-2027/'+asset,content);
   }
 }
-export function generate(input,dir){
+export function generate(input,dir,options={}){
   const data=validate(input.find(t=>t.id==='macao-2027')||JSON.parse(read('trips/macao-2027.json')));
   const mac={...data,count:data.days.length,end:dayDate(data,data.days.length-1),coverURL:image(data.cover)};
-  return generatePages(input.filter(t=>t.id!==mac.id),dir,{legacy:[mac],decorate:(trips,pages)=>decorate(trips,pages,data),symbols,skin,sky,assetRoot:t=>t.id==='jeju-2026'?path.join(root,'assets'):null});
+  return generatePages(input.filter(t=>t.id!==mac.id),dir,{starter:true,legacy:[mac],decorate:(trips,pages)=>decorate(trips,pages,data),symbols,skin,sky,assetRoot:t=>t.id==='jeju-2026'?path.join(root,'assets'):options.assetRoot?.(t)});
 }
 if(process.argv[1]===fileURLToPath(import.meta.url))build(generate);

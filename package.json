@@ -6,6 +6,9 @@
   "type": "module",
   "scripts": {
     "build": "node travel/build.mjs",
+    "trip:new": "node tools/trip.mjs new",
+    "trip:preview": "node tools/trip.mjs preview",
+    "trip:add": "node tools/trip.mjs add",
     "test:model": "node --test tests/*.test.mjs",
     "validate": "node validate-assets.mjs",
     "test:jeju": "node test-jeju.mjs",
