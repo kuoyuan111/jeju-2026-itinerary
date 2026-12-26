@@ -1,25 +1,11 @@
 // Private local-only booking vault (#prep) + UTF-8 Base64 transfer backup
 const vaultKey=(bucket??"")+'macao-2027-vault-v1', vaultInputs=all('[data-vault]'), vaultStatus=id('vault-status');
-function loadVault(){
- let saved={};
- try{saved=JSON.parse(localStorage.getItem(vaultKey)||'{}')||{}}catch(e){}
- for(const el of vaultInputs)el.value=typeof saved[el.dataset.vault]==='string'?saved[el.dataset.vault]:'';
-}
+const loadVault=bookingFields(vaultInputs,vaultKey,'vault',vaultStatus);
 function readVault(){
  const out={};
  for(const el of vaultInputs)if(el.value.trim())out[el.dataset.vault]=el.value;
  return out;
 }
-function saveVault(){
- try{
-  const data=readVault();
-  if(Object.keys(data).length)localStorage.setItem(vaultKey,JSON.stringify(data));
-  else localStorage.removeItem(vaultKey);
-  vaultStatus.textContent='已自動保存於本機瀏覽器。';
- }catch(e){vaultStatus.textContent='目前瀏覽器無法儲存本機資料。'}
-}
-loadVault();
-for(const el of vaultInputs)el.oninput=saveVault;
 const encodeB64=obj=>{
  const bytes=new TextEncoder().encode(JSON.stringify(obj));
  let bin='';for(const b of bytes)bin+=String.fromCharCode(b);
@@ -40,8 +26,14 @@ function backupCode(){
  const notes=id('backup-diary').checked?Object.fromEntries([...journals].map(([day,{input}])=>[day,input.value])):undefined;
  return encodeB64({v:2,tripId:trip.id,vault:readVault(),cash:cashData,rates:currentRates,checks:checklist.map(x=>x.checked),kit:[...packed],stars:[...favorites],notes,clocks});
 }
-id('vault-export').onclick=()=>copyText(backupCode(),'已複製未加密的私人備份碼，請勿公開。');
+function resolveBookings(){
+ if(!vaultInputs.some(el=>el.hasAttribute('data-conflict')))return true;
+ vaultStatus.textContent='請先處理另一分頁的備忘變更。';
+ return false;
+}
+id('vault-export').onclick=()=>{if(resolveBookings())copyText(backupCode(),'已複製未加密的私人備份碼，請勿公開。')};
 id('vault-download').onclick=()=>{
+ if(!resolveBookings())return;
  if(!confirm('備份檔未加密，可能含訂位與醫療聯絡資料。確定儲存到這台裝置？'))return;
  const a=doc.createElement('a');
  a.href=URL.createObjectURL(new Blob([backupCode()],{type:'text/plain'}));

@@ -170,3 +170,19 @@
 @media print {
   .day-spend { display: none !important; }
 }
+
+.booking-conflict {
+  grid-column: 1 / -1;
+  padding: 0.75rem;
+  background: #fff1dc;
+  color: #813c16;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.booking-conflict button {
+  display: block;
+  width: 100%;
+  font-weight: 700;
+  text-decoration: underline;
+  min-height: 44px;
+}

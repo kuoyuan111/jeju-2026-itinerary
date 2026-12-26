@@ -125,20 +125,16 @@ export function attachPersonalData({ t, engine, get, put, prefix, saveFile, copy
     file = id('backup-file'),
     text = id('backup-code');
   const inputs = Array.from(box.querySelectorAll('[data-booking]'));
-  const values = get('bookings', {});
-  for (const input of inputs) {
-    const key = input.dataset.booking;
-    input.value = typeof values[key] === 'string' ? values[key] : '';
-    input.oninput = () => {
-      const state = Object.fromEntries(inputs.map((x) => [x.dataset.booking, x.value]));
-      status.textContent = put('bookings', state) ? '已存在這台裝置' : '儲存失敗，請先保留原始資料。';
-    };
-  }
+  bookingFields(inputs, prefix + 'bookings', 'booking', status, signal);
   // Do not pay the cost of checking every alternative until the backup feature is used.
   let api;
   const tools = () => (api ??= personalData(t, engine, prefix));
   for (const b of box.querySelectorAll('[data-backup]'))
     b.onclick = () => {
+      if (inputs.some((el) => el.hasAttribute('data-conflict'))) {
+        status.textContent = '請先處理另一分頁的備忘變更。';
+        return;
+      }
       if (!confirm('備份含訂位與個人紀錄，沒有加密。請勿公開或提供給 AI。確定繼續？')) return;
       try {
         const code = tools().encode(tools().snapshot(id('include-diary').checked));

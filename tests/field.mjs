@@ -455,3 +455,33 @@ field('log-day', async ({ p, go, click, fill, loc }) => {
   assert.equal(await loc('#expense-day').inputValue(), 'south');
   assert.equal(await loc('#amount').inputValue(), '2500');
 });
+
+field('booking-tabs', async ({ go, ctx, p, loc, fill }) => {
+  const other = await ctx.newPage();
+  for (const trip of [mac, jeju]) {
+    await go(trip, '#prep');
+    await go(trip, '#prep', other);
+    if (trip === jeju) {
+      await p.click('#bookings summary');
+      await other.click('#bookings summary');
+    }
+    const hotel = trip === mac ? '[data-vault=hotel]' : '[data-booking=lodging]';
+    const flight = trip === mac ? '[data-vault=flight]' : '[data-booking=transport]';
+    await fill(hotel, 'FIRST');
+    await other.waitForFunction((s) => document.querySelector(s).value === 'FIRST', hotel);
+    await other.fill(flight, 'BOOKING');
+    await other.fill(hotel, 'SECOND');
+    await loc('.booking-conflict').waitFor();
+    assert.equal(await loc(hotel).inputValue(), 'FIRST');
+    assert.equal(await loc(flight).inputValue(), 'BOOKING');
+    await p.getByRole('button', { name: '讀取最新版本' }).click();
+    assert.equal(await loc(hotel).inputValue(), 'SECOND');
+    await other.fill(hotel, 'THIRD');
+    await loc('.booking-conflict').waitFor();
+    await fill(hotel, 'MY-VERSION');
+    await p.getByRole('button', { name: '儲存我的版本' }).click();
+    await p.reload();
+    assert.equal(await loc(hotel).inputValue(), 'MY-VERSION');
+    assert.equal(await loc(flight).inputValue(), 'BOOKING');
+  }
+});

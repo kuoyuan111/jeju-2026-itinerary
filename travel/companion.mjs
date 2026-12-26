@@ -229,4 +229,80 @@ export function billSplit(anchor, engine, currency) {
   return (amount) => { total = Math.round(amount * 100) / 100; show(); };
 }
 
-export const companions = [offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit];
+// A booking can be open in more than one tab. Merge only the edited field.
+export function bookingFields(inputs, key, field, status, signal) {
+  const keys = inputs.map((el) => el.dataset[field]);
+  const last = new Map(), conflicts = new Map();
+  function read() {
+    const data = JSON.parse(localStorage.getItem(key) || '{}');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid bookings');
+    return Object.fromEntries(keys.map((k) => [k, typeof data[k] === 'string' ? data[k] : '']));
+  }
+  function conflict(input) {
+    if (input.hasAttribute('data-conflict')) return;
+    input.toggleAttribute('data-conflict', true);
+    const box = document.createElement('div');
+    box.className = 'booking-conflict';
+    box.setAttribute('role', 'alert');
+    box.textContent = '另一分頁已修改這一欄。請選擇要保留的版本。';
+    for (const keep of [false, true]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = keep ? '儲存我的版本' : '讀取最新版本';
+      b.onclick = () => {
+        if (keep) save(input, true);
+        else refresh(input);
+        input.focus();
+      };
+      box.append(b);
+    }
+    conflicts.set(input, box);
+    input.closest('label').after(box);
+  }
+  function clean(input, value) {
+    last.set(input, value);
+    if (input.hasAttribute('data-conflict')) {
+      conflicts.get(input)?.remove();
+      conflicts.delete(input);
+      input.removeAttribute('data-conflict');
+    }
+  }
+  function refresh(force) {
+    try {
+      const data = read();
+      for (const input of inputs) {
+        const next = data[input.dataset[field]];
+        if (force !== true && force !== input) {
+          if (next === last.get(input)) continue;
+          if (document.activeElement === input || input.value !== last.get(input)) {
+            conflict(input);
+            continue;
+          }
+        }
+        input.value = next;
+        clean(input, input.value);
+      }
+    } catch { status.textContent = '無法讀取本機備忘，請先保留原始資料。'; }
+  }
+  function save(input, force = false) {
+    try {
+      const data = read(), k = input.dataset[field];
+      if (!force && data[k] !== last.get(input)) return conflict(input);
+      data[k] = input.value;
+      if (field === 'vault') for (const name of keys) if (!data[name]) delete data[name];
+      if (Object.keys(data).length) localStorage.setItem(key, JSON.stringify(data));
+      else localStorage.removeItem(key);
+      clean(input, input.value);
+      status.textContent = '已儲存於此裝置。';
+    } catch { status.textContent = '儲存失敗，請先保留原始資料。'; }
+  }
+  for (const input of inputs) input.oninput = () => save(input);
+  addEventListener('storage', (e) => {
+    if (e.key === null || e.key === key) refresh();
+  }, { signal });
+  addEventListener('pageshow', () => refresh(), { signal });
+  refresh(true);
+  return () => refresh(true);
+}
+
+export const companions = [offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit, bookingFields];
