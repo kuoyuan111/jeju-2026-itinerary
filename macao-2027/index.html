@@ -1236,6 +1236,44 @@ a.loc:hover{transform:scale(1.15)}
   .schedule .taxi-btn,.schedule .save-place{padding-inline:.55rem}
  }
 }
+@media screen{
+ /* Family view */
+ #quick,#meeting{background:var(--paper);border-radius:20px}
+ .quick-head{background:linear-gradient(115deg,#0b343f,#166457);padding:.8rem 1rem}
+ #quick .quick-head{padding:.68rem 1rem}
+ .quick-head button{border-color:#ffffff4d;background:#051f2733}
+ #quick-title,#meeting-title{font-family:"Songti TC","PMingLiU",serif;font-size:1.35rem;letter-spacing:.04em}
+ #quick-days{padding:.25rem;background:var(--wash);border-radius:13px;margin-bottom:1rem}
+ #quick #quick-days button{background:transparent;color:var(--ink);font-variant-numeric:tabular-nums;font-size:.95rem}
+ #quick #quick-days button[aria-pressed=true]{background:#13665f;color:white;box-shadow:0 2px 6px #07353420}
+ #quick-date{color:var(--ink);font-size:1.05rem;text-wrap:balance}
+ #quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+ #quick #quick-actions button{display:flex;flex-flow:column;align-items:center;justify-content:center;gap:.32rem;font-size:.89rem;padding:.6rem .2rem;color:var(--jade);background:var(--wash)}
+ #quick-actions .ico{font-size:1.1rem}
+ #quick #quick-actions #quick-live{grid-column:1/-1;background:#13665f;color:white;flex-flow:row;gap:.6rem}
+ #quick #quick-live::after{content:'↓'}
+ #quick-list{margin:1rem 0}
+ #quick-list li{padding-block:.37rem}
+ #quick-list button:first-child{display:grid;grid-template-columns:4.2rem minmax(0,1fr);align-items:baseline;padding:.5rem .2rem;gap:.35rem;line-height:1.48;font-size:1.03rem}
+ #quick-list small{color:var(--jade);font-size:.94rem;font-weight:680}
+ #quick-list button+button{font-size:.86rem;background:var(--paper);color:var(--jade);border:1px solid var(--edge);padding-inline:.55rem}
+ #quick-list .quick-live{border:none;background:var(--wash);border-radius:12px;box-shadow:inset 4px 0 #dd9838;padding-inline:.65rem}
+ #quick-list .quick-live+li{border:none}
+ #quick-list .quick-live small{font-size:.88rem;line-height:1.55}
+ #quick-list .quick-live button:first-child,#quick.enlarged #quick-list button:first-child{display:block}
+ #quick-share{display:grid;grid-template-columns:1fr 1fr}
+ #quick-share #day-image{grid-column:1/-1}
+ #quick-share button:not(#day-image){background:var(--wash);color:var(--jade)}
+ #quick-booking summary,#quick-rain summary,#spending summary,#recap summary,#favorite-list summary{padding:.7rem 0;justify-content:space-between}
+ :is(#quick-booking,#quick-rain,#spending,#recap,#favorite-list)>summary::after{content:"";width:.47rem;height:.47rem;flex:none;border:solid var(--jade);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:.28rem}
+ :is(#quick-booking,#quick-rain,#spending,#recap,#favorite-list)[open]>summary::after{transform:rotate(225deg)}
+ @media(max-width:360px){
+  #quick .quick-body{padding:.75rem}
+  #quick-list button:first-child{display:block}
+  #quick .quick-head{padding:.5rem .65rem}
+  #quick #quick-days button{font-size:.85rem}
+ }
+}
 </style></head>
  <body data-family="1"><svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><g id="i-wallet"><path d="M19 8V4L5 6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16V8H4m17 4h-5v4h5"/></g><g id="i-pin"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.8"/></g><g id="i-expand"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></g><g id="i-next"><path d="M4 12h16m-6-6 6 6-6 6"/></g><g id="i-angle"><path d="M6 9l6 6 6-6"/></g><g id="i-map"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></g><g id="i-star"><path d="M3 21h18M5 21V4h9v17m0-12h5v12M8 8h3m-3 4h3m-3 4h3"/></g><g id="i-plate"><path d="M3 3v6c0 3.6 7 3.6 7 0V3M6.5 3v18M20 21V3q-5 1-5 11h5"/></g><g id="i-bus"><rect x="4" y="3" width="16" height="16" rx="3.5"/><path d="M4 7h16M4 13h16M7 19v2m10-2v2M8 16h.05M16 16h.05"/></g><g id="i-bag"><path d="M8 5V2h8v3M5 6h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2ZM8 10v6m8-6v6M7 20v2m10-2v2"/></g><g id="i-arrow"><path d="M5 19 19 5M7 5h12v12"/></g><g id="i-phone"><path d="M5 3h4l1.5 5-2.7 2.5a18 18 0 0 0 5.7 5.7l2.5-2.7 5 1.5v4q0 2-2.5 2C11 21 3 13 3 5.5Q3 3 5 3Z"/></g><g id="i-clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></g><g id="i-info"><circle cx="12" cy="12" r="9"/><path d="M12 7v.4m0 4V17"/></g><g id="i-close"><path d="M5 5l14 14M5 19 19 5"/></g><g id="i-plus"><path d="M4 12h16M12 4v16"/></g><g id="i-minus"><path d="M4 12h16"/></g><g id="i-calendar"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2"/></g><g id="i-back"><path d="m6 11 6-6 6 6M12 5v15"/></g><g id="i-check"><path d="m4 13 5 5 11-12"/></g><g id="i-print"><path d="M6 9V3h12v6m0 9h3V9H3v9h3m0-4h12v7H6zM17 12h1"/></g><g id="i-share"><path d="M5 10H3v11h18V10h-3M12 15V3m-5 5 5-5 5 5"/></g><g id="i-size"><path d="M3 19 9 4l6 15m-9-6h6m3-4h7m-3.5-3.5v7"/></g><g id="i-moon"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></g><g id="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></g><g id="i-taxi"><path d="M5 17h14M6 17l1.5-6h9L18 17M4 17v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M9 6h6v2H9zM7 17v2m10-2v2"/></g><g id="i-coin"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c0-1.2-1.1-2-2.5-2s-2.5.8-2.5 2c0 2.4 5 1.4 5 4 0 1.2-1.1 2-2.5 2s-2.5-.8-2.5-2M12 5.5v13"/></g><g id="i-copy"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g><g id="i-lock"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g><g id="i-cloud"><path d="M6.5 18H18a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.7 8.5 4.2 4.2 0 0 0 6.5 18Z"/></g></defs></svg><header class="banner"><div class="wrap mast"><div class="intro"><div class="dateline">MACAO &nbsp; / &nbsp; 2027.01.29 — 02.02 <span class="family">家庭版</span></div><h1>澳門，慢慢玩五天</h1><p>兩大一小 · 孩子 12 歲 · 威尼斯人住四晚</p><div id="countdown" class="js-only"></div></div><svg class="skyline" viewBox="0 0 550 165" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -3874,6 +3912,14 @@ function quickRows(){
   key:stop.querySelector('[data-place]')?.dataset.place
  }));
 }
+function quickAction(symbol,label,action){
+ const button=control(label,action);
+ const icon=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+ icon.setAttribute('class','ico');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');
+ const use=doc.createElementNS(icon.namespaceURI,'use');
+ use.setAttribute('href','#i-'+symbol);icon.append(use);button.prepend(icon);
+ return button;
+}
 function drawQuick(){
  const rows=quickRows();
  id('quick-rain').open=false;
@@ -3889,9 +3935,9 @@ function drawQuick(){
   b.setAttribute('aria-pressed',String(day===quickDay));id('quick-days').append(b);
  }
  id('quick-date').textContent=tripDayNames[quickDay]+' · '+planNames[plan];
- quickList.replaceChildren();quickActions.replaceChildren(control('回飯店',()=>showTaxiCard('hotel')));
- quickActions.append(control('集合卡',openMeeting));
- quickActions.append(control('當日地圖',()=>{
+ quickList.replaceChildren();quickActions.replaceChildren(quickAction('taxi','回飯店',()=>showTaxiCard('hotel')));
+ quickActions.append(quickAction('pin','集合卡',openMeeting));
+ quickActions.append(quickAction('map','當日地圖',()=>{
   quick.close();
   goToStop(id(quickDay).querySelector('.route-map'));
  }));
