@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
@@ -747,9 +748,63 @@ try {
   }
   offline = '';
   await checkV219();
+  await checkOfflineInstall(browser);
   console.log('v2.19 PWA, theme, taxi cards, dwell guard, today mode, FX/cash, vault, ICS and weather passed');
   assert.deepEqual(errors, []);
   console.log('Direct link, resize, popup and offline fallback passed');
 } finally {
   await browser.close();
+}
+
+// A real service worker needs a secure origin and requests outside Playwright routing.
+async function checkOfflineInstall(browser) {
+  let failure = '';
+  const server = createServer((req, res) => {
+    const path = new URL(req.url, 'http://localhost').pathname;
+    const file = path.slice('/macao-2027/'.length) || 'index.html';
+    const types = new Map([['index.html','text/html'], ['sw.js','text/javascript'],
+      ['manifest.webmanifest','application/manifest+json'], ['icon.svg','image/svg+xml']]);
+    if (!path.startsWith('/macao-2027/') || !types.has(file) || failure === file) {
+      res.writeHead(503).end();
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': types.get(file) + '; charset=utf-8', 'Cache-Control':'no-store' });
+    const source = fs.readFileSync(new URL('./macao-2027/' + file, import.meta.url), 'utf8');
+    res.end(failure === 'icon.svg' && (file === 'sw.js' || file === 'index.html')
+      ? source.replace(/v2\.20/g, 'v2.99') : source);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const ctx = await browser.newContext();
+  try {
+    const tab = await ctx.newPage();
+    tab.setDefaultTimeout(10000);
+    const base = 'http://127.0.0.1:' + server.address().port + '/macao-2027/';
+    await ctx.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
+    await tab.goto(base);
+    await tab.locator('#offline-status').getByText(/可離線/).waitFor();
+    failure = 'icon.svg';
+    const failed = await tab.evaluate(async () => {
+      const reg = await navigator.serviceWorker.ready;
+      const result = new Promise(resolve => reg.onupdatefound = () => {
+        const sw = reg.installing;
+        sw.onstatechange = () => {
+          if (['redundant','activated'].includes(sw.state)) resolve(sw.state);
+        };
+      });
+      await reg.update();
+      return result;
+    });
+    assert.equal(failed, 'redundant');
+    failure = 'index.html';
+    await tab.goto(base + '?retry=1');
+    await tab.locator('#offline-status').getByText(/可離線/).waitFor();
+    await ctx.setOffline(true);
+    await tab.goto(base + 'index.html?v=test#d2');
+    await tab.locator('#d2').waitFor();
+    assert.equal(await tab.evaluate(() => document.querySelector('#poster-files').content.querySelectorAll('img').length), 10);
+    console.log('Offline reopen, failed upgrade and HTTP error fallback passed');
+  } finally {
+    await ctx.close();
+    server.close();
+  }
 }
