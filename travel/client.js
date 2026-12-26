@@ -254,19 +254,18 @@ function png(i,meet=false){
 }
 for(const b of $$('[data-png]'))b.onclick=()=>png(Number(b.dataset.png)-1);
 id('day-image').onclick=()=>png(qi);id('meet-save').onclick=()=>png(mi,true);
-function exportFlights(){
- const utc=date=>new Date(date).toISOString().replace(/[-:]/g,'').replace('.000Z','Z');
- const escape=s=>s.replace(/[\\;,]/g,c=>'\\'+c);
- const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Family Travel//Family Guide//ZH-TW'];
- for(const {s,d} of allStops.filter(x=>x.s.flight)){
-  lines.push('BEGIN:VEVENT','UID:'+t.id+'-'+d.id+'-'+s.id+'@trip.local','DTSTAMP:'+utc(Date.now()),'DTSTART:'+utc(s.flight.start),'DTEND:'+utc(s.flight.end),'SUMMARY:'+escape(s.name),'END:VEVENT');
- }
- lines.push('END:VCALENDAR');
- const enc=new TextEncoder();
- const fold=line=>{let str='',n=0;for(const ch of line){const bytes=enc.encode(ch).length;if(n+bytes>75){str+='\r\n ';n=1}str+=ch;n+=bytes}return str};
- saveFile(new Blob([lines.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}),t.id+'-flights.ics');
+const alarm=id('extra-alarm');
+if(alarm){
+ alarm.value=get('alarm','');
+ alarm.onchange=()=>put('alarm',alarm.value);
+ id('calendar-all').onclick=()=>downloadCalendar(false);
 }
-for(const b of $$('[data-ics]'))b.onclick=exportFlights;
+function downloadCalendar(flightsOnly){
+ const data=engine.calendar(t,selected.plan.id,alarm?.value,flightsOnly);
+ if(!data.includes('BEGIN:VEVENT')){toast('這個方案沒有已排定的活動。');return}
+ saveFile(new Blob([data],{type:'text/calendar;charset=utf-8'}),t.id+'-'+(flightsOnly?'flights':selected.plan.id)+'.ics');
+}
+for(const b of $$('[data-ics]'))b.onclick=()=>downloadCalendar(true);
 function openCash(i){ledger.selectDay(days[i].id);go('cash')}
 for(const b of $$('[data-spend]'))b.onclick=()=>{
  const n=Number(b.dataset.spend);

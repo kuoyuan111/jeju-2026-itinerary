@@ -70,6 +70,13 @@ function flightBlock(t){
  <ul class="listing">${entries.map(s=>`<li><h4>${dayText(s.flight.start.slice(0,10))} · ${e(s.name)}</h4><p>${e(flightText(s.flight))}</p></li>`).join('')}</ul>
  <p class="caption">均為起降地當地時間，請以機票為準。</p><button class="guide-btn js-only" data-ics>下載航班行事曆</button></article>`:'';
 }
+function calendarPanel(t){
+ const eligible=t.days.some(d=>d.events?.length||[d,...d.alternatives||[]].some(a=>a.stops.some(s=>s.calendar||s.flight)));
+ return eligible?`<section class="box js-only" id="trip-calendar"><h3>行事曆與提醒</h3>
+ <p>匯出此方案的原訂時間，保留活動原有提醒。包含的班次與活動仍請出發前核對。</p>
+ <label class="calendar-choice">另加提醒<select id="extra-alarm"><option value="">不加提醒</option><option value="15">提前 15 分鐘</option><option value="30">提前 30 分鐘</option><option value="60">提前 60 分鐘</option></select></label>
+ <button class="guide-btn" id="calendar-all">下載行程行事曆</button></section>`:'';
+}
 function dialogues(){
 return `<dialog id="quick" aria-labelledby="quick-title"><div class="quick-head"><strong id="quick-title">家人快覽</strong><button id="quick-size" aria-pressed="false">大字</button><button data-close>關閉</button></div><div class="quick-body">
  <div id="quick-days" role="group" aria-label="快覽日期"></div><p id="quick-date"></p><div id="quick-actions"></div>
@@ -127,7 +134,7 @@ export function render(t,trips,parts){
  <p id="method-total"></p><p id="ledger-total" role="status"></p><p id="budget-total"></p><ul id="ledger"></ul><div class="ledger-tools"><button id="undo" class="guide-btn" hidden>復原刪除</button><button id="expense-csv" class="guide-btn">下載 CSV</button><button class="guide-btn" id="clear-filtered">清除所列帳目</button></div></aside></div></section>
  <section class="panel aux" id="prep"><header class="pagehead"><h2 id="head-prep" tabindex="-1">行前備忘</h2></header><div class="split">
  <div class="maincol">${t.reminders?.length?`<div class="box day-kit"><h3>待確認 · <span data-progress></span></h3>${checkboxes(t.reminders,'prep')}</div>`:'<div class="box">暫無待辦</div>'}
- ${(t.notes||[]).map(notesBox).join('')}</div><aside>${flightBlock(t)}
+ ${(t.notes||[]).map(notesBox).join('')}</div><aside>${calendarPanel(t)}${flightBlock(t)}
  <article class="box"><h3>私人回顧</h3><p>包含日記、各日合計與完成紀錄。檔案未加密，請保留自用。</p><button id="private-recap" class="guide-btn">下載私人回顧</button></article>
  <article class="box"><h3>使用方式</h3><p>日記、收藏、勾選與帳目儲存在這台裝置的瀏覽器，沒有上傳。請勿填寫個資。刪除瀏覽資料或開啟不同檔案後，紀錄可能無法保留。</p></article></aside></div></section>
  </main><div class="tail wrap"><a href="#home">${icon('map')} 回總覽</a><a href="../index.html">旅程首頁</a></div><footer><div class="wrap">${e(t.destination)} · ${range(t)} · 家庭自用</div></footer>

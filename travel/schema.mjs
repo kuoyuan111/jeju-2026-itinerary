@@ -25,8 +25,8 @@ export const schema = {
   },['schemaVersion','id','destination','code','title','subtitle','intro','travelMode','zone','localTime','currency','homeCurrency','start','nights','places','days']),
   $defs:{
     place:object({fees,name:text(64),local:text(96),address:text(120),en:text(130),caution:text(180),lat:numeric(-90,90),lng:numeric(-180,180),query:text(120),search:text(120)},['name','local']),
-    day:object({id,costs:fees,startPlace:id,lead:{type:"integer",minimum:0,maximum:720},hotel:id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),alternatives:list(object({id,costs:fees,hotel:id,title:text(48),summary:text(120),kit:list(text(96)),drive:text(160),stops:list(ref('stop'),1,90)},['id','stops'])),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
-    stop:{...object({id,costs:fees,name:text(80),at:clock,end:clock,tip:text(120),zone:text(64),availability:object({open:list(list(clock,2,2),1,12),lastEntry:clock,message:text(160)},['open','message']),number:text(8),style:{enum:['rest','show']},fixed:text(36),until:text(24),departure:{type:'boolean'},journey:{type:'boolean'},firstBus:{type:'boolean'},approach:{type:'integer',minimum:0,maximum:1440},query:text(120),search:text(120),taxi:range,by:{type:'boolean'},timeLabel:text(24),slot:text(12),place:id,optional:{type:'boolean'},note:text(240),flight:ref('flight')},['id','name']),
+    day:object({id,costs:fees,events:list(ref('stop')),startPlace:id,lead:{type:"integer",minimum:0,maximum:720},hotel:id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),alternatives:list(object({id,costs:fees,hotel:id,title:text(48),summary:text(120),kit:list(text(96)),drive:text(160),stops:list(ref('stop'),1,90)},['id','stops'])),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
+    stop:{...object({id,calendar:object({uid:id,title:text(120),location:text(160),note:text(260),alarms:list({type:'integer',minimum:1,maximum:10080},0,12)},[]),costs:fees,name:text(80),at:clock,end:clock,tip:text(120),zone:text(64),availability:object({open:list(list(clock,2,2),1,12),lastEntry:clock,message:text(160)},['open','message']),number:text(8),style:{enum:['rest','show']},fixed:text(36),until:text(24),departure:{type:'boolean'},journey:{type:'boolean'},firstBus:{type:'boolean'},approach:{type:'integer',minimum:0,maximum:1440},query:text(120),search:text(120),taxi:range,by:{type:'boolean'},timeLabel:text(24),slot:text(12),place:id,optional:{type:'boolean'},note:text(240),flight:ref('flight')},['id','name']),
       oneOf:['at','slot','flight'].map(k=>({required:[k]})),dependentRequired:{by:['at'],timeLabel:['at'],end:['at'],fixed:['at'],until:['end']}},
     flight:object({start:iso,end:iso,from:text(36),to:text(36)},['start','end','from','to'])
   }
@@ -95,7 +95,8 @@ export function validate(t){
     if(variant.id!=='regular'&&!t.plans?.some(p=>p.choices[d.id]===variant.id))throw Error('未使用的行程 '+variant.id);
     validFees(variant.costs);
     const keys=new Set();
-    for(const s of variant.stops){
+    for(const s of [...variant.stops,...d.events||[]]){
+      if((s.calendar||d.events?.includes(s))&&(s.slot||s.by))throw Error('行事曆需要確定時間 '+s.id);
       validFees(s.costs);
       if(s.zone)new Intl.DateTimeFormat('zh-TW',{timeZone:s.zone});
       if(s.availability?.open.some(([a,b])=>a>=b))throw Error(d.id+' 開放區間順序錯誤');

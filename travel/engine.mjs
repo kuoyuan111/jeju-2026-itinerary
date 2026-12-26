@@ -155,5 +155,45 @@ function projectTimes(rows,actual,lead=0){
     return !!x&&days.some(d=>d.id===x.day)&&typeof x.item==='string'&&!!x.item.trim()&&x.item.length<=45&&
       Number.isFinite(x.amount)&&x.amount>0&&x.amount<=9999999999&&['現金','刷卡'].includes(x.pay);
   }
-  return {csv,validExpense,estimate,sumRanges,activeStop,delayOptions,schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
+  function calendar(t,planId,extraAlarm,flightsOnly=false){
+    const utc=date=>new Date(date).toISOString().replace(/[-:]/g,'').replace('.000Z','Z');
+    const esc=v=>String(v).replace(/([\\;,])/g,'\\$1').replace(/\r?\n/g,'\\n');
+    const {days,plan}=schedule(t,planId);
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Family Travel//Journey Guide//ZH-TW','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+esc(t.title+' · '+plan.name)];
+    const stamp=utc(Date.now()),ids=new Set();
+    for(const day of days){
+      for(const s of [...day.stops,...day.events||[]]){
+        if(!s.flight&&(flightsOnly||(!s.calendar&&!day.events?.includes(s))))continue;
+        const meta=s.calendar||{};
+        const uid=(meta.uid||day.id+'-'+s.id)+'-'+plan.id+'@'+t.id;
+        if(ids.has(uid))throw Error('重複行事曆事件 '+uid);
+        ids.add(uid);
+        const start=s.flight?Date.parse(s.flight.start):instant(day.date,s.at,s.zone||t.zone);
+        const end=s.flight?Date.parse(s.flight.end):s.end?instant(day.date,s.end,s.zone||t.zone):null;
+        lines.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp,'DTSTART:'+utc(start));
+        if(end!=null)lines.push('DTEND:'+utc(end));
+        const name=esc(meta.title||s.name);
+        lines.push('SUMMARY:'+name);
+        const location=meta.location||t.places[s.place]?.local;
+        if(location)lines.push('LOCATION:'+esc(location));
+        if(meta.note)lines.push('DESCRIPTION:'+esc(meta.note));
+        const alarms=new Set(meta.alarms||[]);
+        if([15,30,60].includes(Number(extraAlarm)))alarms.add(Number(extraAlarm));
+        for(const m of alarms)lines.push('BEGIN:VALARM','TRIGGER:-PT'+m+'M','ACTION:DISPLAY','DESCRIPTION:'+name,'END:VALARM');
+        lines.push('END:VEVENT');
+      }
+    }
+    lines.push('END:VCALENDAR');
+    const enc=new TextEncoder();
+    return lines.map(line=>{
+      let out='',n=0;
+      for(const ch of line){
+        const bytes=enc.encode(ch).length;
+        if(n+bytes>75){out+='\r\n ';n=1}
+        out+=ch;n+=bytes;
+      }
+      return out;
+    }).join('\r\n')+'\r\n';
+  }
+  return {calendar,csv,validExpense,estimate,sumRanges,activeStop,delayOptions,schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
 }

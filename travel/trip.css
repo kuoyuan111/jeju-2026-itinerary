@@ -132,3 +132,5 @@
 #ledger li>div:last-child{flex-shrink:0}.guide #ledger li>div:last-child button{font-size:.87rem;padding-inline:.7rem}
 .guide #clear-filtered{color:#8a3415;background:#fff1e2}
 @media(max-width:415px){.guide #ledger li{flex-wrap:wrap}}
+
+.calendar-choice{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.8rem 0}.calendar-choice select{font:inherit;background:var(--wash);color:var(--ink);border-radius:10px;border:1px solid var(--line);min-height:44px;padding:.5rem}

@@ -63,3 +63,15 @@ test('ledger quotes CSV values, neutralizes formulas and rejects out-of-trip ent
  assert.equal(guide.validExpense({day:'unknown',amount:10,item:'test',pay:'刷卡'},days),false);
  assert.equal(guide.csv([['項目',' \t=1','a"b']]),'\ufeff"項目","\' \t=1","a""b"');
 });
+
+test('one calendar source for local activities, both flight zones and plan-dependent reminders',()=>{
+ const m=data('macao-2027'),j=data('jeju-2026');
+ const dual=guide.calendar(m,'dual',30);
+ for (const line of dual.split('\r\n'))assert.ok(Buffer.byteLength(line)<=75);
+ assert.match(dual,/旋轉餐廳/);
+ assert.doesNotMatch(guide.calendar(m,'early'),/旋轉餐廳/);
+ for(const entry of dual.split('BEGIN:VEVENT').slice(1))assert.equal(entry.match(/TRIGGER:-PT30M/g).length,1);
+ assert.match(guide.calendar(j,'regular'),/DTSTART:20260710T090000Z/);
+ assert.equal(guide.calendar(j,'regular','',true).split('BEGIN:VEVENT').length,3);
+ assert.throws(()=>guide.instant('2027-03-14','02:30','America/New_York'));
+});
