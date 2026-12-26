@@ -825,6 +825,9 @@ a.loc:hover{transform:scale(1.15)}
 @media print{#meeting[open]{display:none!important}}
 #meeting label{display:block;margin-bottom:.6rem;font-size:.94rem}
 #meeting label input,#meeting label select{min-width:0;font-size:1rem}
+#quick-share{display:flex;gap:.4rem;flex-wrap:wrap}
+#quick-share button{background:#156e65;color:white}
+#quick-status{display:block;margin-top:.4rem}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -1623,7 +1626,9 @@ a.loc:hover{transform:scale(1.15)}
    <p id="quick-deadline" role="status"></p>
    <div id="quick-actions"></div>
    <ol id="quick-list"></ol>
-   <!-- Quick tools end -->
+      <div id="quick-share"><button type="button" id="day-image">下載當日行程圖</button></div>
+   <small id="quick-status" role="status"></small>
+<!-- Quick tools end -->
   </div>
  </dialog>
  <dialog id="taxiCard" aria-labelledby="taxi-main">
@@ -3696,6 +3701,9 @@ id('meet-tools').append(control('下載集合圖',()=>{
  saveTripImage('meeting-'+quickDay+'.png','集合卡',meetCard.firstChild.textContent,
   [[meetTime.value,text+(meetNote.value.trim()?' · '+meetNote.value.trim():'')]]);
 }));
+id('day-image').onclick=()=>saveTripImage('macao-'+quickDay+'-'+plan+'.png',
+ tripDayNames[quickDay],planNames[plan]+' · 依目前時間表，票券以原訂為準',
+ quickRows().map(r=>[r.time,r.name]));
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){

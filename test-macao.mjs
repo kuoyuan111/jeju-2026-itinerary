@@ -638,6 +638,11 @@ try {
         assert.equal(png.readUInt32BE(16),1080);
         assert.ok(png.readUInt32BE(20)>500);
       },
+      async function run11() {
+        await open('d3~dual');await quick();
+        const png=await download('#day-image');
+        assert.equal(png.readUInt32BE(16),1080);assert.ok(png.readUInt32BE(20)>1600);
+      },
     ];
     for (const run of cases) {
       await run();
