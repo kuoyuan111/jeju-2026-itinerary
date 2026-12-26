@@ -603,3 +603,34 @@
   #taxiCard .taxi-foot button { border-radius: 13px; min-height: 48px; color: #153b41; background: #deece8; }
   #taxiCard .taxi-foot button:first-child { color: white; background: #11665a; }
 }
+
+/* Family view keeps the date and larger type control separate from the stop list */
+@media screen and (max-width: 760px) {
+  dialog#quick {
+    width: min(100%, 34rem); max-width: none; max-height: 96vh; max-height: 96dvh;
+    margin: auto auto 0; inset: auto 0 0; border-radius: 23px 23px 0 0;
+    scroll-padding-top: 80px;
+  }
+  #quick .quick-head { gap: 0.45rem; padding: 0.75rem var(--phone-gap); }
+  #quick #quick-title { font-family: var(--phone-type); font-size: 1.16rem; margin-right: auto; }
+  #quick .quick-head button { padding: 0.5rem 0.7rem; min-width: 44px; flex-shrink: 0; }
+  #quick #quick-size[aria-pressed=true] { background: #ffdf9f; color: #0d3a42; border-color: transparent; }
+  dialog#quick .quick-body {
+    padding: 0.9rem var(--phone-gap) calc(1rem + env(safe-area-inset-bottom));
+  }
+  #quick #quick-days { gap: 0.2rem; margin-bottom: 0.75rem; }
+  #quick #quick-date { font-size: 1.1em; line-height: 1.55; margin-bottom: 0.72rem; }
+  #quick #quick-kit { border-radius: 16px; }
+  #quick #quick-kit :is(summary,label) { min-height: 50px; padding-block: 0.45rem; }
+  #quick #quick-kit label:has(:checked) { text-decoration: line-through; color: var(--soft); }
+  #quick #quick-kit input { width: 23px; height: 23px; }
+  #quick #quick-list li { padding-block: 0.48rem; gap: 0.45rem; }
+  #quick #quick-list button:first-child { padding: 0.35rem 0; line-height: 1.48; }
+  #quick #quick-list button:first-child small {
+    display: inline-block; margin-right: 0.46rem; font-weight: 740; font-variant-numeric: tabular-nums;
+  }
+  #quick #quick-list button + button {
+    color: var(--jade); background: var(--wash); border: 1px solid var(--edge); padding: 0.4rem 0.62rem;
+  }
+  #quick.enlarged #quick-list button:first-child small { display: block; font-size: 0.9em; }
+}

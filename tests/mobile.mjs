@@ -561,3 +561,28 @@ scenario('driver', async () => {
     await one('#taxiCard').waitFor({ state: 'hidden' });
   }
 });
+
+scenario('family', async () => {
+  for (const trip of [mac, jeju]) {
+    await view();
+    await go(trip, 'd3');
+    await tap('#d3 .quick-open');
+    await target('#quick-size');
+    await shot('family-' + trip);
+    await view(320, 580);
+    await tap('#quick-size');
+    assert.equal(await one('#quick-size').getAttribute('aria-pressed'), 'true');
+    await tap('#quick-days button:nth-child(2)');
+    await target('#quick-days button');
+    await tap('#quick-kit summary');
+    await target('#quick-kit label');
+    await tap('#quick-kit label');
+    assert.match(await one('#quick-kit summary').innerText(), /1 \/ /);
+    assert.ok(await one('#quick').evaluate(e => e.scrollWidth <= e.clientWidth));
+    await tap('#quick-list button + button');
+    await one('#taxiCard').waitFor();
+    await p.keyboard.press('Escape');
+    assert.ok(await one('#quick').isVisible());
+    await tap('#quick .quick-head button:last-child');
+  }
+});
