@@ -104,3 +104,23 @@ test('Manual two-way and three-way conversion use the same local rate as the led
   assert.deepEqual(guide.convert(t, 103, 'TWD', 0, 0), {});
   assert.deepEqual(guide.convert(data('jeju-2026'), 300, 'TWD', 0.025), { KRW: 12000, TWD: 300 });
 });
+
+test('flight warnings use the ticket clock, elapsed delays stay in real minutes', () => {
+  const trip = data('jeju-2026'), d = guide.schedule(trip).days[0];
+  const r = guide.timing(d, d.stops[2], trip.zone);
+  const [item] = guide.projectTimes([r], { [r.inKey]: r.from + 15 });
+  assert.match(item.warning, /班機 14:25，實際晚 15 分鐘/);
+  assert.equal(guide.clockText(-10), '23:50');
+  assert.equal(guide.clockText(1450), '00:10');
+  const [early] = guide.projectTimes([{ ...r, from: -35, to: 35, startOffset: 60 }], {});
+  assert.equal(early.warning, '');
+  assert.equal(early.hint, '班機原訂 00:25');
+});
+
+test('confirmed starts and finishes supersede earlier projected stops', () => {
+  const overlap = [{ start: 900, end: 960 }, { start: 930, end: 990, arrive: 930 }];
+  assert.equal(guide.activeStop(overlap, 920).index, 0);
+  assert.equal(guide.activeStop(overlap, 945).index, 1);
+  assert.equal(guide.activeStop([{ start: 960, end: 925, leave: 925 }], 945), null);
+  assert.equal(guide.activeStop([...overlap, { start: 970, end: 975, leave: 975 }], 975), null);
+});

@@ -84,8 +84,10 @@ export function journeyEngine() {
   }
   const minutesOf = (value) =>
     value === '' ? null : Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
-  const clockText = (m) =>
-    String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const clockText = (m) => {
+    const wall = ((m % 1440) + 1440) % 1440;
+    return String(Math.floor(wall / 60)).padStart(2, '0') + ':' + String(wall % 60).padStart(2, '0');
+  };
   function projectTimes(rows, actual, lead = 0) {
     // Index 0 is reserved for a departure before the first timed stop.
     let shift = actual[0] == null ? 0 : actual[0] - rows[0].from + lead;
@@ -95,6 +97,8 @@ export function journeyEngine() {
       const { from, to, slot, until, firstBus, inKey, outKey } = row;
       const arrive = actual[inKey],
         leave = actual[outKey];
+      const localStart = clockText(from + (row.startOffset || 0));
+      const localEnd = clockText(to + (row.endOffset || 0));
       const proposed = from + shift;
       const start = arrive ?? (slot ? from : firstBus ? Math.max(from, proposed) : proposed);
       // Actual departures can delay a flight. A real start after a booked slot
@@ -104,13 +108,13 @@ export function journeyEngine() {
       let warning = '',
         hint = '';
       if (slot) {
-        hint = slot + '原訂 ' + clockText(from);
-        const ready = arrive ?? previous + (row.approach || 0);
+        hint = slot + '原訂 ' + localStart;
+        const ready = arrive ?? (previous == null ? from : previous + (row.approach || 0));
         if (ready > from)
           warning =
             slot +
             ' ' +
-            clockText(from) +
+            localStart +
             '，' +
             (arrive == null ? '預計' : '實際') +
             '晚 ' +
@@ -119,28 +123,29 @@ export function journeyEngine() {
             (slot === '班機' ? '請核對航班動態。' : '請確認入場時間。');
         if (lateStart && leave == null && arrive > from) warning += '結束時間暫按原時長推算。';
       } else if (until) {
-        hint = clockText(to) + ' ' + until;
+        hint = localEnd + ' ' + until;
         if (start >= to || end > to)
-          warning = '預計時間已碰上 ' + clockText(to) + ' ' + until + '，請立即確認安排。';
+          warning = '預計時間已碰上 ' + localEnd + ' ' + until + '，請立即確認安排。';
         else if (until === '起飛' && to - start < 120)
-          warning = '距 ' + clockText(to) + ' 起飛僅剩 ' + (to - start) + ' 分鐘，請確認報到截止時間。';
+          warning = '距 ' + localEnd + ' 起飛僅剩 ' + (to - start) + ' 分鐘，請確認報到截止時間。';
         else if (until === '開演' && to - start < 30)
-          warning = '距 ' + clockText(to) + ' 開演僅剩 ' + (to - start) + ' 分鐘，請預留驗票和入座時間。';
+          warning = '距 ' + localEnd + ' 開演僅剩 ' + (to - start) + ' 分鐘，請預留驗票和入座時間。';
       } else if (firstBus && proposed < from && arrive == null) {
-        hint = '最早搭 ' + clockText(from) + ' 首班車';
+        hint = '最早搭 ' + localStart + ' 首班車';
       } else if (firstBus && start > from) {
         hint = '已過首班時間，下一班以現場為準';
       }
       if (leave == null && row.availability) {
         const { open, lastEntry, message } = row.availability;
+        const arrival = start + (row.startOffset || 0), departure = end + (row.endOffset || 0);
         if (
-          (lastEntry && start > minutesOf(lastEntry)) ||
-          !open.some(([a, b]) => start >= minutesOf(a) && end <= minutesOf(b))
+          (lastEntry && arrival > minutesOf(lastEntry)) ||
+          !open.some(([a, b]) => arrival >= minutesOf(a) && departure <= minutesOf(b))
         )
           warning = message;
       }
       if (row.by && Math.max(previous ?? 0, arrive ?? start) > from)
-        warning = '已超過 ' + clockText(from) + ' 的預定期限，請核對後續安排。';
+        warning = '已超過 ' + localStart + ' 的預定期限，請核對後續安排。';
       // Actual times are validated in save(). Arriving before a forecast is not a conflict.
       if (!hint && arrive != null && previous != null && previous > arrive)
         hint = '前一站結束時間為預估，後續以本站實際時間為準';
@@ -218,7 +223,14 @@ export function journeyEngine() {
     return Object.keys(actual).every((k) => keys.includes(k));
   }
   function activeStop(rows, minute) {
-    for (const [index, { start, end }] of rows.entries()) {
+    // A confirmed arrival supersedes overlapping forecasts from earlier stops.
+    let first = 0;
+    for (const [i, row] of rows.entries()) {
+      if (row.leave != null && row.leave <= minute) first = i + 1;
+      else if (row.arrive != null && row.arrive <= minute) first = i;
+    }
+    for (let index = first; index < rows.length; index++) {
+      const { start, end } = rows[index];
       if (minute < start) return { index, state: 'next', minutes: start - minute };
       if (minute < end || (start === end && minute === start)) return { index, state: 'now', minutes: 0 };
     }
