@@ -623,6 +623,30 @@ try {
     await page.emulateMedia({media:'print'});
     assert.ok(await diary.isHidden());
     await page.emulateMedia({media:'screen'});
+    await nav('prep');
+    const downloadBackup = async () => {
+      page.once('dialog', d => d.accept());
+      const [file] = await Promise.all([page.waitForEvent('download'),page.click('#vault-download')]);
+      return JSON.parse(Buffer.from(fs.readFileSync(await file.path(),'utf8'),'base64'));
+    };
+    const basic = await downloadBackup();
+    assert.equal(basic.notes, undefined);
+    assert.equal(basic.kit.length, 1);
+    await page.check('#backup-diary');
+    const full = await downloadBackup();
+    assert.equal(full.notes.d2, 'PRIVATE-D2 熊貓很可愛');
+    const importBackup = async data => {
+      await page.click('#vault-import-toggle');
+      await page.fill('#vault-import-text',Buffer.from(JSON.stringify(data)).toString('base64'));
+      page.once('dialog', d => d.accept());
+      await page.click('#vault-import-apply');
+    };
+    full.notes.d2 = 'RESTORED-旅程';
+    await importBackup(full);
+    await importBackup({...basic,v:1});
+    await page.reload();
+    assert.equal(await diary.locator('textarea').inputValue(), 'RESTORED-旅程');
+    assert.equal(await page.locator('#d3 .day-kit:has(input:checked)').count(), 3);
     console.log('Travel day tools passed');
   }
 
