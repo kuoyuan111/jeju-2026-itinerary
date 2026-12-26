@@ -54,6 +54,7 @@ function dayPanel(t,d,i){
    </section>
    <details class="journal js-only"><summary>旅程日記</summary><small>留在這台裝置，列印及行程圖不含日記。</small><textarea data-note="${d.id}" rows="4" maxlength="2000" aria-label="Day ${n} 旅程日記" placeholder="今天想記住什麼？"></textarea></details>
   </div><aside>
+   <article class="box day-budget" hidden><h3>${icon('wallet')} 當日預估</h3><div></div></article>
    ${locations.length?`<article class="box places" tabindex="-1"><h3>${icon('map')} 今日地點</h3><p class="caption js-only">點地名卡可離線看當地名稱，開啟地圖需連網。</p><ul class="place-list">${locations.map(k=>location(t,k)).join('')}</ul></article>`:''}
    ${d.drive?`<section class="box"><h3>原估車程</h3><p>${e(d.drive)}</p></section>`:''}
    ${t.rain?`<section class="notice"><h3>${icon('cloud')} 遇到下雨</h3><p>${e(t.rain)}</p></section>`:''}
@@ -117,8 +118,8 @@ export function render(t,trips,parts){
  <label class="wide">項目<input id="expense-item" autocomplete="off" required maxlength="45" placeholder="例如午餐或停車費"></label>
  <label class="wide">金額（${t.currency}）<input id="amount" type="number" inputmode="decimal" min="0.01" max="9999999999" step="0.01" required></label>
  <button class="guide-btn wide">儲存這筆花費</button></form>
- <div class="box data-entry"><h3>${t.currency} 換算 ${t.homeCurrency}</h3><label class="wide">1 ${t.currency} 折合 ${t.homeCurrency}<input type="number" inputmode="decimal" min="0" step="any" id="rate"></label><label class="wide">要換算的金額（${t.currency}）<input id="convert-value" type="number" inputmode="decimal" min="0"></label><output id="converted" class="wide"></output></div></div>
- <aside class="box"><h3>全程花費</h3><p id="ledger-total" role="status"></p><ul id="ledger"></ul><button id="undo" class="guide-btn" hidden>復原刪除</button></aside></div></section>
+ <div class="box data-entry"><h3>${t.currency} 換算 ${t.homeCurrency}</h3><label class="wide">1 ${t.currency} 折合 ${t.homeCurrency}<input type="number" inputmode="decimal" min="0" step="any" id="rate"></label><label class="wide">要換算的金額（${t.currency}）<input id="convert-value" type="number" inputmode="decimal" min="0"></label><output id="converted" class="wide"></output><button id="use-amount" type="button" class="guide-btn wide">帶入記帳金額</button></div></div>
+ <aside class="box"><h3>全程花費</h3><p id="ledger-total" role="status"></p><p id="budget-total"></p><ul id="ledger"></ul><button id="undo" class="guide-btn" hidden>復原刪除</button></aside></div></section>
  <section class="panel aux" id="prep"><header class="pagehead"><h2 id="head-prep" tabindex="-1">行前備忘</h2></header><div class="split">
  <div class="maincol">${t.reminders?.length?`<div class="box day-kit"><h3>待確認 · <span data-progress></span></h3>${checkboxes(t.reminders,'prep')}</div>`:'<div class="box">暫無待辦</div>'}
  ${(t.notes||[]).map(notesBox).join('')}</div><aside>${flightBlock(t)}

@@ -125,5 +125,23 @@ function projectTimes(rows,actual,lead=0){
     return rows.filter(row=>row.tip&&!row.slot&&!row.until&&!row.journey&&!row.by)
       .slice(0,minutes>=60?2:1);
   }
-  return {activeStop,delayOptions,schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
+  function sumRanges(ranges) {
+    return ranges.reduce((sum,pair)=>pair.map((n,i)=>sum[i]+Math.round(n*100)),[0,0]).map(n=>n/100);
+  }
+  function estimate(trip,day) {
+    const fares=day.stops.flatMap(s=>s.taxi?[s.taxi]:[]);
+    const taxi=sumRanges(fares),items=[],seen=new Set();
+    const add=c=>items.push([c.label,c.amount.map(x=>Math.round(x*100*(c.quantity??1))/100)]);
+    if(fares.length)items.push(['計程車 × '+fares.length+' 趟',taxi]);
+    for(const s of day.stops){
+      if(s.place&&!seen.has(s.place)){
+        for(const fee of trip.places[s.place].fees||[])add(fee);
+        seen.add(s.place);
+      }
+      for(const cost of s.costs||[])add(cost);
+    }
+    for(const cost of day.costs||[])add(cost);
+    return {taxi,items,total:sumRanges(items.map(([,pair])=>pair))};
+  }
+  return {estimate,sumRanges,activeStop,delayOptions,schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
 }

@@ -1,16 +1,9 @@
-const meals={d1:[300,500],d2:[500,800],d3:[500,800],d4:[500,800],d5:[200,300]};
-const admissions={
- panda:['大熊貓館（免費）',0,0],
- teamlab:['teamLab ＋ 水舞間（暫估）',1500,2500],
- race:['大賽車博物館',200,200],
- science:['科學館展覽中心',115,115],
- tower:['旋轉午餐',1044,1148.40]
-};
 const planNames=Object.fromEntries(trip.plans.map(p=>[p.id,p.name]));
 const dayDates=engine.localDateTable(trip).labels;
-const sumRanges=ranges=>ranges.reduce(([a,b],[low,high])=>[a+low,b+high],[0,0]);
+const sumRanges=engine.sumRanges;
+const estimateRate=()=>Math.max(0.1,Number(id("rate-mop-twd").value)||trip.referenceRate);
 function amount(range,twd=false){
- const formatted=range.map(v=>twd?Math.round(v*4.1).toLocaleString('en-US'):
+ const formatted=range.map(v=>twd?Math.round(v*estimateRate()).toLocaleString('en-US'):
   v.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2}));
  return [...new Set(formatted)].join('–');
 }
@@ -60,23 +53,20 @@ id('stop-clear').onclick=()=>{stopQuery.value='';findStops();stopQuery.focus()};
 function dayDetails(day){
  const stops=activeStops(day);
  const route=stops.map(el=>el.querySelector('[data-place]')).filter(Boolean);
- if(day==='d2'||day==='d3')route.unshift(route.find(link=>link.dataset.place==='hotel'));
- const fares=stops.flatMap(el=>Array.from(el.querySelectorAll('.taxi-fare'),fare=>fare.textContent.split('–').map(Number)));
- const taxi=sumRanges(fares);
- const costs=[[fares.length?'計程車 × '+fares.length+' 趟':'免費接駁',taxi]];
- const notes=[];
- for(const key of new Set(route.map(link=>link.dataset.place))){
-  if(!admissions[key])continue;
-  const [label,low,high]=admissions[key];
-  costs.push([label,[low,high]]);
-  if(key==='tower')notes.push('午餐上限含 10% 服務費，另列的餐飲預留給其他餐次。');
+ const active=engine.schedule(trip,plan).days.find(d=>d.id===day);
+ if(active.startPlace){
+  const start=route.find(a=>a.dataset.place===active.startPlace);
+  if(start)route.unshift(start);
  }
- costs.push([day==='d1'?'晚餐小吃':day==='d5'?'早餐':'其他餐飲與小吃',meals[day]]);
+ const {taxi,items:costs,total}=engine.estimate(trip,active);
+ if(!active.stops.some(s=>s.taxi))costs.unshift(['免費接駁',taxi]);
+ const notes=[];
+ if(active.stops.some(s=>s.place==='tower'))notes.push('午餐上限含 10% 服務費，另列的餐飲預留給其他餐次。');
  if(day==='d2')notes.push('摩天輪票價待確認，未計入。');
  if(day==='d3')notes.push('兩項門票合併暫估，確認場次及票種後再核對。');
  if(day==='d1'||day==='d4')notes.push('接駁按免費計，改搭的士費用另計。');
  notes.push('餐費為預留額。「預抓」依餐點和同類店家估算，加點或服務費另計。各店擇一參考，不重複加總。');
- return {day,route,taxi,costs,total:sumRanges(costs.map(([,range])=>range)),notes};
+ return {day,route,taxi,costs,total,notes};
 }
 function estimate(el,title,total,rows,notes){
  const heading=doc.createElement('h3');
@@ -111,7 +101,7 @@ function estimate(el,title,total,rows,notes){
   el.append(note);
  }
 }
-function refreshTrip(){
+function refreshTrip(redraw=true){
  const days=Object.keys(dayDates).map(dayDetails);
  for(const item of days){
   const panel=id(item.day);
@@ -125,7 +115,7 @@ function refreshTrip(){
  $('#trip-total strong').textContent='MOP '+amount(tripTotal);
  estimate($('#rides .estimate'),'五天合計 · '+planNames[plan],tripTotal,rows,[
   '其中計程車 MOP '+amount(taxi)+'（約 NT$ '+amount(taxi,true)+'），已含在合計內。免費接駁改搭的士另計。',
-  '以 1 MOP ≈ NT$ 4.10 換算。僅雙館版計入週日旋轉午餐。teamLab 與水舞間合併暫估。未含機票、住宿、摩天輪及個人購物。'
+  '以 1 MOP ≈ NT$ '+estimateRate().toFixed(2)+' 換算。僅雙館版計入週日旋轉午餐。teamLab 與水舞間合併暫估。未含機票、住宿、摩天輪及個人購物。'
  ]);
- showDayRoute(days.find(item=>item.day===dest));
+ if(redraw)showDayRoute(days.find(item=>item.day===dest));
 }

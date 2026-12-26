@@ -273,7 +273,14 @@ for(const b of $$('[data-spend]'))b.onclick=()=>{
  if(n)openCash(n-1);else go('cash',()=>offset(id('rate')));
 };
 const rate=id('rate'), calc=id('convert-value');
-rate.value=get('rate','');
+rate.value=get('rate',t.currency===t.homeCurrency?'1':(t.referenceRate||''));
+if(t.currency===t.homeCurrency){rate.value='1';rate.readOnly=true}
+id('use-amount').onclick=()=>{
+ if(Number(calc.value)>0&&Number(calc.value)<=9999999999){
+  id('amount').value=Number(calc.value).toFixed(2);id('expense-item').focus();
+ }else toast('請先填寫有效的正數金額');
+};
+const estimates=days.map(d=>engine.estimate(t,d));
 const ledger=get('ledger',[]),expenses=Array.isArray(ledger)?ledger.filter(x=>x&&days.some(d=>d.id===x.day)&&typeof x.item==='string'&&Number.isFinite(x.amount)&&x.amount>0&&['現金','刷卡'].includes(x.pay)):[];
 let previous=null;
 function drawCash(){
@@ -281,6 +288,15 @@ function drawCash(){
  const converted=n=>Number.isFinite(f*n)&&f>0?t.homeCurrency+' '+fmt.format(f*n):'';
  id('converted').textContent=calc.value&&Number(calc.value)>=0?converted(Number(calc.value))||'請先輸入匯率':'';
  id('ledger-total').textContent=t.currency+' '+fmt.format(total)+(converted(total)?' · 約 '+converted(total):'');
+ const show=range=>[...new Set(range.map(n=>fmt.format(n)))].join('–');
+ for(const [i,cost] of estimates.entries()){
+  const box=$('#d'+(i+1)+' .day-budget');box.hidden=!cost.items.length;
+  const list=box.querySelector('div');list.replaceChildren();
+  for(const [name,pair] of cost.items)list.append(el('p',name+' · '+show(pair)));
+  list.append(el('strong',t.currency+' '+show(cost.total)+(f>0?' · 約 '+t.homeCurrency+' '+show(cost.total.map(n=>f*n)):'')));
+ }
+ const budget=engine.sumRanges(estimates.map(c=>c.total));
+ id('budget-total').textContent=estimates.some(c=>c.items.length)?'已列項目預估 '+t.currency+' '+show(budget):'尚無已確認的預算項目。';
  id('undo').hidden=previous==null;
  id('ledger').replaceChildren(...expenses.map((x,i)=>{
   const li=el('li'),info=el('div'),day=days.find(d=>d.id===x.day);

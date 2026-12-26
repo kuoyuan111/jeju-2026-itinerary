@@ -9,7 +9,7 @@ function loadRates(){
  }catch(e){}
 }
 function saveRates(){
- const mopTwd=Math.max(0.1,Number(rateMopTwd.value)||4.1);
+ const mopTwd=Math.max(0.1,Number(rateMopTwd.value)||trip.referenceRate);
  const hkdMop=Math.max(0.5,Number(rateHkdMop.value)||1.03);
  try{localStorage.setItem(rateKey,JSON.stringify({mopTwd,hkdMop}))}catch(e){}
  return {mopTwd,hkdMop};
@@ -32,7 +32,7 @@ loadRates();syncCalc('mop');
 calcMop.oninput=()=>syncCalc('mop');
 calcHkd.oninput=()=>syncCalc('hkd');
 calcTwd.oninput=()=>syncCalc('twd');
-rateMopTwd.oninput=rateHkdMop.oninput=()=>{syncCalc(calcSource);renderCash()};
+rateMopTwd.oninput=rateHkdMop.oninput=()=>{syncCalc(calcSource);renderCash();refreshTrip(false)};
 for(const b of all('#calc [data-mop]'))b.onclick=()=>{calcMop.value=b.dataset.mop;syncCalc('mop')};
 const openCalc=()=>{syncCalc(calcSource);if(typeof calcDlg.showModal==='function')calcDlg.showModal()};
 id('calcBtn').onclick=openCalc;
@@ -95,7 +95,7 @@ function saveCash(){
  }catch(e){id('cash-error').textContent='無法儲存，這次修改只在本頁有效。請先備份。'}
 }
 function renderCash(){
- const mopTwd=Math.max(0.1,Number(rateMopTwd.value)||4.1);
+ const mopTwd=Math.max(0.1,Number(rateMopTwd.value)||trip.referenceRate);
  const visible=cashData.items.filter(it=>!cashFilter.value||it.day===cashFilter.value);
  const sum=(items,pay)=>items.reduce((n,it)=>n+(it.pay===pay?Math.round(it.amt*100):0),0)/100;
  const cashSpent=sum(cashData.items,'cash'),cardSpent=sum(cashData.items,'card');

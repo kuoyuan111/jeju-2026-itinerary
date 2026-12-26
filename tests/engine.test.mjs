@@ -46,3 +46,14 @@ test('only future flexible stops are suggested as delays grow',()=>{
  assert.equal(guide.activeStop(times,20).index,1);
  assert.equal(guide.activeStop(times,40),null);
 });
+
+test('all four plans charge only the active route, and count each venue once per day',()=>{
+ const trip=data('macao-2027');
+ const cost=plan=>guide.sumRanges(guide.schedule(trip,plan).days.map(day=>guide.estimate(trip,day).total));
+ assert.deepEqual(cost('regular'),[4051,6361]);
+ assert.deepEqual(cost('dual'),[5367,7811.4]);
+ assert.deepEqual(cost('early'),[4051,6361]);
+ assert.deepEqual(cost('science'),[3976,6286]);
+ const day={stops:[{place:'race'},{place:'race'}],costs:[{label:'成人',amount:[10,12],quantity:2}]};
+ assert.deepEqual(guide.estimate(trip,day).total,[220,224]);
+});
