@@ -823,6 +823,8 @@ a.loc:hover{transform:scale(1.15)}
 #meet-tools{display:flex;flex-wrap:wrap;gap:.5rem}
 #meet-tools button{background:var(--sky)}
 @media print{#meeting[open]{display:none!important}}
+#meeting label{display:block;margin-bottom:.6rem;font-size:.94rem}
+#meeting label input,#meeting label select{min-width:0;font-size:1rem}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -1607,6 +1609,8 @@ a.loc:hover{transform:scale(1.15)}
   <div class="quick-head"><strong id="meeting-title">集合卡</strong><button type="button" id="meet-close">關閉</button></div>
   <div class="quick-body">
    <label>集合站點<select id="meet-stop"></select></label>
+   <label>集合時間<input type="time" id="meet-time" required></label>
+   <label>碰面位置（選填）<input type="text" id="meet-note" maxlength="36" autocomplete="off" placeholder="例如正門右側"></label>
    <div id="meet-card" aria-live="polite"></div>
    <div id="meet-tools"></div>
   </div>
@@ -3621,6 +3625,7 @@ function updateDeadline(rows){
   break;
  }
 }
+const meetTime=id('meet-time'),meetNote=id('meet-note');
 const meeting=id('meeting'),meetStop=id('meet-stop'),meetCard=id('meet-card');
 function openMeeting(){
  const rows=quickRows();
@@ -3631,12 +3636,21 @@ function openMeeting(){
 }
 function setMeeting(){
  const row=quickRows()[meetStop.selectedIndex];
+ meetTime.value=row.time.slice(-5);meetNote.value='';
+ paintMeeting();
+}
+function paintMeeting(){
+ const row=quickRows()[meetStop.selectedIndex];
  const when=doc.createElement('strong'),where=doc.createElement('div');
- when.textContent=row.time;where.textContent=row.name;
- meetCard.replaceChildren(dayDates[quickDay]+' · 澳門／台灣時間集合',when,where);
+ when.textContent=meetTime.value||'請選時間';where.textContent=row.name;
+ const offset=row.time.startsWith('次日')?1:row.time.startsWith('兩天後')?2:0;
+ const date=new Date(Date.UTC(2027,0,28+Number(quickDay[1])+offset));
+ meetCard.replaceChildren((date.getUTCMonth()+1)+'/'+date.getUTCDate()+' · 集合時間（UTC+8）',when,where,meetNote.value.trim());
 }
 meetStop.onchange=setMeeting;
 id('meet-close').onclick=()=>meeting.close();
+meetTime.oninput=meetNote.oninput=paintMeeting;
+meeting.addEventListener('close',()=>{meetNote.value='';meetCard.replaceChildren()});
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){

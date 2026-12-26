@@ -619,6 +619,12 @@ try {
         await page.selectOption('#meet-stop','2');
         assert.match(await page.innerText('#meet-card'),/喜蓮/);
       },
+      async function run08() {
+        await open();await quick();await page.getByRole('button',{name:'集合卡'}).click();
+        await page.fill('#meet-time','11:40');await page.fill('#meet-note','門口');
+        assert.match(await page.innerText('#meet-card'),/11:40[\s\S]*門口/);
+        assert.equal(await page.locator('#d2 .is-now time').first().textContent(),'10:50');
+      },
     ];
     for (const run of cases) {
       await run();
