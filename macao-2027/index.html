@@ -1193,6 +1193,49 @@ a.loc:hover{transform:scale(1.15)}
   .chapter .day-photo button .ico{display:none}
  }
 }
+@media screen{
+ /* One continuous route, with numbered waypoints */
+ .schedule{background:none;border:none;border-radius:0;box-shadow:none}
+ .schedule .schedHead{padding:.35rem .12rem .85rem}
+ .day-kit,.journal{background:var(--paper);border-color:var(--edge)}
+ .day-kit summary,.journal summary{display:flex;justify-content:space-between;padding-inline:0}
+ .day-kit summary::after,.journal summary::after{content:"";width:.47rem;height:.47rem;border:solid var(--jade);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:.28rem}
+ :is(.day-kit,.journal)[open] summary::after{transform:rotate(225deg)}
+ .events{margin-top:1rem}
+ .schedule .stop{grid-template-columns:1.8rem minmax(0,1fr);column-gap:.7rem;margin-left:0;padding-left:0;border-left:0;padding-bottom:1rem}
+ .schedule .stop:last-child{padding-bottom:0}
+ .schedule .stop .num{box-shadow:0 0 0 4px var(--cream);background:var(--tone);color:var(--paper);width:1.8rem;height:1.8rem}
+ .schedule .stop:not(:last-child)::before{border-color:color-mix(in srgb,var(--tone) 27%,var(--edge))}
+ .schedule .stop .when{font-variant-numeric:tabular-nums}
+ .schedule .stop:is(.show,.rest) .num{color:white}
+ .schedule .stop h4{font-size:1.19rem;letter-spacing:.01em;margin-bottom:.2rem}
+ .schedule .description{padding-top:.12rem}
+ .schedule .stop::after{background:var(--paper)}
+ .schedule .mode{display:block;background:transparent;border-radius:0;border:0;padding:0;font-weight:720;color:var(--ink);text-wrap:pretty}
+ .schedule .leg{border-radius:6px;background:var(--wash);color:var(--jade);margin:.45rem 0 .72rem}
+ .schedule .description p{line-height:1.75}
+ .schedule .taxi-btn,.schedule .save-place{min-height:44px;margin-top:.65rem;padding:.5rem .75rem;border-radius:10px;font-size:.89rem;vertical-align:middle}
+ .schedule .taxi-btn+.save-place{margin-left:.5rem}
+ .schedule .save-place:not([aria-pressed=true]){background:var(--wash)}
+ .schedule .stop[data-live]::after{border-color:var(--jade);box-shadow:inset 0 3px var(--jade),var(--shadow)}
+ .schedule .stop.is-next::after{box-shadow:inset 0 3px #be772e,var(--shadow);border-color:#be772e}
+ .schedule .stop.is-now h4::before{content:"進行中";vertical-align:.1em}
+ .schedule .stop.is-next h4::before{content:"下一站";background:#975314;vertical-align:.1em}
+ @media(max-width:480px){
+  .schedule .stop{column-gap:.48rem}
+  .schedule .stop .when{padding-left:.85rem;padding-right:3.2rem}
+  .schedule .stop h4{margin-right:1.65rem}
+  .schedule .stop .description{padding-inline:.85rem}
+  .schedule .stop .loc{top:.65rem;right:.58rem}
+ }
+ @media(max-width:360px){
+  .schedule .stop{column-gap:.36rem}
+  .schedule .stop .when,.schedule .stop .description{padding-left:.65rem}
+  .schedule .stop h4{margin-right:0;text-wrap:pretty}
+  .big .schedule .stop[data-live] h4::before{display:block;width:fit-content;margin-bottom:.35rem}
+  .schedule .taxi-btn,.schedule .save-place{padding-inline:.55rem}
+ }
+}
 </style></head>
  <body data-family="1"><svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><g id="i-wallet"><path d="M19 8V4L5 6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16V8H4m17 4h-5v4h5"/></g><g id="i-pin"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.8"/></g><g id="i-expand"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></g><g id="i-next"><path d="M4 12h16m-6-6 6 6-6 6"/></g><g id="i-angle"><path d="M6 9l6 6 6-6"/></g><g id="i-map"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></g><g id="i-star"><path d="M3 21h18M5 21V4h9v17m0-12h5v12M8 8h3m-3 4h3m-3 4h3"/></g><g id="i-plate"><path d="M3 3v6c0 3.6 7 3.6 7 0V3M6.5 3v18M20 21V3q-5 1-5 11h5"/></g><g id="i-bus"><rect x="4" y="3" width="16" height="16" rx="3.5"/><path d="M4 7h16M4 13h16M7 19v2m10-2v2M8 16h.05M16 16h.05"/></g><g id="i-bag"><path d="M8 5V2h8v3M5 6h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2ZM8 10v6m8-6v6M7 20v2m10-2v2"/></g><g id="i-arrow"><path d="M5 19 19 5M7 5h12v12"/></g><g id="i-phone"><path d="M5 3h4l1.5 5-2.7 2.5a18 18 0 0 0 5.7 5.7l2.5-2.7 5 1.5v4q0 2-2.5 2C11 21 3 13 3 5.5Q3 3 5 3Z"/></g><g id="i-clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></g><g id="i-info"><circle cx="12" cy="12" r="9"/><path d="M12 7v.4m0 4V17"/></g><g id="i-close"><path d="M5 5l14 14M5 19 19 5"/></g><g id="i-plus"><path d="M4 12h16M12 4v16"/></g><g id="i-minus"><path d="M4 12h16"/></g><g id="i-calendar"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2"/></g><g id="i-back"><path d="m6 11 6-6 6 6M12 5v15"/></g><g id="i-check"><path d="m4 13 5 5 11-12"/></g><g id="i-print"><path d="M6 9V3h12v6m0 9h3V9H3v9h3m0-4h12v7H6zM17 12h1"/></g><g id="i-share"><path d="M5 10H3v11h18V10h-3M12 15V3m-5 5 5-5 5 5"/></g><g id="i-size"><path d="M3 19 9 4l6 15m-9-6h6m3-4h7m-3.5-3.5v7"/></g><g id="i-moon"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></g><g id="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></g><g id="i-taxi"><path d="M5 17h14M6 17l1.5-6h9L18 17M4 17v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M9 6h6v2H9zM7 17v2m10-2v2"/></g><g id="i-coin"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c0-1.2-1.1-2-2.5-2s-2.5.8-2.5 2c0 2.4 5 1.4 5 4 0 1.2-1.1 2-2.5 2s-2.5-.8-2.5-2M12 5.5v13"/></g><g id="i-copy"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g><g id="i-lock"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g><g id="i-cloud"><path d="M6.5 18H18a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.7 8.5 4.2 4.2 0 0 0 6.5 18Z"/></g></defs></svg><header class="banner"><div class="wrap mast"><div class="intro"><div class="dateline">MACAO &nbsp; / &nbsp; 2027.01.29 — 02.02 <span class="family">家庭版</span></div><h1>澳門，慢慢玩五天</h1><p>兩大一小 · 孩子 12 歲 · 威尼斯人住四晚</p><div id="countdown" class="js-only"></div></div><svg class="skyline" viewBox="0 0 550 165" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
