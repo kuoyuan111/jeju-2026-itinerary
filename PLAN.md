@@ -654,3 +654,7 @@ hotfix/緊急修復       - 緊急修復
 - **R28** 小螢幕方案標籤不再斷字，新增鍵盤搜尋、圖冊焦點控制、濟州每日獨立列印分頁。三份版面檢查、12 種寬度及 WebKit 和 Firefox 的換旅程流程通過。
 - **R29** 用可攜式樣版的引擎直接產生澳門四方案。逐站比對 9 組、76 筆，補齊三幣換算與出門緩衝，擋下時間重疊與事件衝突。停服後 Chromium、WebKit、Firefox 皆可再開與切換。
 - **R30** 完成四階段與三種換城市 Prompt，提供本機家庭版及可交給 AI 的獨立 ZIP。完整回歸、發布檔案與 Windows、Ubuntu 交叉建置驗證通過。
+
+### 部署環境補正
+
+2026/12/26 第 30 輪後的 [首次部署](https://github.com/kuoyuan111/jeju-2026-itinerary/actions/runs/51923451985) 在安裝瀏覽器時中止。`ubuntu-latest` 當次使用 Ubuntu 26.04，鎖定的 Playwright 1.60.0 無法安裝該平台的 Chromium Headless Shell。建置工作改用已在本機 Ubuntu 24.04.3 驗證的 `ubuntu-24.04`，保留離線安裝、更新失敗與快取隔離測試。
