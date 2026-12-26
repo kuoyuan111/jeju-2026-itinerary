@@ -650,3 +650,47 @@ field('today-shortcut', async ({ go, p, loc, click, text }) => {
   assert.match(await text('[data-trip="macao-2027"] .trip-state'), /還有 1 天/);
   assert.equal(await p.locator('#today-trips a').count(), 0);
 });
+
+field('custom-prompt', async ({ go, ctx, p, loc, click, text, fill }) => {
+  await go('', '#create-trip');
+  await ctx.setOffline(true);
+  await fill('#city-prompt', '保留我的原稿');
+  await click('[data-prompt="custom"]');
+  await fill('#prompt-city', '   ');
+  await fill('#prompt-start', '2028-02-28');
+  await fill('#prompt-days', '3');
+  await click('#make-prompt');
+  assert.equal(await loc('#city-prompt').inputValue(), '');
+  await fill('#prompt-city', '京都');
+  await loc('#prompt-mode').selectOption({ label: '大眾運輸與步行' });
+  await fill('#prompt-wishes', '兩大一小，午休 <b>1h</b>');
+  await click('#make-prompt');
+  const prompt = await loc('#city-prompt').inputValue();
+  assert.match(prompt, /京都.*2028-02-28 至 2028-03-01.*3 天/);
+  assert.match(prompt, /大眾運輸與步行.*午休 <b>1h<\/b>/);
+  assert.match(prompt, /先讀 AI-START.md/);
+  assert.doesNotMatch(prompt, /福岡|大阪|濟州島|Asia\/Tokyo/);
+  await click('[data-prompt="change"]');
+  assert.equal(await loc('#city-prompt').inputValue(), '保留我的原稿');
+  await click('[data-prompt="custom"]');
+  assert.equal(await loc('#city-prompt').inputValue(), prompt);
+  await fill('#prompt-days', '91');
+  await click('#make-prompt');
+  assert.equal(await loc('#city-prompt').inputValue(), prompt);
+  await fill('#prompt-days', '1');
+  await click('#make-prompt');
+  assert.match(await text('#prompt-hint'), /一日遊/);
+  await fill('#prompt-days', '3');
+  await fill('#prompt-start', '2028-12-31');
+  await click('#make-prompt');
+  assert.match(await text('#prompt-hint'), /2029-01-02/);
+  await fill('#city-prompt', '手改草稿');
+  p.once('dialog', (dialog) => dialog.dismiss());
+  await click('#make-prompt');
+  assert.equal(await loc('#city-prompt').inputValue(), '手改草稿');
+  assert.doesNotMatch(await p.evaluate(() => JSON.stringify(localStorage)), /京都|午休/);
+  for (const width of [320, 390, 720, 1000]) {
+    await p.setViewportSize({ width, height: 820 });
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+});

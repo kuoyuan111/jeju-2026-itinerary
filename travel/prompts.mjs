@@ -34,10 +34,22 @@ export function creator(e, icon, starter) {
   return `<details class="creator" id="create-trip"><summary>${icon('plus')}<span>建立新旅程<small>換城市的範例 Prompt</small></span>${icon('angle')}</summary>
     <div class="creator-body">
       <h3>換城市，沿用這套手帳</h3>
-      <p>挑一個範例，直接修改城市、日期和旅行需求，再把指令和樣版交給 AI。這裡只編輯文字，內容不會上傳或儲存。</p>
+      <p>選擇範例或填寫自訂城市，將指令和樣版交給 AI。輸入只留在這個分頁，請在離開前複製。</p>
       <div class="creator-options" role="group" aria-label="範例 Prompt">
-      ${examples.map((p) => `<button type="button" data-prompt="${p.key}" aria-pressed="${p === selected}">${e(p.title)}<small>${e(p.label)}</small></button>`).join('')}</div>
-      <label for="city-prompt">可編輯的範例 Prompt</label>
+      ${examples.map((p) => `<button type="button" data-prompt="${p.key}" aria-pressed="${p === selected}">${e(p.title)}<small>${e(p.label)}</small></button>`).join('')}
+      <button type="button" data-prompt="custom" aria-pressed="false">自訂城市<small>填寫旅程需求</small></button></div>
+      <form id="prompt-form" hidden autocomplete="off">
+        <label>目的地<input id="prompt-city" required maxlength="24" placeholder="例如，京都"></label>
+        <label>出發日<input id="prompt-start" type="date" required min="1900-01-01" max="9998-12-31"></label>
+        <label>旅行天數<input id="prompt-days" type="number" value="5" min="1" max="90" required inputmode="numeric"></label>
+        <label>交通方式<select id="prompt-mode">
+          <option>待確認</option><option>大眾運輸與步行</option><option>自駕</option><option>包車與步行</option><option>混合交通</option>
+        </select></label>
+        <label class="wide">同行人數與偏好（選填）<input id="prompt-wishes" maxlength="320" placeholder="例如，兩大一小、午休、少爬坡"></label>
+        <button type="submit" id="make-prompt">產生換城市指令</button>
+        <span id="prompt-hint" role="status">只填行程需求，請勿提供個資。</span>
+      </form>
+      <label for="city-prompt">可編輯的 Prompt</label>
       <textarea id="city-prompt" rows="11" autocomplete="off" spellcheck="false">${e(selected.text)}</textarea>
       <div class="creator-actions"><button type="button" id="copy-prompt">${icon('copy')} 複製指令</button>
       ${starter ? '<a href="./travel-starter.zip" download>下載 AI 樣版包</a>' : ''}<button type="button" id="reset-prompt">重設範例</button></div>
@@ -46,17 +58,29 @@ export function creator(e, icon, starter) {
     </div></details>
     <script>(() => {
       const examples=${JSON.stringify(Object.fromEntries(examples.map((p) => [p.key, p.text]))).replaceAll('<', '\\u003c')};
+      const instructions=${JSON.stringify(instructions).replaceAll('<', '\\u003c')};
+      const form=document.getElementById('prompt-form');
+      examples.custom='';
       const edits={...examples};
       const area=document.getElementById('city-prompt'),result=document.getElementById('prompt-result');
       const options=document.querySelectorAll('[data-prompt]');
       let current='change';
       const select=key=>{
         current=key;
+        form.hidden=key!=='custom';
         for(const b of options)b.setAttribute('aria-pressed',String(b.dataset.prompt===current));
         area.value=edits[current];area.scrollTop=0;result.textContent='';
       };
       for(const b of options)b.onclick=()=>select(b.dataset.prompt);
       area.oninput=()=>{edits[current]=area.value;result.textContent=''};
+      (${customPrompt.toString()})(form,instructions,(value)=>{
+        if(edits.custom!==examples.custom && !confirm('重新產生會取代手動編輯的自訂指令，確定繼續？'))return false;
+        edits.custom=examples.custom=value;
+        select('custom');
+        area.focus();
+        result.textContent='已產生指令，可繼續修改。';
+        return true;
+      });
       document.getElementById('reset-prompt').onclick=()=>{edits[current]=examples[current];select(current)};
       document.getElementById('copy-prompt').onclick=async()=>{
         if(!area.value.trim()){area.focus();result.textContent='請輸入指令或重設範例。';return}
@@ -67,4 +91,35 @@ export function creator(e, icon, starter) {
       document.querySelector('.jump-create').addEventListener('click',()=>{document.getElementById('create-trip').open=true});
       reveal();addEventListener('hashchange',reveal);
     })();</script>`;
+}
+
+function customPrompt(form, instructions, submit) {
+  const input = (name) => document.getElementById('prompt-' + name);
+  const city = input('city'), hint = input('hint');
+  city.oninput = () => city.setCustomValidity('');
+  form.oninput = () => { hint.textContent = '填好後請按「產生換城市指令」套用。'; };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const place = city.value.trim();
+    if (!place) {
+      city.setCustomValidity('請填寫目的地');
+      city.reportValidity();
+      return;
+    }
+    const start = input('start').value;
+    const days = input('days').valueAsNumber;
+    const end = new Date(Date.parse(start) + (days - 1) * 86400000).toISOString().slice(0, 10);
+    const range = days === 1 ? start + ' 一日遊' : start + ' 至 ' + end + '，共 ' + days + ' 天';
+    const mode = input('mode').value;
+    const wishes = input('wishes').value.trim();
+    const prompt = [
+      '請沿用澳門版家庭旅行手帳的設計與功能，另建「' + place + '」行程（' + range + '）。',
+      '交通方式為' + mode + '。' + (wishes ? '同行人數與偏好為「' + wishes + '」。' : ''),
+      '按目的地重新規劃每日動線、用餐、休息、住宿區域與雨備。保留行程切換、離線圖卡、司機卡、記帳、打包清單及行事曆。',
+      '設定目的地時區、當地幣別與地圖，換算為 TWD，列出在地語言地名。不得沿用舊旅程的航班、飯店、票價或私人提醒。',
+      '',
+      instructions,
+    ].join('\n');
+    if (submit(prompt)) hint.textContent = range;
+  };
 }

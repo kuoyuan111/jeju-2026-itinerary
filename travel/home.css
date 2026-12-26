@@ -792,3 +792,50 @@ footer.wrap {
 @media (max-width: 560px) {
   #offline-all { width: 100%; }
 }
+
+#prompt-form:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  background: #ecf4f1;
+  border-radius: 12px;
+}
+#prompt-form label { margin: 0; min-width: 0; }
+#prompt-form .wide { grid-column: 1 / -1; }
+#prompt-form input, #prompt-form select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin-top: 0.3rem;
+  background: #fff;
+  color: inherit;
+  font: 400 1rem/1.4 system-ui;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #90b4ab;
+  border-radius: 8px;
+}
+#make-prompt {
+  grid-column: span 2;
+  background: #ffdf9f;
+  border-color: #cc9b55;
+  color: #153942;
+}
+#prompt-hint { grid-column: span 2; font-size: 0.91rem; }
+@media (max-width: 820px) {
+  #prompt-form:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .creator-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #prompt-form:not([hidden]) { padding: 0.85rem; }
+  #prompt-form label:first-child, #prompt-form label:nth-child(2) { grid-column: span 2; }
+}
+@media (max-width: 400px) {
+  #prompt-form label { grid-column: span 2; }
+}
+@media (prefers-color-scheme: dark) {
+  #prompt-form:not([hidden]) { background: #20434c; }
+  #prompt-form input, #prompt-form select { color-scheme: dark; background: #0d2e34; }
+}
