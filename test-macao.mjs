@@ -676,6 +676,13 @@ try {
         assert.ok(await size()>before);
         assert.ok(await page.locator('#quick').evaluate(el=>el.scrollWidth<=el.clientWidth));
       },
+      async function run17() {
+        await open();
+        const star=page.locator('#d2 .is-now .save-place');
+        await star.click();await page.reload();
+        assert.equal(await star.getAttribute('aria-pressed'),'true');
+        await star.click();assert.equal(await star.getAttribute('aria-pressed'),'false');
+      },
     ];
     for (const run of cases) {
       await run();

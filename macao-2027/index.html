@@ -839,6 +839,9 @@ a.loc:hover{transform:scale(1.15)}
 #quick .quick-head{gap:.35rem;padding:.5rem .7rem}
 #quick .quick-head button{padding-inline:.5rem}
 #quick-title{margin-right:auto}
+.save-place{min-height:44px;padding:.35rem .55rem;font-weight:700;font-size:.9rem;color:var(--ink)}
+.save-place[aria-pressed=true]{background:#ffdf9b;color:#503412;border-radius:9px}
+@media print{.save-place{display:none!important}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -3048,6 +3051,7 @@ function makeFile(){
  root.querySelectorAll('#quick-share button:not(#day-image)').forEach(el=>el.remove());
  root.querySelector('#quick-booking').removeAttribute('open');
  root.querySelector('#quick-booking div').replaceChildren();
+ root.querySelectorAll('.save-place').forEach(el=>el.remove());
  root.querySelector('#resume-day').remove();
  root.querySelector('#cash-undo').textContent='復原刪除';
  root.querySelector('#cash-total').replaceChildren();
@@ -3757,6 +3761,34 @@ id('quick-size').onclick=()=>{
  const enlarged=quick.classList.toggle('enlarged');
  id('quick-size').setAttribute('aria-pressed',String(enlarged));
 };
+const favoritesKey='macao-2027-favorites-v1-'+(own?'family':'travel');
+let favorites=new Set();
+try{
+ const values=JSON.parse(localStorage.getItem(favoritesKey));
+ if(Array.isArray(values))favorites=new Set(values.filter(v=>typeof v==='string'));
+}catch{}
+const favoriteRows=[];
+function reflectFavorites(){
+ for(const {key,button} of favoriteRows){
+  button.setAttribute('aria-pressed',String(favorites.has(key)));
+  button.textContent=favorites.has(key)?'★ 已收藏':'☆ 收藏';
+ }
+}
+for(const stop of all('.panel .stop')){
+ const title=stop.querySelector('h4');
+ if(!title)continue;
+ const panel=stop.closest('.panel').id;
+ const name=title.textContent,key=panel+'-'+name;
+ const button=control('',()=>{
+  if(favorites.has(key))favorites.delete(key);else favorites.add(key);
+  reflectFavorites();
+  try{localStorage.setItem(favoritesKey,JSON.stringify([...favorites]))}catch{notify('收藏只在本頁有效')}
+ });
+ button.className='save-place js-only';button.setAttribute('aria-label','收藏 '+name);
+ title.parentElement.append(button);
+ favoriteRows.push({key,button,name,panel,stop});
+}
+reflectFavorites();
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){
