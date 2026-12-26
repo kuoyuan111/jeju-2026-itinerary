@@ -728,10 +728,19 @@ try {
         await open();await page.click('#calcBtn');await page.fill('#calc-hkd','100');
         await page.fill('#rate-hkd-mop','1.05');
         assert.equal(await page.inputValue('#calc-hkd'),'100');
-        assert.equal(await page.inputValue('#calc-mop'),'105.0');
+        assert.equal(Number(await page.inputValue('#calc-mop')),105);
         await page.fill('#calc-twd','500');
         await page.fill('#rate-mop-twd','4');
-        assert.equal(await page.inputValue('#calc-mop'),'125.0');
+        assert.equal(Number(await page.inputValue('#calc-mop')),125);
+      },
+      async function run25() {
+        await open('d4~dual');await page.click('#calcBtn');await page.fill('#calc-mop','120.25');
+        await page.click('#calc-log');
+        await page.waitForSelector('#cash-form [name=item]:focus');
+        assert.equal(await page.inputValue('#cash-form [name=amt]'),'120.25');
+        assert.equal(await page.inputValue('#cash-form [name=day]'),'D4');
+        await page.click('#calcBtn');await page.fill('#calc-mop','200');await page.click('#calc-log');
+        assert.match(await page.innerText('#calc-status'),/未儲存/);
       },
     ];
     for (const run of cases) {

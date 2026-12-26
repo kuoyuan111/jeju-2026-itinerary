@@ -1695,6 +1695,8 @@ a.loc:hover{transform:scale(1.15)}
     <button type="button" data-mop="1000">MOP 1,000</button>
    </div>
    <div id="calc-tip"></div>
+   <button type="button" id="calc-log" class="outside">帶入記帳</button>
+   <small id="calc-status" role="status"></small>
   </div>
  </dialog>
  <script>(function(){
@@ -3077,6 +3079,8 @@ function makeFile(){
  root.querySelector('#cash-csv').disabled=true;
  root.querySelector('#cash-compare').replaceChildren();
  root.querySelector('#cash-total').replaceChildren();
+ root.querySelector('#calc-status').replaceChildren();
+ root.querySelector('#calc-tip').replaceChildren();
  root.querySelector('#cash-error').replaceChildren();
  root.querySelector('#cash-form [type=submit]').textContent='記一筆';
  if(root.querySelector('#cash-start'))root.querySelector('#cash-start').setAttribute('value','1500');
@@ -3202,12 +3206,12 @@ function saveRates(){
 }
 let calcSource='mop';
 function syncCalc(from){
- calcSource=from;
+ calcSource=from;id('calc-status').textContent='';
  const {mopTwd,hkdMop}=saveRates();
  let mop=0,hkd=0,twd=0;
  if(from==='mop'){mop=Math.max(0,Number(calcMop.value)||0);hkd=mop/hkdMop;twd=mop*mopTwd;calcHkd.value=hkd?hkd.toFixed(1):'';calcTwd.value=twd?Math.round(twd):''}
- else if(from==='hkd'){hkd=Math.max(0,Number(calcHkd.value)||0);mop=hkd*hkdMop;twd=mop*mopTwd;calcMop.value=mop?mop.toFixed(1):'';calcTwd.value=twd?Math.round(twd):''}
- else{twd=Math.max(0,Number(calcTwd.value)||0);mop=twd/mopTwd;hkd=mop/hkdMop;calcMop.value=mop?mop.toFixed(1):'';calcHkd.value=hkd?hkd.toFixed(1):''}
+ else if(from==='hkd'){hkd=Math.max(0,Number(calcHkd.value)||0);mop=hkd*hkdMop;twd=mop*mopTwd;calcMop.value=mop?mop.toFixed(2):'';calcTwd.value=twd?Math.round(twd):''}
+ else{twd=Math.max(0,Number(calcTwd.value)||0);mop=twd/mopTwd;hkd=mop/hkdMop;calcMop.value=mop?mop.toFixed(2):'';calcHkd.value=hkd?hkd.toFixed(1):''}
  const diffMop=Math.max(0,mop*(hkdMop-1));
  const diffTwd=Math.round(diffMop*mopTwd);
  calcTip.textContent=mop>0
@@ -3879,6 +3883,25 @@ function exportLedger(items,rate){
  }
  downloadText('macao-expenses-'+(cashFilter.value||'all')+'.csv','\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv');
 }
+id('calc-log').onclick=()=>{
+ const value=Number(calcMop.value);
+ const status=id('calc-status');
+ if(!validAmount(value)||!value){status.textContent='請先輸入有效金額。';return}
+ if(editingExpense||fields.amt.value||fields.namedItem('item').value){
+  status.textContent='已有未儲存的帳目，請先完成或取消。';return;
+ }
+ const day=Object.hasOwn(dayDates,dest)?dest.toUpperCase():cashDay();
+ const fill=()=>{
+  cashFilter.value=day;cashFilter.onchange();
+  fields.amt.value=value.toFixed(2);fields.namedItem('item').focus();
+ };
+ calcDlg.close();
+ if(dest==='rides')fill();
+ else{
+  window.addEventListener('hashchange',fill,{once:true});
+  location.hash=hashFor('rides',plan);
+ }
+};
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){
