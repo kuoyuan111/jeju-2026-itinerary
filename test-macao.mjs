@@ -702,6 +702,14 @@ try {
         await page.fill('#stop-query','D1 熊貓');
         assert.equal(await page.locator('#stop-results li').count(),0);
       },
+      async function run21() {
+        await open('rides~dual');
+        await page.selectOption('#cash-filter','D3');
+        assert.match(await page.innerText('#cash-compare'),/行程預估 MOP/);
+        const dual=await page.innerText('#cash-compare');
+        await open('rides');await page.selectOption('#cash-filter','D3');
+        assert.notEqual(await page.innerText('#cash-compare'),dual);
+      },
     ];
     for (const run of cases) {
       await run();
