@@ -777,6 +777,11 @@ a.loc:hover{transform:scale(1.15)}
 .delay-tip:not(:empty){padding:.7rem .85rem;background:var(--sky);border-left:4px solid #d79441;border-radius:9px;font-size:.86rem}
 .delay-tip button{display:block;text-align:left;font-weight:650;min-height:44px;text-decoration:underline;text-underline-offset:.2rem}
 @media print{.delay-tip{display:none!important}}
+.journal{margin:1rem 0;border:1px solid var(--line);border-radius:12px;padding:0 1rem}
+.journal summary{font-weight:700;padding:.75rem 0}
+.journal textarea{display:block;background:var(--cream);border:1px solid #88a8a3;color:var(--ink);padding:.6rem;border-radius:8px;width:100%;font-size:1rem;resize:vertical}
+.journal small{display:block;margin:.5rem 0;color:var(--soft)}
+@media print{.journal{display:none!important}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -2498,6 +2503,29 @@ timeDialog.querySelector('form').onsubmit=e=>{e.preventDefault();recordTime(fals
 timeDialog.querySelector('.clock-clear').onclick=()=>recordTime(true);
 for(const b of timeDialog.querySelectorAll('.clock-cancel,.clock-close'))b.onclick=()=>timeDialog.close();
 
+const journalPrefix='macao-2027-journal-v1-'+(own?'family':'travel')+'-';
+const journals=new Map();
+for(const [day,date] of Object.entries(dayDates)){
+ const panel=id(day),box=doc.createElement('details'),summary=doc.createElement('summary');
+ const input=doc.createElement('textarea'),status=doc.createElement('small');
+ const key=journalPrefix+day;
+ box.className='journal js-only';summary.textContent=date+' 旅遊日記';
+ input.setAttribute('aria-label',summary.textContent);
+ input.placeholder='今天最喜歡哪一站？記下餐廳、好玩的事或明天要買的東西。';
+ input.autocomplete='off';input.rows=4;
+ status.setAttribute('role','status');
+ status.textContent='只存在這台裝置，不列印或放入分享行程。';
+ try{input.value=localStorage.getItem(key)||''}catch{}
+ input.oninput=()=>{
+  try{
+   if(input.value)localStorage.setItem(key,input.value);else localStorage.removeItem(key);
+   status.textContent=input.value?'日記已存在本機。':'已清空這天的日記。';
+  }catch{status.textContent='無法儲存，請先複製日記內容。'}
+ };
+ journals.set(day,{input,status});
+ box.append(summary,input,status);
+ panel.querySelector('.turn').before(box);
+}
 const dayKitKey='macao-2027-kit-v1-'+(own?'family':'travel');
 const dayKits=[];
 function readKit(){
@@ -2874,7 +2902,7 @@ function setupDayClock(schedule,number){
  paint();
 }
 function clearPersonalTimes(root){
- root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel,.ics-setting,.day-kit,.record-progress,.delay-tip').forEach(e=>e.remove());
+ root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel,.ics-setting,.day-kit,.record-progress,.delay-tip,.journal').forEach(e=>e.remove());
  root.querySelectorAll('.stop').forEach(e=>{e.classList.remove('is-now','is-next');e.removeAttribute('data-live');e.removeAttribute('data-finished')});
  root.querySelectorAll('.when[data-original]').forEach(el=>el.replaceWith(originalTimes[el.dataset.original].cloneNode(true)));
 }

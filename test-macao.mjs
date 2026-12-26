@@ -614,6 +614,15 @@ try {
     assert.equal(await timing.locator('input').inputValue(), '11:10');
     await restore();
     assert.equal(await advice.count(), 0);
+    const diary = page.locator('#d2 .journal');
+    await diary.locator('summary').click();
+    await diary.locator('textarea').fill('PRIVATE-D2 熊貓很可愛');
+    await page.reload();
+    assert.equal(await diary.locator('textarea').inputValue(), 'PRIVATE-D2 熊貓很可愛');
+    assert.equal(await page.locator('#d3 .journal textarea').inputValue(), '');
+    await page.emulateMedia({media:'print'});
+    assert.ok(await diary.isHidden());
+    await page.emulateMedia({media:'screen'});
     console.log('Travel day tools passed');
   }
 
@@ -873,6 +882,10 @@ try {
     // Exported HTML privacy & hidden state check via real makeFile() download
     await page.goto(url + '?travel=1&now=2027-01-30T11:15#d2');
     await nav('home');
+    await nav('d2');
+    await page.click('#d2 .journal summary');
+    await page.fill('#d2 .journal textarea', 'HIDDEN-TRIP-DIARY');
+    await nav('home');
     await page.locator('#stop-query').fill('熊貓');
     await page.locator('#share').click();
     const [dlHtml] = await Promise.all([
@@ -880,6 +893,7 @@ try {
       page.locator('#sharebody a[download="macau-2027.html"]').click()
     ]);
     const exportedText = fs.readFileSync(await dlHtml.path(), 'utf8');
+    assert.ok(!exportedText.includes('HIDDEN-TRIP-DIARY'));
     assert.match(exportedText, /id="stop-results"><\/ul>/);
     assert.ok(!exportedText.includes('JX205-IMPORTED'), 'Vault secret leaked into exported HTML');
     assert.ok(!exportedText.includes('66.25（約 NT$ 265'), 'Daily total leaked');
