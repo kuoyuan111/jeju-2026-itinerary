@@ -690,6 +690,11 @@ try {
         await page.locator('#favorite-list button').filter({hasText:'旋轉餐廳'}).click();
         await page.waitForSelector('#d3 .stop:focus');
       },
+      async function run19() {
+        await open('d4~science');await quick();await page.click('#quick-rain summary');
+        assert.match(await page.innerText('#quick-rain p'),/科學館/);
+        assert.doesNotMatch(await page.innerText('#quick-rain p'),/賽車館/);
+      },
     ];
     for (const run of cases) {
       await run();

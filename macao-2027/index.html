@@ -846,6 +846,8 @@ a.loc:hover{transform:scale(1.15)}
 #favorite-list summary,#favorite-list button{min-height:44px;font-weight:700}
 #favorite-list button{display:block;text-align:left;border-top:1px solid var(--line);width:100%}
 @media print{#favorite-list{display:none!important}}
+#quick-rain{padding-block:.5rem;border-top:1px solid var(--line)}
+#quick-rain summary{min-height:44px;font-weight:700}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -1647,6 +1649,7 @@ a.loc:hover{transform:scale(1.15)}
       <div id="quick-share"><button type="button" id="day-image">下載當日行程圖</button></div>
    <small id="quick-status" role="status"></small>
    <details id="quick-booking"><summary>私人票券備忘</summary><div></div></details>
+   <details id="quick-rain"><summary>下雨怎麼走？</summary><p></p></details>
 <!-- Quick tools end -->
   </div>
  </dialog>
@@ -3051,6 +3054,8 @@ function makeFile(){
  if(root.querySelector('#vault-import-text'))root.querySelector('#vault-import-text').textContent='';
  root.querySelectorAll('#check-filter,#check-status').forEach(el=>el.remove());
  root.querySelectorAll('.checked-away').forEach(el=>el.classList.remove('checked-away'));
+ root.querySelector('#quick-rain').removeAttribute('open');
+ root.querySelector('#quick-rain p').textContent='';
  root.querySelector('#quick').classList.remove('enlarged');
  root.querySelector('#quick-size').setAttribute('aria-pressed','false');
  root.querySelectorAll('#quick-share button:not(#day-image)').forEach(el=>el.remove());
@@ -3598,6 +3603,8 @@ function quickRows(){
 }
 function drawQuick(){
  const rows=quickRows();
+ id('quick-rain').open=false;
+ id('quick-rain').querySelector('p').textContent=rainIdeas()[quickDay];
  hideBooking();
  updateDeadline(rows);id('quick-status').textContent='';
  id('quick-days').replaceChildren();
@@ -3811,6 +3818,15 @@ function renderFavorites(){
    goToStop(stop);
   }));
  }
+}
+function rainIdeas(){
+ return {
+  d1:'入境後先確認接駁車候車處。雨大或行李多可改搭的士，到飯店後在室內用餐。',
+  d2:'縮短官也街和戶外水舞停留，回威尼斯人大運河購物中心。摩天輪或纜車先查當天營運狀態。',
+  d3:'保留 teamLab 和水舞間的入場時間。'+(plan==='dual'?'旅遊塔午餐另留叫車時間。':'午休留在飯店，出發前先確認叫車處。'),
+  d4:'大三巴拍照與漁人碼頭可縮短，優先保留'+(plan==='dual'?'科學館和賽車館':plan==='science'?'科學館':'賽車館')+'。改搭的士時再確認回程上車處。',
+  d5:'前一晚確認退房與叫車，雨天預留車程，依航空公司公告核對班機。'
+ };
 }
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
