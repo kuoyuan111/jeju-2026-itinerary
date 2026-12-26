@@ -111,9 +111,10 @@ export function creator(e, icon, starter) {
         select(current);
         result.textContent='已復原取代前的指令。';
       };
-      (${promptFiles.toString()})(area,result,()=>current,replace);
+      const checkPrompt=(${promptFiles.toString()})(area,result,()=>current,replace);
       document.getElementById('copy-prompt').onclick=async()=>{
         if(!area.value.trim()){area.focus();result.textContent='請輸入指令或重設範例。';return}
+        if(!checkPrompt(area.value))return;
         try{await navigator.clipboard.writeText(area.value);result.textContent='已複製。可以貼給 AI，並附上行程資料。'}
         catch{area.focus();area.select();area.setSelectionRange(0,area.value.length);result.textContent='已選取全文，請按住文字複製，或按 Ctrl / ⌘ + C。'}
       };
@@ -157,12 +158,35 @@ function customPrompt(form, instructions, submit) {
 function promptFiles(area, result, selected, replace) {
   const input = document.getElementById('prompt-file');
   const max = 1024 * 1024;
+  // The trip backup also uses a .txt extension. Recognize our two formats even after a rename.
+  function backup(json) {
+    try {
+      const value = JSON.parse(json);
+      return (value?.v === 1 || value?.v === 2) && Boolean(
+        (value.tripId && value.values) || (value.vault && value.cash && value.checks)
+      );
+    } catch { return false; }
+  }
+  function checkPrompt(text) {
+    const blocked = () => {
+      result.textContent = '偵測到手帳私人備份。請回該旅程的行前備忘還原，勿交給 AI。';
+      return false;
+    };
+    if (text.trimStart().startsWith('{') && backup(text)) return blocked();
+    for (const [code] of text.matchAll(/eyJ[A-Za-z0-9+/]{24,}={0,2}/g)) {
+      try {
+        if (backup(atob(code))) return blocked();
+      } catch {}
+    }
+    return true;
+  }
   document.getElementById('prompt-save').onclick = () => {
     if (!area.value.trim()) {
       result.textContent = '請先填寫指令。';
       area.focus();
       return;
     }
+    if (!checkPrompt(area.value)) return;
     const blob = new Blob([area.value], { type: 'text/plain;charset=utf-8' });
     if (blob.size > max) {
       result.textContent = '指令超過 1 MB，請精簡後再儲存。';
@@ -193,8 +217,9 @@ function promptFiles(area, result, selected, replace) {
       result.textContent = '指令已變動，未取代。請重新選檔。';
     } else if (!content?.trim() || content.includes('\0')) {
       result.textContent = '請使用 1 MB 以內、有內容的 UTF-8 純文字檔（.txt）。原稿已保留。';
-    } else {
+    } else if (checkPrompt(content)) {
       replace(content.replace(/\r\n?/g, '\n'), '已讀入文字，請確認內容後再交給 AI。');
     }
   };
+  return checkPrompt;
 }

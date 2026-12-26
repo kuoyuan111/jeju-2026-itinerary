@@ -15,7 +15,6 @@ after(async () => {
   await browser.close();
   server.closeAllConnections();
   server.close();
-  assert.equal(selected.size, 0, 'Unknown test ' + [...selected]);
 });
 function field(name, run) {
   if (process.argv.length > 2 && !selected.delete(name)) return;
@@ -450,6 +449,7 @@ field('log-day', async ({ p, go, click, fill, loc }) => {
   await click('#d4 .quick-open');
   await p.getByText('當日記帳', { exact: true }).click();
   await p.waitForURL('**/#rides~dual');
+  await loc('#cash-back').waitFor();
   assert.equal(await loc('#cash-form [name=item]').inputValue(), '餐費');
   assert.equal(await loc('#cash-form [name=day]').inputValue(), 'D3');
   await p.clock.setFixedTime(new Date('2026-07-08T03:00:00Z'));
@@ -601,6 +601,7 @@ field('weather', async ({ p, go, text, ctx, loc, click }) => {
   assert.ok(await loc('#weather-refresh').isDisabled());
   await click('#weather-list button');
   await p.waitForURL('**/#d2~dual');
+  await loc('#d2').waitFor();
   await click('.nav a[href="#home~dual"]');
   await loc('#weather-card').waitFor();
   await p.clock.setFixedTime(new Date('2027-01-30T17:00Z'));
@@ -612,6 +613,7 @@ field('offline-map', async ({ ctx, go, p, loc, click, text }) => {
   await go();
   await ctx.setOffline(true);
   await click('.nav a[href="#d2"]');
+  await loc('#d2 .route-map .caption').filter({ hasText: '目前離線' }).waitFor();
   assert.match(await text('#d2 .route-map .caption'), /目前離線/);
   await click('#d2 .route-list [aria-label*="大熊貓"]');
   assert.match(await text('#taxi-main'), /熊貓/);
@@ -777,3 +779,35 @@ field('quick-back', async ({ go, p, loc, click, fill, text }) => {
     }
   }
 });
+
+field('prompt-private', async ({ go, p, loc, click, fill }) => {
+  await go('', '#create-trip');
+  await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: {
+    writeText: async (s) => { window.outbound = s; },
+  }}));
+  let downloads = 0;
+  p.on('download', () => { downloads++; });
+  for (const data of [
+    { v: 2, tripId: mac, vault: { flight: '測試訂位' }, cash: {}, checks: [] },
+    { v: 1, tripId: jeju, start: '2026-07-04', diary: true, values: { notes: '測試備忘' } },
+  ]) {
+    const code = Buffer.from(JSON.stringify(data)).toString('base64');
+    await fill('#city-prompt', '待編輯的草稿');
+    await loc('#prompt-file').setInputFiles({
+      name: 'renamed.txt', mimeType: 'text/plain', buffer: Buffer.from(code),
+    });
+    await loc('#prompt-result').filter({ hasText: '偵測到手帳私人備份' }).waitFor();
+    assert.equal(await loc('#city-prompt').inputValue(), '待編輯的草稿');
+    await fill('#city-prompt', '附上資料\n' + code + '\n請規劃行程');
+    await click('#copy-prompt');
+    await loc('#prompt-result').filter({ hasText: '偵測到手帳私人備份' }).waitFor();
+    assert.equal(await p.evaluate(() => window.outbound), undefined);
+    await fill('#city-prompt', JSON.stringify(data));
+    await click('#prompt-save');
+    await loc('#prompt-result').filter({ hasText: '偵測到手帳私人備份' }).waitFor();
+  }
+  assert.equal(downloads, 0);
+});
+
+// Even an unknown filter must register a test so node:test runs the server and browser cleanup.
+if (selected.size) test('requested scenarios exist', () => assert.fail('Unknown test ' + [...selected]));

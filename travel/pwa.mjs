@@ -64,7 +64,7 @@ export function installBundle(
   { previousPrefix = '', extraFiles = [] } = {}
 ) {
   const dir = id ? id + '/' : '';
-  const version = 'v3.0';
+  const version = 'v3.1';
   const iconURL = dir + 'icon.svg';
   const variant = art === 'island' ? 1 : art === 'mountain' ? 2 : 0;
   if (!pages.has(iconURL)) {

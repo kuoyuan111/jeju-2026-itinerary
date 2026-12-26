@@ -2,6 +2,12 @@
 
 在原專案中，先讀這一頁和 [濟州資料](trips/jeju-2026.json)。若只拿到 [AI 樣版包](https://kuoyuan111.github.io/jeju-2026-itinerary/travel-starter.zip)，解壓後依包內同名指引操作。樣版包只有虛構資料，不含本專案的家庭行程。
 
+## 先填需求再交給 AI
+
+在[建立新旅程](https://kuoyuan111.github.io/jeju-2026-itinerary/#create-trip)選「自訂城市」。填寫目的地、出發日、天數、交通方式與偏好後按「產生換城市指令」。可以離線修改或存成 `.txt`，之後再讀回。原本的三個範例各保留自己的編輯內容，關閉分頁前請自行保存。
+
+若收到 `travel-prompt-*.txt`，請先核對目的地、日期區間、天數與需求。用新 ID 建立草稿，列出待確認的資料，不要覆寫舊行程。文字檔只代表旅程需求，若需求與此專案的實際檔案不符，先說明差異。對外提供時，只附去識別化指令與 `travel-starter.zip`，勿附自用離線包、私人備份或帳本。
+
 ## 直接貼給 AI
 
 選最接近的一段，改目的地、日期與需求。首頁也有[可修改的 Prompt](https://kuoyuan111.github.io/jeju-2026-itinerary/#create-trip)。

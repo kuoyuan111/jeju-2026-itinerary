@@ -166,6 +166,43 @@ try {
   );
 
   await context.setOffline(false);
+  // Same path and successful HTTP status, but different content. A URL-only check would miss it.
+  await page.goto(jeju + '#home');
+  await page.locator('#offline-status').filter({ hasText: /可離線/ }).waitFor();
+  await context.setOffline(true);
+  await page.evaluate(async (key) => {
+    const cache = await caches.open(key);
+    const old = await (await cache.match('./')).text();
+    await cache.put('./', new Response(old.replace('<title>', '<title>不完整'), {
+      status: 200, headers: { 'content-type': 'text/html;charset=utf-8' },
+    }));
+  }, cacheKey(jeju, oldRevision));
+  await page.locator('#offline-status').filter({ hasText: /離線中/ }).waitFor();
+  const network = history.length;
+  await click('#offline-check');
+  await page.locator('#offline-status').filter({ hasText: /連網修復/ }).waitFor();
+  assert.equal(history.length, network, 'Manual verification must work offline');
+  const guide = await context.newPage();
+  await guide.goto(url);
+  await guide.locator('[data-state="missing"] ' + selector(destination)).waitFor();
+  await guide.locator('[data-state="ready"] ' + selector(mac)).waitFor();
+  await guide.close();
+  await context.setOffline(false);
+  await page.locator('#offline-check').filter({ hasText: /修復/ }).waitFor();
+  missing = destination + '/icon.svg';
+  await click('#offline-check');
+  await page.locator('#offline-status').filter({ hasText: /不完整/ }).waitFor();
+  missing = '';
+  await click('#offline-check');
+  await page.locator('#offline-status').filter({ hasText: /可離線/ }).waitFor();
+  await context.setOffline(true);
+  await page.goto(jeju + 'index.html?repaired#home');
+  assert.doesNotMatch(await page.title(), /不完整/);
+  await page.goto(url);
+  await ready(destination);
+  await ready(mac);
+  await context.setOffline(false);
+  console.log('Damaged offline HTML detected without network. Failed repair, retry and offline reopen passed.');
   // Failing the first install must not cancel the next journey in a batch.
   const fresh = await browser.newContext();
   try {

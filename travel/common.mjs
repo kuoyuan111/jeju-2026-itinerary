@@ -58,7 +58,9 @@ export function picker(trips, active) {
         if(reg?.scope!==url||!reg.active)return false;
         const scope=cacheKey(url);
         for(const cacheName of await caches.keys()){
-          if(cacheName.startsWith(scope)&&(await caches.match(url,{cacheName}))?.ok)return true;
+          if(!cacheName.startsWith(scope))continue;
+          if(await caches.match(new URL('./.offline-incomplete',url),{cacheName}))continue;
+          if((await caches.match(url,{cacheName}))?.ok)return true;
         }
       }catch{}
       return false;
@@ -135,7 +137,7 @@ export function landing(trips, symbols, css, skyline, starter = false) {
       <p>建議出發前連上 Wi-Fi 儲存。天氣、線上地圖與外部連結仍需網路。</p></section>
     ${creator(e, icon, starter)}
     </main>
-    <footer class="wrap">家庭旅行手帳 v3.0 · 行程內可隨時換旅程</footer>
+    <footer class="wrap">家庭旅行手帳 v3.1 · 行程內可隨時換旅程</footer>
     <script>
       (${portalShortcuts.toString()})(${safe(trips.map(({ id, destination, start, zone, count, plans }) => ({
         id, destination, start, zone, count, plans: plans?.map((p) => [p.id, p.name]) || [],

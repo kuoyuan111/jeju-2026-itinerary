@@ -28,6 +28,13 @@ for (const engine of [chromium, webkit, firefox]) {
     await click('.jump-create');
     await p.locator('#city-prompt').waitFor();
     assert.match(await p.locator('#city-prompt').inputValue(), /福岡/);
+    await click('[data-prompt="custom"]');
+    await p.fill('#prompt-city', '京都');
+    await p.fill('#prompt-start', '2028-12-31');
+    await p.fill('#prompt-days', '3');
+    await click('#make-prompt');
+    assert.match(await p.locator('#city-prompt').inputValue(), /京都.*2029-01-02/);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
     for (const id of ['jeju-2026', 'macao-2027']) {
       const item = '[data-offline="' + id + '"]';
       await click(item);
@@ -39,6 +46,9 @@ for (const engine of [chromium, webkit, firefox]) {
     await p.waitForFunction(() => document.querySelectorAll('[data-state="ready"]').length === 2);
     await click('[data-trip="jeju-2026"]');
     await p.waitForURL('**/jeju-2026/index.html#home');
+    await p.locator('#offline-status').filter({ hasText: /可離線|可用/ }).waitFor();
+    await click('#offline-check');
+    await p.locator('#msg').filter({ hasText: /離線版已確認/ }).waitFor();
     await click('#home [data-plan="rain"]');
     await p.waitForURL('**/index.html#home~rain');
     await click('[data-album]');
@@ -53,6 +63,9 @@ for (const engine of [chromium, webkit, firefox]) {
     await click('.travel-switch');
     await click('[data-guide="macao-2027"]');
     await p.waitForURL('**/macao-2027/index.html#home');
+    await p.locator('#offline-status').filter({ hasText: /可離線|可用/ }).waitFor();
+    await click('#offline-check');
+    await p.locator('#msg').filter({ hasText: /10 張圖卡/ }).waitFor();
     await click('.travel-home');
     await p.waitForURL(url + 'index.html');
     await click('[data-trip="macao-2027"]');
@@ -75,10 +88,11 @@ for (const engine of [chromium, webkit, firefox]) {
     await click('.travel-all');
     await p.waitForURL(url + 'index.html');
     await p.locator('#continue').waitFor();
+    assert.equal(await p.locator('#resume-trips a').count(), 2);
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),
-      'offline origin, prompt, album, dark mode, large text and two-way plan resume passed'
+      'offline integrity, custom prompt, album, dark mode, large text and two-way plan resume passed'
     );
   } finally {
     await browser?.close();

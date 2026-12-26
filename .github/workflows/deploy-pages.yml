@@ -31,6 +31,8 @@ jobs:
         run: |
           npx playwright install --with-deps --only-shell chromium
           node tests/offline.mjs
+      - name: Test both travel guides and the city prompt editor
+        run: node tests/field.mjs
       - name: Upload the verified static website
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

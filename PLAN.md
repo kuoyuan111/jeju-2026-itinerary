@@ -1,6 +1,6 @@
-# 家庭旅行手帳 v3.0 開發紀錄
+# 家庭旅行手帳 v3.1 開發紀錄
 
-[操作說明](README.md) · [換城市的範例 Prompt 與 AI 指引](AI-START.md) · [30 輪實作紀錄](#旅程手帳-v30-實作紀錄)
+[操作說明](README.md) · [換城市的範例 Prompt 與 AI 指引](AI-START.md) · [v3.1 的 30 輪實作紀錄](#旅程手帳-v31-實作紀錄) · [v3.0 樣版紀錄](#旅程手帳-v30-實作紀錄)
 
 ## 目前架構與四階段成果
 
@@ -617,7 +617,7 @@ hotfix/緊急修復       - 緊急修復
 
 **最後更新** 2026/12/26
 
-**版本** v3.0（以澳門版為主的多旅程手帳）
+**版本** v3.1（以澳門版為主的多旅程手帳）
 
 **驗證** 執行 `npm test`，另以 `npm run test:browsers` 驗證三種瀏覽器引擎。
 
@@ -660,3 +660,47 @@ hotfix/緊急修復       - 緊急修復
 2026/12/26 第 30 輪後的 [首次部署](https://github.com/kuoyuan111/jeju-2026-itinerary/actions/runs/51923451985) 在安裝瀏覽器時中止。`ubuntu-latest` 當次使用 Ubuntu 26.04，鎖定的 Playwright 1.60.0 無法安裝該平台的 Chromium Headless Shell。建置工作改用已在本機 Ubuntu 24.04.3 驗證的 `ubuntu-24.04`，保留離線安裝、更新失敗與快取隔離測試。
 
 第二次[部署檢查](https://github.com/kuoyuan111/jeju-2026-itinerary/actions/runs/51923634373)成功安裝瀏覽器，更新測試在等待 `updatefound` 時逾時。修正測試對單次事件的依賴，改查該旅程的啟用狀態、新舊快取、另一趟快取是否保留，最後仍須斷網讀到新版頁面。無效更新的拒收測試繼續保留。
+
+## 旅程手帳 v3.1 實作紀錄
+
+本輪從 [607abbc](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/607abbc27e91af4c1ea9f55423571de3c7fc4d25) 開始，以澳門為主、濟州為第二個實例。每輪個別實作、複查、測試與提交到工作分支，完成後一次快轉到 main。保留原始行程及舊版入口。
+
+| 輪次 | 改進 | 驗收重點 | 提交 |
+| --- | --- | --- | --- |
+| R01 | 搜尋航班、地址、日期及天數 | 可混用全形航班號碼、中文第幾天、日期和地名。 | [9e644b1](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/9e644b12d17571fb5fc87b71bf1aa73277c23776) |
+| R02 | 搜尋其他方案 | 目前方案查無結果時可選另一方案，保留查詢並定位到站。 | [4d1dc57](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/4d1dc5717694f37f6cfbf3e9209d42e329f30b61) |
+| R03 | 複製司機卡 | 可複製當地地名、地址、注意事項和地圖，剪貼簿不可用時仍能手動選字。 | [cb95ea7](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/cb95ea74b6ba013e2f95158f83891a7062cc1dc2) |
+| R04 | 下載地名圖 | 用 PNG 帶走大字地名，保留當地文字和司機注意事項。 | [39128d7](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/39128d767694bc3c0df82b07df1fec51efc52395) |
+| R05 | 跨午夜行程 | 跨日班機和晚歸行程的進行中提示保留到結束。 | [754aecf](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/754aecfc0f0e73c6b20611a1267d2539cc1823c2) |
+| R06 | 票面時間與實際進度 | 依票券所在時區判讀警示，實際到離記錄優先於推算。 | [481adec](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/481adece021bf353ca5d2a20215039e76e48472e) |
+| R07 | 澳門實際時間備份 | 可選擇匯出九組時間表，無該欄位的舊備份保留本機校時。 | [0e6901b](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/0e6901b98507ba0f27148f921ad754cf1f6e7d37) |
+| R08 | 一鍵填現在 | 跨時區航班依各段的當地時鐘填寫到離時間。 | [29f4129](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/29f4129c5dba20a538f488656fc6c71c75428d94) |
+| R09 | 家人快覽同步 | 另一分頁記錄時間後即時更新，不移動目前焦點。 | [e691bbd](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/e691bbd8036b819025962924c1f7fd6556f954b0) |
+| R10 | 單日行事曆 | 依當前方案、日期匯出原訂活動，略過備選與私人紀錄。 | [ff87f38](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/ff87f38b2d574c21163137b348ce8662c1e445fa) |
+| R11 | 澳門跨分頁記帳 | 新帳目自動刷新，遇到同一筆修改或刪除時保護未送出內容。 | [8aabbf0](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/8aabbf0457c2fc45b4f7308c63c6a173d6a91ccd) |
+| R12 | 只清除所見帳目 | 清除篩選結果後可復原，保留原順序與新增項目。 | [03746b6](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/03746b68c81e2bd817875ceb6da2e77f8b3a15b0) |
+| R13 | 篩選明細和 CSV | 付款方式和項目可搭配日期使用，預算與餘額仍以實際總額為準。 | [103b4c4](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/103b4c4afbc9e1b394eded4766e0392f16a3a8cf) |
+| R14 | 均分所列花費 | 分攤尾差，韓元以整元計，複製結果不含項目名稱。 | [d2bac51](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/d2bac51fa1087917968fbac1faeaf61c16a74093) |
+| R15 | 每日預算 | 澳門一天一個額度，各方案共用，隨私人備份保存。 | [0d360ec](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/0d360ecea331834cb629b9338de275d7aaa60733) |
+| R16 | 手動匯率防誤寫 | 輸入無效值時保留有效匯率，還原後同步刷新估算。 | [e3b879c](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/e3b879ce8289871a42b0a8cae16e6b160502489d) |
+| R17 | 當日記帳 | 從當日或快覽進入記帳，保留未送出項目並可回到澳門原行程。 | [ef93747](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/ef93747f106552a53b4f34966c6e6e4546ce9db8) |
+| R18 | 訂位衝突 | 同步不同欄位，碰到同欄位衝突可選擇保留哪一份。 | [6ec1011](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/6ec1011e00c245697946a71b8f3c519ca472f804) |
+| R19 | 地點搜尋排序 | 熊貓館等實際站點優先於轉乘地圖關鍵字，濟州可直接開啟地名卡。 | [aed592f](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/aed592f1b69c93863b5a49e6c0b1f79560fb9fb4) |
+| R20 | 個人打包清單 | 按旅程新增、勾選、復原與備份，不列印也不放進分享版。 | [0a00fb8](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/0a00fb8c5330e929cca54cc4c75927335488b516) |
+| R21 | 當日出門清單 | 家人快覽與當日頁的勾選進度同步，切日更新。 | [bd1ba75](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/bd1ba756f22b4b4973755de8f4b93a2528676d86) |
+| R22 | 跨方案收藏 | 看見其他方案的收藏，選取後切換並定位。 | [4c82b23](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/4c82b23e38c15e8d13b6042fa6cd9c07fda26bd6) |
+| R23 | 預報日期 | 顯示上次預報來源狀態與日期，排除過去日期和超過一天的舊資料，點日期進入當天。 | [2fe767d](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/2fe767d628aa01bd92276bd9838b1554147fc0ea) |
+| R24 | 斷網路線 | 澳門改開司機卡，連網後可重試底圖，濟州保留方位圖。 | [880d218](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/880d218b5ff6f903ede0f783abd1576e64f3810b) |
+| R25 | 旅程首頁 | 採用目的地日期倒數，提供今天的捷徑和各趟上次進度。 | [54e874b](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/54e874b3a87ce56702d5c99038f99a9dd81500b8) |
+| R26 | 批次離線儲存 | 明示預估容量，略過已備妥旅程，部分失敗仍繼續並可補齊。 | [a24a866](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/a24a866751e76a8755e99971a7ce4e4461d60e2b) |
+| R27 | 自訂城市指令 | 由目的地、日期、天數、交通和偏好產生 Prompt。檢查跨年、閏年及一日遊。 | [e0d278d](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/e0d278d84a2fabfdb2e67ea9d9f32d0777ba19fa) |
+| R28 | 指令文字檔 | 可另存與讀取 UTF-8 文字，還原取代前的內容，拒絕過大或損壞的檔案。 | [7059ca7](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/7059ca7c4d794743bc1bd66a28e85c2c562bdcc4) |
+| R29 | 手機操作與導覽 | 小螢幕分行與展開提示、返回時關閉快覽、先選好記帳日再跳頁，避免篩選改動未送出日期。 | [9422989](https://github.com/kuoyuan111/jeju-2026-itinerary/commit/9422989d10e0d52fb5e610b6c23a695d8cd0cc02) |
+| R30 | 離線完整性及發布 | 手動檢查快取檔實際內容，標記異常並可主動修復。阻擋手帳備份誤作 AI 指令。發布前執行兩地實際操作與離線回歸。 | 本次發布提交 |
+
+### 重跑驗收
+
+- `npm test` 涵蓋模型、旅途中操作、首頁、離線安裝、澳門與濟州原版回歸。各輪有共用情境，例如「當日記帳」也驗證篩選後的草稿日期。
+- `npm run test:field` 可只跑旅行情境。完成建置後，也可指定 `node tests/field.mjs quick-back log-day offline-map`。
+- `npm run test:browsers` 使用 Chromium、WebKit 與 Firefox 關閉測試伺服器後驗證離線檔、圖冊、方案及跨城返回。
+- 預報與地圖回歸使用固定回應，時間測試採指定時區和日期。這些檢查不驗證最新天氣、交通、營業時間或票價。

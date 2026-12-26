@@ -1,6 +1,6 @@
 {
   "name": "jeju-2026-itinerary",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "以澳門版為主的家庭旅行手帳、旅程選單與可攜式 AI 樣版",
   "engines": { "node": ">=24" },
   "private": true,

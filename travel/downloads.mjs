@@ -119,6 +119,7 @@ export async function downloads(trips, extras) {
       for (const key of keys.sort((a, b) => Number(b === matching) - Number(a === matching))) {
         const cache = await caches.open(key);
         const stored = new Set((await cache.keys()).map((r) => r.url));
+        if (stored.has(new URL('./.offline-incomplete', item.dir).href)) continue;
         if (required.every((k) => stored.has(k))) return key === matching ? 'ready' : 'outdated';
       }
       return 'missing';
