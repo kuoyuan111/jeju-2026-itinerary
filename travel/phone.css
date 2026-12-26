@@ -534,3 +534,35 @@
     background: var(--paper); border: 1px solid var(--edge); font-size: 0.88rem; color: var(--soft);
   }
 }
+
+/* A full-width save action keeps the payment method and amount clear while typing */
+@media screen and (max-width: 760px) {
+  #cash-box :is(.cash-budget-row,#cash-form) :is(input,select),
+  .guide #add-expense :is(input,select) {
+    min-width: 0; min-height: 48px; border-radius: 12px;
+    background: var(--paper); color: var(--ink);
+    font-size: max(16px, 1rem);
+  }
+  #cash-box .cash-budget-row:has(#cash-start) label { flex-basis: auto; }
+  #cash-box #cash-start { flex: 1 0 6.4rem; max-width: 11rem; }
+  #cash-box #cash-form {
+    grid-template-columns: minmax(5rem, 0.85fr) minmax(0, 2fr); gap: 0.6rem;
+  }
+  #cash-box #cash-form [name=day] { grid-area: 1 / 1; }
+  #cash-box #cash-form [name=item] { grid-area: 1 / 2; }
+  #cash-box #cash-form [name=pay] { grid-area: 2 / 1; }
+  #cash-box #cash-form [name=amt] { grid-area: 2 / 2; }
+  #cash-box #cash-form [type=submit], .guide #add-expense [type=submit] {
+    grid-column: 1 / -1; grid-row: auto; width: 100%; min-height: 50px; border-radius: 13px;
+    background: #11665a; color: white; letter-spacing: 0.04em;
+  }
+  .guide #add-expense { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
+  .guide #add-expense label { min-width: 0; }
+  .guide #add-expense label.wide { grid-column: 1 / -1; }
+  .panel .bill-split > summary { min-height: 52px; }
+  .panel .bill-split p { font-size: 1.02rem; font-weight: 630; line-height: 1.7; overflow-wrap: anywhere; }
+  .panel .bill-split button { background: #11665a; min-height: 46px; }
+  @media (max-width: 360px) {
+    :root.big .guide #add-expense { grid-template-columns: minmax(0, 1fr); }
+  }
+}

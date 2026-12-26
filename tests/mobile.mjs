@@ -510,3 +510,26 @@ scenario('packing-rows', async () => {
     assert.equal(await css('#d2 .day-kit label', 'text-decoration-line'), 'line-through');
   }
 });
+
+scenario('wallet', async () => {
+  for (const [trip, panel, form] of [[mac, 'rides', '#cash-form'], [jeju, 'cash', '#add-expense']]) {
+    await view();
+    await go(trip, panel);
+    await shot('wallet-' + trip, trip === mac ? '#cash-box' : form, 138);
+    await view(320, 654);
+    const submit = form + ' [type=submit]';
+    const width = (await rect(form)).width;
+    assert.ok((await rect(submit)).width > width * 0.82);
+    const amount = form + ' [type=number]';
+    await target(amount);
+    assert.ok((await rect(amount)).width >= 145);
+    await one(form + ' :is([name=item], #expense-item)').fill('晚餐');
+    await one(amount).fill('1234');
+    await tap(submit);
+    await tap('.bill-split summary');
+    await target('.bill-split button');
+    await one('.bill-split input').fill('2');
+    assert.match(await one('.bill-split p').innerText(), /617/);
+    await fit();
+  }
+});
