@@ -484,3 +484,29 @@ scenario('dining', async () => {
   assert.ok(a.x + a.width < b.x);
   await shot('meals-jeju', '.food-grid', 184);
 });
+
+scenario('packing-rows', async () => {
+  for (const trip of [mac, jeju]) {
+    await view(320, 650);
+    await go(trip, 'prep');
+    const list = '.personal-pack';
+    await tap(list + ' summary');
+    const initial = await css(list, 'background-color');
+    for (const item of ['行動電源、充電線與轉接頭', '折傘']) {
+      await one(list + ' form input').fill(item);
+      await tap(list + ' form button');
+    }
+    await target(list + ' label');
+    await target(list + ' li button');
+    await tap(list + ' label');
+    await shot('pack-' + trip, list, 125);
+    assert.equal(await css(list, 'background-color'), initial);
+    await tap(list + ' li:last-child label');
+    assert.notEqual(await css(list, 'background-color'), initial);
+    await go(trip, 'd2');
+    await tap('#d2 .day-kit summary');
+    await target('#d2 .day-kit label');
+    await tap('#d2 .day-kit label');
+    assert.equal(await css('#d2 .day-kit label', 'text-decoration-line'), 'line-through');
+  }
+});

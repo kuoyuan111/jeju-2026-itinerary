@@ -508,3 +508,29 @@
     font-size: 1rem; padding: 0.78rem 0.45rem; line-height: 1.45;
   }
 }
+
+/* Day and packing checklists distinguish completed rows from remaining tasks */
+@media screen and (max-width: 760px) {
+  .panel .day-kit, .panel .personal-pack { border-radius: var(--phone-edge); }
+  .panel .day-kit { padding-inline: 0.9rem; }
+  .panel :is(.day-kit,.personal-pack) > summary {
+    min-height: 52px; color: var(--jade); line-height: 1.45; font-size: 1rem;
+  }
+  .panel :is(.day-kit,.personal-pack,.checks) label {
+    min-height: 52px; gap: 0.75rem; padding-block: 0.7rem; line-height: 1.55;
+    overflow-wrap: anywhere; cursor: pointer;
+  }
+  .panel :is(.day-kit,.personal-pack,.checks) input[type=checkbox] {
+    width: 23px; height: 23px; flex-shrink: 0; margin-inline: 0; accent-color: #12695e;
+  }
+  .panel .day-kit label:has(:checked) { text-decoration: line-through; color: var(--soft); }
+  .panel :is(.day-kit,.personal-pack):has(:checked):not(:has(input[type=checkbox]:not(:checked))) {
+    background: var(--wash); border-color: var(--jade);
+  }
+  .panel .personal-pack form :is(input,button) { min-height: 48px; border-radius: 12px; }
+  .panel .personal-pack li { gap: 0.75rem; margin: 0; }
+  .panel .personal-pack ul { margin-top: 0.8rem; }
+  .panel .personal-pack li button {
+    background: var(--paper); border: 1px solid var(--edge); font-size: 0.88rem; color: var(--soft);
+  }
+}
