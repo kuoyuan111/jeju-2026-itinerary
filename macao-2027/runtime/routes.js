@@ -1,8 +1,11 @@
 const {loadLeaflet,positionPins}=routeTools(document);
 let activeMap=null;
+window.addEventListener('offline',()=>activeMap?.offline());
+window.addEventListener('online',()=>activeMap?.online());
 function showDayRoute(item){
  if(activeMap){
-  const {el,map,observer,timeout}=activeMap;
+  const {el,map,observer,timeout,retry}=activeMap;
+  retry.remove();
   activeMap=null;
   clearTimeout(timeout);
   observer?.disconnect();
@@ -17,7 +20,14 @@ function showDayRoute(item){
  const el=id('map-'+item.day),box=el.parentElement;
  const list=box.querySelector('.route-list'),hint=box.querySelector('.caption');
  const fitButton=box.querySelector('.fit-route'),expand=box.querySelector('.expand-route');
- const state=activeMap={el};
+ const retry=control('重新載入街道圖',()=>showDayRoute(item));
+ retry.className='outside map-retry';retry.hidden=true;
+ hint.after(retry);
+ const state=activeMap={el,retry,offline:()=>fallback(true),online:()=>{
+  if(!state.failed)return;
+  retry.disabled=false;
+  hint.textContent='已恢復連線，可重新載入街道圖。下方離線地圖仍可使用。';
+ }};
  const points=[],pins=new Map();
  const entries=item.route.map((link,i)=>{
   const [name,lat,lng]=places[link.dataset.place],key=lat+','+lng;
@@ -28,15 +38,19 @@ function showDayRoute(item){
   pin.visits.push(visit);
   return visit;
  });
- function destinations(interactive){
+ function destinations(interactive,offline=false){
   list.replaceChildren();
   for(const entry of entries){
    const {name,link,number,pin}=entry;
-   const chip=doc.createElement(interactive?'button':'a');
+   const chip=doc.createElement(interactive||offline?'button':'a');
    const badge=doc.createElement('b');
    badge.textContent=number;
    chip.append(badge,' '+name);
-   if(interactive){
+   if(offline){
+    chip.type='button';
+    chip.setAttribute('aria-label','離線司機卡 · '+number+' '+name);
+    chip.onclick=()=>showTaxiCard(link.dataset.place);
+   }else if(interactive){
     chip.type='button';
     chip.setAttribute('aria-pressed','false');
     chip.setAttribute('aria-label','在圖上查看第 '+number+' 站 '+name);
@@ -56,17 +70,20 @@ function showDayRoute(item){
   expand.textContent='放大地圖';
   expand.setAttribute('aria-pressed','false');
  }
- function fallback(){
-  if(activeMap!==state||state.failed)return;
+ function fallback(offline=false){
+  if(activeMap!==state||(state.failed&&!offline))return;
   state.failed=true;
   clearTimeout(state.timeout);
   state.observer?.disconnect();
   el.hidden=true;
-  destinations(false);
-  hint.textContent='互動地圖暫時無法載入。請看下方離線地圖，或連網後點站名開啟 Google 地圖。';
+  destinations(false,offline);
+  retry.hidden=false;retry.disabled=offline;
+  hint.textContent=offline?'目前離線，點站名可開啟司機卡。下方可查看離線地圖。':
+   '互動地圖暫時無法載入。請看下方離線地圖，或連網後點站名開啟 Google 地圖。';
   const atlas=el.closest('.panel').querySelector('aside>.variant:not([hidden]) .atlas,aside>.atlas');
   if(atlas)atlas.open=true;
  }
+ if(!navigator.onLine){fallback(true);return}
  destinations(false);
  hint.textContent='載入地圖中，可先點地名開啟 Google 地圖。';
  state.timeout=setTimeout(fallback,12000);
@@ -138,5 +155,5 @@ function showDayRoute(item){
   positionPins(map,pins);
   map.on('zoomend',()=>positionPins(map,pins));
   hint.textContent='點站名定位，再選導航。虛線只示意順序，重訪地點共用首次到訪的圖釘。';
- }).catch(fallback);
+ }).catch(()=>fallback());
 }

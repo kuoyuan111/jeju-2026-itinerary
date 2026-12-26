@@ -171,7 +171,19 @@ export function attachMaps({ t, days, el, button, place, signal, loader }) {
       },
       { once: true }
     );
+    function offline() {
+      closeMap();
+      street.disabled = true;
+      status.textContent = '目前離線，已保留位置圖。點站名可開啟地名卡。';
+    }
+    addEventListener('offline', offline, { signal });
+    addEventListener('online', () => {
+      street.disabled = false;
+      status.textContent = '已恢復連線，可以開啟街道圖。';
+    }, { signal });
+    if (!navigator.onLine) offline();
     async function online() {
+      if (!navigator.onLine) return offline();
       if (map) {
         closeMap();
         status.textContent = '方位與順序示意 · 連線僅表示遊覽順序';

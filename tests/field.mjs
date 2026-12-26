@@ -599,3 +599,30 @@ field('weather', async ({ p, go, text, ctx, loc, click }) => {
   await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   assert.ok(await loc('#weather-card').isHidden());
 });
+
+field('offline-map', async ({ ctx, go, p, loc, click, text }) => {
+  await go();
+  await ctx.setOffline(true);
+  await click('.nav a[href="#d2"]');
+  assert.match(await text('#d2 .route-map .caption'), /目前離線/);
+  await click('#d2 .route-list [aria-label*="大熊貓"]');
+  assert.match(await text('#taxi-main'), /熊貓/);
+  await click('#taxi-close');
+  assert.ok(await loc('#d2 .map-retry').isDisabled());
+  await p.route('https://unpkg.com/**', (r) => r.fulfill({
+    path: 'node_modules/leaflet/dist/' + r.request().url().split('/').pop(),
+  }));
+  await p.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ path: 'dist/site/icon-192.png' }));
+  await ctx.setOffline(false);
+  await click('#d2 .map-retry');
+  await loc('#d2 .leaflet-marker-icon').waitFor();
+  await ctx.setOffline(true);
+  await loc('#d2 .route-list [aria-label*="離線司機卡"]').waitFor();
+  assert.equal(await p.locator('#d2 .map-retry').count(), 1);
+  await ctx.setOffline(false);
+  await go(jeju, '#d4');
+  await ctx.setOffline(true);
+  await loc('#d4 .guide-route button:disabled').waitFor();
+  await click('#d4 .route-preview button');
+  await loc('#taxiCard').waitFor();
+});
