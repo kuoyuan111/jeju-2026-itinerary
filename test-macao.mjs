@@ -19,12 +19,12 @@ try {
     const request = new URL(route.request().url());
     if (request.origin + request.pathname === url) {
       if (request.searchParams.get('travel') === '1') {
-        const raw = fs.readFileSync(fileURLToPath(new URL('./macao-2027/index.html', import.meta.url)), 'utf8')
+        const raw = fs.readFileSync(fileURLToPath(new URL('./dist/site/macao-2027/index.html', import.meta.url)), 'utf8')
           .replace('data-family="1"', 'data-family="0"')
           .replace('id="print" type="button">', 'id="share" type="button">分享</button><button id="shareFoot" type="button" hidden></button><button id="print" type="button">');
         return route.fulfill({ contentType: 'text/html; charset=utf-8', body: raw });
       }
-      return route.fulfill({ path: fileURLToPath(new URL('./macao-2027/index.html', import.meta.url)) });
+      return route.fulfill({ path: fileURLToPath(new URL('./dist/site/macao-2027/index.html', import.meta.url)) });
     }
     if (request.host === 'unpkg.com' && offline !== 'cdn') {
       const asset = request.pathname.split('/').pop();
@@ -1051,7 +1051,7 @@ try {
     await page.evaluate(() => {
       const original = Storage.prototype.setItem;
       Storage.prototype.setItem = function(key, value) {
-        if (key === 'macao-2027-cash-v1') {
+        if (key === 'family-guide:macao-2027:v1:macao-2027-cash-v1') {
           Storage.prototype.setItem = original;
           throw new Error('quota');
         }
@@ -1061,7 +1061,7 @@ try {
     page.once('dialog', d => d.accept());
     await applyBackup();
     assert.match(await page.locator('#vault-status').innerText(), /儲存失敗/);
-    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('macao-2027-vault-v1')).flight), 'JX205-TEST99');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('family-guide:macao-2027:v1:macao-2027-vault-v1')).flight), 'JX205-TEST99');
     await page.locator('[data-vault="flight"]').fill('CHANGED');
     await page.locator('#vault-file').setInputFiles(backupPath);
     page.once('dialog', d => d.accept());
@@ -1316,7 +1316,7 @@ async function checkOfflineInstall(browser) {
       return;
     }
     res.writeHead(200, { 'Content-Type': types.get(file) + '; charset=utf-8', 'Cache-Control':'no-store' });
-    const source = fs.readFileSync(new URL('./macao-2027/' + file, import.meta.url), 'utf8');
+    const source = fs.readFileSync(new URL('./dist/site/macao-2027/' + file, import.meta.url), 'utf8');
     res.end(failure === 'icon.svg' && (file === 'sw.js' || file === 'index.html')
       ? source.replace(/v2\.\d+/g, 'v2.9999') : source);
   });
