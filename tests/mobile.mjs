@@ -199,3 +199,35 @@ scenario('toolbar', async () => {
     await shot('tools-' + trip);
   }
 });
+
+scenario('dock', async () => {
+  for (const trip of [mac, jeju]) {
+    await go(trip, 'd2');
+    for (const width of [320, 390, 430]) {
+      await view(width, 750);
+      await p.evaluate(() => window.scrollBy(0, 320));
+      await draw();
+      const bounds = await rect('.nav .more');
+      assert.equal(Math.round(bounds.y + bounds.height), 750);
+      assert.ok((await rect('.nav')).height < (trip === mac ? 72 : 114));
+      const accessible = await p.locator('.more a').evaluateAll((links) => links.every((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return el.contains(hit) && el.scrollWidth <= el.clientWidth + 1 && r.width >= 44 && r.height >= 44;
+      }));
+      assert.ok(accessible, trip + ' bottom targets ' + width);
+      await fit();
+    }
+    await view();
+    await tap('.more a[href^="#prep"]');
+    await one('#prep').waitFor();
+    await shot('dock-' + trip);
+    await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await draw();
+    const end = await rect('main'), dock = await rect('.nav .more');
+    assert.ok(end.y + end.height <= dock.y + 1);
+    await tap('.travel-switch');
+    await one('#travel-picker').waitFor();
+    await tap('#travel-picker button');
+  }
+});
