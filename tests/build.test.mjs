@@ -17,6 +17,11 @@ test('build static HTML from data without files or unsafe markup',()=>{
   generate([example(1),example(12,'winter')],folder);
   const load=name=>readFileSync(join(folder,name),'utf8');
   assert.match(load('index.html'),/data-trip="winter"/);
+  assert.match(load('index.html'),/data-trip="macao-2027"/);
+  const mac=load('macao-2027/index.html');
+  assert.match(mac,/id="travel-picker"/);
+  assert.match(mac,/href="\.\.\/winter\/index.html#home"/);
+  assert.equal((mac.match(/<img data-card="/g)||[]).length,10);
   const winter=load('winter/index.html');
   assert.match(winter,/2028 年 <\/span>1 月 7 日/);
   assert.ok(!winter.includes('</script><b>原樣顯示'));
