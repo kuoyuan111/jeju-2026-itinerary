@@ -87,6 +87,7 @@ export function attachTimeline({t,days,allStops,engine,get,put,signal,prefix,el,
       for(const [i,x] of timed.entries()){
         const v=projections[i],r=x.rule,parts=[];
         x.projected=v;
+        x.row.toggleAttribute('data-finished',v.leave!=null);
         if(v.arrive!=null)parts.push('實際開始 '+display(v.arrive+r.startOffset));
         else if(v.start!==r.from&&!x.s.by)parts.push('預估 '+display(v.start+r.startOffset));
         if(v.leave!=null)parts.push('實際結束 '+display(v.leave+r.endOffset));

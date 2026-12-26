@@ -143,5 +143,17 @@ function projectTimes(rows,actual,lead=0){
     for(const cost of day.costs||[])add(cost);
     return {taxi,items,total:sumRanges(items.map(([,pair])=>pair))};
   }
-  return {estimate,sumRanges,activeStop,delayOptions,schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
+  function csv(rows){
+    function cell(value){
+      const text=String(value);
+      const safe=/^[\s\u0000-\u001f]*[=+@-]/.test(text)?"'"+text:text;
+      return '"'+safe.replaceAll('"','""')+'"';
+    }
+    return '\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n');
+  }
+  function validExpense(x,days){
+    return !!x&&days.some(d=>d.id===x.day)&&typeof x.item==='string'&&!!x.item.trim()&&x.item.length<=45&&
+      Number.isFinite(x.amount)&&x.amount>0&&x.amount<=9999999999&&['現金','刷卡'].includes(x.pay);
+  }
+  return {csv,validExpense,estimate,sumRanges,activeStop,delayOptions,schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
 }

@@ -57,3 +57,9 @@ test('all four plans charge only the active route, and count each venue once per
  const day={stops:[{place:'race'},{place:'race'}],costs:[{label:'成人',amount:[10,12],quantity:2}]};
  assert.deepEqual(guide.estimate(trip,day).total,[220,224]);
 });
+
+test('ledger quotes CSV values, neutralizes formulas and rejects out-of-trip entries',()=>{
+ const days=data('jeju-2026').days;
+ assert.equal(guide.validExpense({day:'unknown',amount:10,item:'test',pay:'刷卡'},days),false);
+ assert.equal(guide.csv([['項目',' \t=1','a"b']]),'\ufeff"項目","\' \t=1","a""b"');
+});

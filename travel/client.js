@@ -32,7 +32,7 @@ function button(txt,run){const b=el('button',txt);b.type='button';b.onclick=run;
 let timer;
 function toast(msg){id('msg').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>id('msg').textContent='',3000)}
 function get(key,fallback){try{return JSON.parse(localStorage.getItem(prefix+key))??fallback}catch{return fallback}}
-function put(key,v){try{localStorage.setItem(prefix+key,JSON.stringify(v))}catch{toast('此瀏覽器無法保存資料，關閉後可能會消失。')}}
+function put(key,v){try{localStorage.setItem(prefix+key,JSON.stringify(v));return true}catch{toast('此瀏覽器無法保存資料，關閉後可能會消失。')}}
 function saveFile(blob,name){
  const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
@@ -267,51 +267,12 @@ function exportFlights(){
  saveFile(new Blob([lines.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}),t.id+'-flights.ics');
 }
 for(const b of $$('[data-ics]'))b.onclick=exportFlights;
-function openCash(i){id('expense-day').value=days[i].id;go('cash')}
+function openCash(i){ledger.selectDay(days[i].id);go('cash')}
 for(const b of $$('[data-spend]'))b.onclick=()=>{
  const n=Number(b.dataset.spend);
  if(n)openCash(n-1);else go('cash',()=>offset(id('rate')));
 };
-const rate=id('rate'), calc=id('convert-value');
-rate.value=get('rate',t.currency===t.homeCurrency?'1':(t.referenceRate||''));
-if(t.currency===t.homeCurrency){rate.value='1';rate.readOnly=true}
-id('use-amount').onclick=()=>{
- if(Number(calc.value)>0&&Number(calc.value)<=9999999999){
-  id('amount').value=Number(calc.value).toFixed(2);id('expense-item').focus();
- }else toast('請先填寫有效的正數金額');
-};
-const estimates=days.map(d=>engine.estimate(t,d));
-const ledger=get('ledger',[]),expenses=Array.isArray(ledger)?ledger.filter(x=>x&&days.some(d=>d.id===x.day)&&typeof x.item==='string'&&Number.isFinite(x.amount)&&x.amount>0&&['現金','刷卡'].includes(x.pay)):[];
-let previous=null;
-function drawCash(){
- const f=Number(rate.value),total=expenses.reduce((sum,x)=>sum+x.amount,0);
- const converted=n=>Number.isFinite(f*n)&&f>0?t.homeCurrency+' '+fmt.format(f*n):'';
- id('converted').textContent=calc.value&&Number(calc.value)>=0?converted(Number(calc.value))||'請先輸入匯率':'';
- id('ledger-total').textContent=t.currency+' '+fmt.format(total)+(converted(total)?' · 約 '+converted(total):'');
- const show=range=>[...new Set(range.map(n=>fmt.format(n)))].join('–');
- for(const [i,cost] of estimates.entries()){
-  const box=$('#d'+(i+1)+' .day-budget');box.hidden=!cost.items.length;
-  const list=box.querySelector('div');list.replaceChildren();
-  for(const [name,pair] of cost.items)list.append(el('p',name+' · '+show(pair)));
-  list.append(el('strong',t.currency+' '+show(cost.total)+(f>0?' · 約 '+t.homeCurrency+' '+show(cost.total.map(n=>f*n)):'')));
- }
- const budget=engine.sumRanges(estimates.map(c=>c.total));
- id('budget-total').textContent=estimates.some(c=>c.items.length)?'已列項目預估 '+t.currency+' '+show(budget):'尚無已確認的預算項目。';
- id('undo').hidden=previous==null;
- id('ledger').replaceChildren(...expenses.map((x,i)=>{
-  const li=el('li'),info=el('div'),day=days.find(d=>d.id===x.day);
-  info.append(el('small',dayText(day.date)+' · '+x.pay),el('p',x.item+'　'+fmt.format(x.amount)));
-  li.append(info,button('刪除',()=>{previous={i,x};expenses.splice(i,1);put('ledger',expenses);drawCash()}));return li;
- }));
-}
-id('undo').onclick=()=>{if(previous){expenses.splice(previous.i,0,previous.x);previous=null;put('ledger',expenses);drawCash()}};
-id('add-expense').onsubmit=event=>{
- event.preventDefault();
- const amount=Number(id('amount').value),item=id('expense-item').value.trim();if(!(amount>0&&Number.isFinite(amount)&&item)){toast('請填寫項目和正數金額');return}
- expenses.push({item,amount,day:id('expense-day').value,pay:id('pay').value});put('ledger',expenses);
- id('amount').value='';id('expense-item').value='';drawCash();toast('已記下這筆花費');
-};
-rate.oninput=()=>{if(!rate.value||Number.isFinite(+rate.value)&&+rate.value>0)put('rate',rate.value);drawCash()};calc.oninput=drawCash;drawCash();
+const ledger=attachLedger({t,days,signal,prefix,get,put,engine,fmt,el,button,saveFile,toast});
 showToday();render();addEventListener('load',()=>{if(active==='home')window.scrollTo(0,0)},{once:true,signal});
 }
 mount();

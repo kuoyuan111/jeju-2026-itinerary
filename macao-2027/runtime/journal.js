@@ -60,17 +60,12 @@ function downloadText(name,text,type='text/plain'){
  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 function exportLedger(items,rate){
- const cell=s=>{
-  const text=String(s);
-  const safe=/^[\s\u0000-\u001f]*[=+@-]/.test(text)?"'"+text:text;
-  return '"'+safe.replaceAll('"','""')+'"';
- };
  const rows=[['日期','項目','付款方式','MOP','台幣估算','台幣匯率']];
  for(const it of items){
   const date=Object.keys(tripIsoDates).find(d=>tripIsoDates[d]===it.day.toLowerCase());
   rows.push([date,it.item,it.pay==='card'?'刷卡':'現金',it.amt.toFixed(2),Math.round(it.amt*rate),rate]);
  }
- downloadText('macao-expenses-'+(cashFilter.value||'all')+'.csv','\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv');
+ downloadText('macao-expenses-'+(cashFilter.value||'all')+'.csv',engine.csv(rows),'text/csv');
 }
 id('calc-log').onclick=()=>{
  const value=Number(calcMop.value);
