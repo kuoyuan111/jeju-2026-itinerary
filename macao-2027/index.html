@@ -1612,7 +1612,7 @@ a.loc:hover{transform:scale(1.15)}
    <label>集合時間<input type="time" id="meet-time" required></label>
    <label>碰面位置（選填）<input type="text" id="meet-note" maxlength="36" autocomplete="off" placeholder="例如正門右側"></label>
    <div id="meet-card" aria-live="polite"></div>
-   <div id="meet-tools"></div>
+   <div id="meet-tools"></div><small id="meet-status" role="status"></small>
   </div>
  </dialog>
  <dialog id="quick" aria-labelledby="quick-title">
@@ -3019,7 +3019,7 @@ function makeFile(){
  const root=doc.documentElement.cloneNode(true);
  clearPersonalTimes(root);
  root.querySelectorAll('.quick-open').forEach(el=>el.remove());
- root.querySelectorAll('#meet-stop,#meet-card,#quick-deadline,#quick-days,#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
+ root.querySelectorAll('#meet-tools,#meet-status,#meet-stop,#meet-card,#quick-deadline,#quick-days,#quick-date,#quick-actions,#quick-list').forEach(el=>el.replaceChildren());
  root.className='';root.removeAttribute('data-theme');root.querySelector('body').dataset.open=hashFor(dest,plan).slice(1);root.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));
  root.querySelectorAll('[data-vault]').forEach(el=>{el.value='';el.removeAttribute('value');el.textContent=''});
  if(root.querySelector('#vault-status'))root.querySelector('#vault-status').textContent='輸入後自動存於本機瀏覽器。';
@@ -3636,7 +3636,7 @@ function openMeeting(){
 }
 function setMeeting(){
  const row=quickRows()[meetStop.selectedIndex];
- meetTime.value=row.time.slice(-5);meetNote.value='';
+ id('meet-status').textContent='';meetTime.value=row.time.slice(-5);meetNote.value='';
  paintMeeting();
 }
 function paintMeeting(){
@@ -3651,6 +3651,13 @@ meetStop.onchange=setMeeting;
 id('meet-close').onclick=()=>meeting.close();
 meetTime.oninput=meetNote.oninput=paintMeeting;
 meeting.addEventListener('close',()=>{meetNote.value='';meetCard.replaceChildren()});
+id('meet-tools').append(control('複製集合資訊',async()=>{
+ if(!meetTime.reportValidity())return;
+ const content=meetCard.innerText;
+ let ok=false;
+ try{await navigator.clipboard.writeText(content);ok=true}catch{}
+ id('meet-status').textContent=ok?'已複製集合資訊。':'請長按上方集合卡複製。';
+}));
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){

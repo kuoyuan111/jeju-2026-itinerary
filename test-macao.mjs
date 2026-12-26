@@ -625,6 +625,12 @@ try {
         assert.match(await page.innerText('#meet-card'),/11:40[\s\S]*門口/);
         assert.equal(await page.locator('#d2 .is-now time').first().textContent(),'10:50');
       },
+      async function run09() {
+        await open();await quick();await page.getByRole('button',{name:'集合卡'}).click();
+        await page.fill('#meet-note','正門右邊');await page.click('#meet-tools button');
+        await page.getByText('已複製集合資訊。').waitFor();
+        assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/正門右邊/);
+      },
     ];
     for (const run of cases) {
       await run();
