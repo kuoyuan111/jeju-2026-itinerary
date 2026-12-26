@@ -2,6 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)), id=k=>document.getElementById(k);
 const source=JSON.parse(id('trip-data').textContent), art=JSON.parse(id('art-data').textContent);
+const loader=routeTools(document);
 const pristine=$('main').cloneNode(true);
 function mount(){
 const controller=new AbortController(),{signal}=controller;
@@ -172,7 +173,7 @@ for(const close of $$('[data-close]'))close.onclick=()=>close.closest('dialog').
 const placePick=id('taxi-pick');placePick.replaceChildren();
 for(const [k,p] of Object.entries(t.places))placePick.add(new Option(p.name,k));
 function place(k){
- const p=t.places[k];placePick.value=k;id('taxi-main').textContent=p.local;id('taxi-sub').textContent=p.name;
+ const p=t.places[k];placePick.value=k;id('taxi-main').textContent=p.local;id('taxi-sub').textContent=[p.name,p.address,p.en,p.caution].filter(Boolean).join(' · ');
  if(!id('taxiCard').open)id('taxiCard').showModal();
 }
 for(const b of $$('[data-place]'))b.onclick=()=>place(b.dataset.place);
@@ -205,6 +206,7 @@ id('quick-size').onclick=()=>id('quick-size').setAttribute('aria-pressed',id('qu
 id('open-day').onclick=()=>go('d'+(qi+1));
 const dayLines=i=>[label(days[i],i),...days[i].stops.map(s=>fullTime(s)+'  '+title(s))];
 id('copy-day').onclick=()=>copy(dayLines(qi).join('\n'),id('quick-status'));
+attachMaps({t,days,el,button,place,signal,loader});
 let mi=0;const meetSel=id('meet-stop'),meetAt=id('meet-time'),note=id('meet-note');
 function meeting(i){
  mi=i;meetSel.replaceChildren(...days[i].stops.map((s,j)=>new Option(title(s),j)));note.value='';meetSel.onchange();id('meeting').showModal();

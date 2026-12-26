@@ -16,7 +16,7 @@ function checkboxes(items,id){
 }
 function location(t,k){
  const pl=t.places[k], provider=t.map==='naver'?'NAVER':'Google';
- const url=(t.map==='naver'?'https://map.naver.com/p/search/':'https://www.google.com/maps/search/?api=1&query=')+encodeURIComponent(pl.local);
+ const url=(t.map==='naver'?'https://map.naver.com/p/search/':'https://www.google.com/maps/search/?api=1&query=')+encodeURIComponent(pl.search||pl.local);
  return `<li><div><h4>${e(pl.name)}</h4><p>${e(pl.local)}</p></div><a class="map-go" target="_blank" rel="noopener noreferrer" href="${e(url)}" aria-label="用 ${provider} 搜尋${e(pl.name)}">${provider} ↗</a></li>`;
 }
 function stop(t,d,s,i){
@@ -42,7 +42,7 @@ function dayPanel(t,d,i){
    <h2 tabindex="-1" id="head-${day}">${e(d.title)}</h2><p>${e(d.summary)}</p></div></header>
   <nav class="day-nav js-only" aria-label="當日快速導覽">
    <button data-jump="schedule" aria-current="location">${icon('clock')} 行程</button>
-   ${locations.length?`<button data-jump="places">${icon('map')} 地點</button>`:''}
+   ${locations.length?`<button data-jump="places">${icon('map')} 地圖</button>`:''}
    <button data-meet="${n}">${icon('pin')} 集合卡</button><button data-spend="${n}">${icon('wallet')} 記帳</button>
    ${(d.hotel||t.hotel)?`<button class="return-hotel" data-place="${d.hotel||t.hotel}">${icon('taxi')} 回飯店</button>`:''}</nav>
   ${d.alternatives?.length?planOptions(t):''}

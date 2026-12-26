@@ -1,4 +1,5 @@
 import {journeyEngine} from './engine.mjs';
+import {routeTools} from './maps.mjs';
 import {macaoRoutes} from './macao.mjs';
 import {safe} from './common.mjs';
 import {validate} from './schema.mjs';
@@ -21,6 +22,7 @@ function macao(trips,trip){
   const route=macaoRoutes(trip,JSON.parse(read('macao-2027/details.json')));
   const runtime=[
     "(function(){'use strict';", 'const engine=('+journeyEngine.toString()+')();\n'+storageNamespace.toString(),
+    routeTools.toString(),
     'const trip='+safe(trip)+';',
     'const bucket=storageNamespace("macao-2027",'+JSON.stringify(macaoLegacy)+');',
     'if(bucket===null)document.addEventListener("DOMContentLoaded",()=>notify("本機記錄無法移轉，請先將舊資料備份。"));',

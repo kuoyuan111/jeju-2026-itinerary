@@ -98,6 +98,14 @@ try{
  assert.match(await txt('#d8 .stop:last-child'),/7\/12 00:15/);
  await fill('#stop-query','D4 牛島');assert.ok((await page.locator('#stop-results li').count())>=2);
  await click('#stop-results li button');await selected('**/index.html#d4');
+ await click('#d4 [data-jump="places"]');
+ assert.equal(await page.locator('#d4 .route-preview button').count(),3);
+ await click('#d4 .route-preview button:nth-of-type(2)');
+ assert.equal(await txt('#taxi-main'),'우도');
+ await click('#taxiCard [data-close]');
+ await click('#d4 .guide-route .guide-btn');
+ await loc('#d4 .guide-route .caption').filter({hasText:'保留'}).waitFor();
+ await click('#d4 [data-jump="schedule"]');
  await click('#d4 .save-place');await click('#d4 .day-kit summary');await loc('#d4 .day-kit input').check();
  await click('#d4 .journal summary');await fill('#d4 .journal textarea','PRIVATE_DIARY');
  await click('#d4 .quick-open');await click('#quick-days button:nth-child(8)');await click('#quick-list button+button');

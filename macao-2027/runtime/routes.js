@@ -1,37 +1,5 @@
-// Only mount Leaflet in the visible panel. The embedded maps remain usable offline.
-let activeMap=null, leafletReady;
-function loadLeaflet(){
- if(!leafletReady){
-  const base='https://unpkg.com/leaflet@1.9.4/dist/leaflet.';
-  const css=doc.createElement('link'),js=doc.createElement('script');
-  css.rel='stylesheet';css.href=base+'css';
-  js.src=base+'js';
-  leafletReady=Promise.all([css,js].map(asset=>new Promise((resolve,reject)=>{
-   asset.onload=resolve;
-   asset.onerror=reject;
-   doc.head.append(asset);
-  }))).catch(error=>{leafletReady=null;throw error});
- }
- return leafletReady;
-}
-// Keep nearby labels readable at the initial zoom without moving the route.
-function positionPins(map,pins){
- const used=[];
- for(const pin of pins.values()){
-  const origin=map.latLngToLayerPoint(pin.coords);
-  let point=origin;
-  for(let radius=0;radius<=60;radius+=15){
-   const angle=Math.PI/4;
-   const offsets=Array.from({length:8},(_,i)=>L.point(Math.cos(i*angle),Math.sin(i*angle)).multiplyBy(radius));
-   const free=offsets.map(offset=>origin.add(offset)).find(p=>used.every(q=>p.distanceTo(q)>=37));
-   if(free){point=free;break}
-  }
-  used.push(point);
-  const label=map.layerPointToLatLng(point);
-  pin.marker.setLatLng(label);
-  pin.leader.setLatLngs([pin.coords,label]);
- }
-}
+const {loadLeaflet,positionPins}=routeTools(document);
+let activeMap=null;
 function showDayRoute(item){
  if(activeMap){
   const {el,map,observer,timeout}=activeMap;
