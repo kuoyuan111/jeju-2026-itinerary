@@ -1020,3 +1020,41 @@ footer.wrap {
     #offline-meter::-moz-progress-bar { background: #9fe3d4; }
   }
 }
+
+/* City prompt editor: keep input labels and the two primary actions together */
+@media screen and (max-width: 640px) {
+  .creator { margin-top: 1.15rem; }
+  .creator summary { padding: 1rem 0.25rem; }
+  .creator-body { padding: 1rem 0.88rem; border-radius: 18px; }
+  .creator h3 { font-size: 1.24rem; }
+  .creator-body p { line-height: 1.68; font-size: 0.92rem; text-wrap: pretty; }
+  .creator-options { gap: 0.5rem; }
+  .creator-options button {
+    min-width: 0; display: grid; justify-content: stretch; text-align: left;
+    grid-template-columns: 1fr 12px; align-items: center;
+    min-height: 52px; font-size: 0.96rem; gap: 0.16rem 0.25rem; padding: 0.65rem;
+  }
+  .creator-options button::after {
+    content: ""; width: 8px; height: 8px; border: 1.5px solid;
+    grid-column: 2; grid-row: 1; border-radius: 50%;
+  }
+  .creator-options button[aria-pressed=true]::after { background: currentColor; }
+  .creator-options small { display: block; grid-column: 1 / -1; font-size: 0.82rem; }
+  #prompt-form:not([hidden]) { gap: 0.62rem; }
+  #prompt-form label { font-size: 0.93rem; }
+  #prompt-form input, #prompt-form select { min-height: 46px; border-radius: 10px; }
+  #make-prompt { min-height: 48px; }
+  #city-prompt { height: clamp(14rem, 38dvh, 22rem); line-height: 1.7; border-radius: 14px; }
+  .creator-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(7.5rem,1fr)); gap: 0.5rem; }
+  .creator-actions > :is(button,a) { padding-inline: 0.32rem; min-height: 48px; }
+  .prompt-files { justify-content: space-between; gap: 0.125rem; }
+  .prompt-files button { padding-inline: 0.35rem; }
+  #prompt-result:not(:empty) { border-left: 3px solid #58a597; padding: 0.48rem 0.7rem; }
+  @media (min-width: 370px) {
+    #prompt-form:not([hidden]) {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    }
+    #prompt-form label:nth-child(2), #prompt-form label:nth-child(3) { grid-column: auto; }
+    #prompt-form label:nth-child(4) { grid-column: span 2; }
+  }
+}

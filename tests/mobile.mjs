@@ -135,3 +135,22 @@ scenario('resume', async () => {
   assert.ok((await rect('#today-trips a')).y < (await rect('.shelf')).y);
   assert.ok((await rect('#continue')).y > (await rect('.shelf')).y);
 });
+
+scenario('editor', async () => {
+  await go('', 'create-trip');
+  await tap('[data-prompt="custom"]');
+  for (const width of [320, 375, 390, 430, 640]) {
+    await view(width);
+    for (const field of ['#prompt-city', '#prompt-start', '#prompt-days', '#prompt-mode', '#copy-prompt', '#prompt-read'])
+      await target(field);
+    const a = await rect('#prompt-start'), b = await rect('#prompt-days');
+    if (width >= 370) assert.ok(a.x + a.width < b.x && Math.abs(a.y - b.y) < 3);
+    await fit();
+  }
+  await view();
+  await shot('edit', '.creator h3', 18);
+  await one('#prompt-city').fill('京都');
+  await one('#prompt-start').fill('2028-04-03');
+  await tap('#make-prompt');
+  assert.match(await one('#city-prompt').inputValue(), /京都.*2028-04-07/);
+});
