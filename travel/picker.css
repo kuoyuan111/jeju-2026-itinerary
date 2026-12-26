@@ -33,3 +33,6 @@
 .reference-list li{margin-block:.45rem;overflow-wrap:anywhere}
 .reference-list h3{margin-top:1rem}.reference-list a{text-underline-offset:.18em;text-decoration:underline}
 .reference-list small{display:block;color:var(--soft)}
+
+#travel-message{padding:.4rem .8rem .85rem;line-height:1.6;color:inherit}
+#travel-message:empty{display:none}

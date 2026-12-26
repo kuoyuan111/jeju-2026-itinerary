@@ -16,10 +16,26 @@ export function picker(trips,active){
   <div>${trips.map(t=>`<a class="travel-option" data-guide="${t.id}" data-count="${t.count}" href="../${t.id}/index.html#home" ${t.id===active?'aria-current="true"':''}>
     <span><b>${escapeText(t.destination)}</b> · ${t.count} 天${t.nights?' '+t.nights+' 夜':''} <small>${range(t)}</small><small class="resume-hint"></small></span>
     ${t.id===active?'<em>目前</em>':icon('next')}</a>`).join('')}
-  <a class="travel-all" href="../index.html">${icon('map')} 回旅程首頁</a></div></dialog>
+  <a class="travel-all" href="../index.html">${icon('map')} 回旅程首頁</a></div><p id="travel-message" role="status"></p></dialog>
   <script>(()=>{const a=document.querySelector('.travel-switch'),dialog=document.getElementById('travel-picker');
     if(dialog.showModal)a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();remember();resume();dialog.showModal()};
     dialog.querySelector('button').onclick=()=>dialog.close();
+    const message=document.getElementById('travel-message');
+    dialog.addEventListener('close',()=>{message.textContent=''});
+    for(const link of dialog.querySelectorAll('a:not([aria-current])'))link.addEventListener('click',async e=>{
+      if(navigator.onLine||location.protocol==='file:'||!navigator.serviceWorker||!('caches' in window)||
+         e.metaKey||e.altKey||e.ctrlKey||e.shiftKey)return;
+      const url=new URL('./',link.href).href;
+      e.preventDefault();
+      try{
+        const reg=await navigator.serviceWorker.getRegistration(url);
+        if(reg?.scope===url&&reg.active&&await caches.match(url)){
+          if(dialog.open)location.assign(link.href);
+          return;
+        }
+      }catch{}
+      message.textContent='目前離線，這一頁還沒存好。請連網後從首頁下載。';
+    });
     dialog.querySelector('[aria-current]').onclick=e=>{e.preventDefault();dialog.close()};
     dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
     addEventListener('pagehide',()=>dialog.close());
@@ -52,7 +68,7 @@ export function landing(trips,symbols,css,skyline,starter=false){
       <h1>這次，去哪裡？</h1><p>選一趟，查看每天的安排。</p></div>
       ${skyline}
     </div></header>
-    <main class="wrap"><div class="row"><h2>我的旅程</h2><span>${pad(trips.length)} TRIPS</span></div>
+    <main class="wrap"><div class="row"><h2>我的旅程</h2><a href="#create-trip" class="jump-create">${icon('plus')} 建立新旅程</a></div>
     <div class="shelf">${trips.map((t,i)=>`<a class="ticket" data-trip="${t.id}" href="./${t.id}/index.html#home">
        <div class="picture" data-art="${!t.illustrated&&t.art==='island'?'island':'standard'}">${t.coverURL?`<img alt="" src="${t.coverURL}">`:icon("map")}<span>${e(t.code)} <i></i> ${t.start.slice(0,4)}</span></div>
        <div class="content"><div class="line"><h3>${e(t.destination)}</h3><b>${t.count} 天${t.nights?' '+t.nights+' 夜':''}</b></div>
@@ -61,6 +77,9 @@ export function landing(trips,symbols,css,skyline,starter=false){
        <div class="stub"><span>${icon(i?'map':'bag')} ${e(t.travelMode)}</span><strong>開啟行程 ${icon('next')}</strong></div>
     </a>`).join('')}</div>
     <a class="continue" hidden id="continue"></a>
+    <section id="offline-shelf" hidden aria-labelledby="offline-heading"><div class="shelf-head"><h2 id="offline-heading">${icon('check')} 離線行程</h2>
+      <span id="offline-home" role="status">準備首頁中…</span><button id="offline-retry" type="button" hidden>重試</button></div>
+      <ul id="offline-list"></ul><p>建議出發前連上 Wi-Fi 儲存。天氣、線上地圖與外部連結仍需網路。</p></section>
     ${creator(e,icon,starter)}
     </main>
     <footer class="wrap">家庭自用 · 行程內點「換旅程」可隨時切換</footer>

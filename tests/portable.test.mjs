@@ -69,7 +69,7 @@ test('Release ZIP runs without project dependencies, isolates drafts, and preser
   fs.writeFileSync(path.join(folder,'drafts/fukuoka-2028.json'),JSON.stringify(draft));
   run(['add','fukuoka-2028']);run(['add','fukuoka-2028'],false);run(args,false);
   const final=build();
-  assert.equal((final.match(/data-trip="/g)||[]).length,3);
+  assert.equal((final.match(/<a class="ticket" data-trip="/g)||[]).length,3);
   assert.ok(!final.includes('href="./travel-starter.zip"'));
   assert.match(read('dist/site/fukuoka-2028/index.html'),/小旅行 4/);
   assert.equal(read('trips/sample-bay.json'),before);

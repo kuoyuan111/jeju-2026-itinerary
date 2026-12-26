@@ -47,6 +47,7 @@ export function creator(e,icon,starter){
         catch{area.focus();area.select();area.setSelectionRange(0,area.value.length);result.textContent='已選取全文，請按住文字複製，或按 Ctrl / ⌘ + C。'}
       };
       function reveal(){if(location.hash==='#create-trip')document.getElementById('create-trip').open=true}
+      document.querySelector('.jump-create').addEventListener('click',()=>{document.getElementById('create-trip').open=true});
       reveal();addEventListener('hashchange',reveal);
     })();</script>`;
 }

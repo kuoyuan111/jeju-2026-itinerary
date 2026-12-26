@@ -1,3 +1,4 @@
+import {downloads} from './downloads.mjs';
 import {installBundle} from './pwa.mjs';
 import {cacheKey,offlineFiles,startOffline} from './offline.mjs';
 import {mediaFiles,readPicture,scene} from './art.mjs';
@@ -13,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {schema,validate,dayDate} from './schema.mjs';
-import {landing} from './common.mjs';
+import {landing,safe} from './common.mjs';
 import {storageNamespace} from './storage.mjs';
 import {render} from './page.mjs';
 
@@ -60,9 +61,15 @@ export function generatePages(input,dir,extras={}){
     });
     pages.set(t.id+'/index.html',render(t,trips,{symbols,style,script,art,images}));
   }
-  for(const trip of trips){
-    installBundle(pages,trip,{previousPrefix:extras.previousPrefix?.(trip)});
-  }
+  const catalog=trips.map(trip=>{
+    const release=installBundle(pages,trip,{previousPrefix:extras.previousPrefix?.(trip)});
+    return {id:trip.id,...release};
+  });
+  const extraFiles=pages.has('travel-starter.zip')?['travel-starter.zip']:[];
+  const offlineUI='<script>{\n'+cacheKey.toString()+'\n'+offlineFiles.toString()+'\n('+downloads.toString()+')('+
+    safe(catalog)+','+safe(extraFiles)+');\n}</script>';
+  pages.set('index.html',pages.get('index.html').replace('</body>',()=>offlineUI+'</body>'));
+  installBundle(pages,{id:'',title:'選擇旅程',destination:'旅行手帳',intro:'查看與下載家庭旅行行程。'},{extraFiles});
   for(const [name,page] of pages){
     const output=path.join(dir,name);
     fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,page,'utf8');

@@ -115,6 +115,10 @@ export async function startOffline(notify,count){
   try{
     const registration=await worker.register(workerURL,{updateViaCache:'none'});
     registration.installing?.addEventListener('statechange',refresh);
+    // A bookmarked child may be the first visit. Make its selector available offline, too.
+    if(navigator.onLine){
+      worker.register(new URL('../sw.js',directory),{updateViaCache:'none'}).catch(()=>{});
+    }
   }catch{}
   await refresh();
 }

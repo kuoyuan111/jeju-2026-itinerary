@@ -42,7 +42,7 @@ function archive(files){
 
 export function starterFiles(){
   const files=new Map();
-  const modules=['album.mjs','art.mjs','client.js','common.mjs','conditions.mjs','core.mjs','engine.mjs','evidence.mjs','home.css','icons.svg',
+  const modules=['album.mjs','art.mjs','client.js','common.mjs','conditions.mjs','core.mjs','downloads.mjs','engine.mjs','evidence.mjs','home.css','icons.svg',
     'island.svg','ledger.mjs','maps.mjs','offline.mjs','pwa.mjs','page.mjs','picker.css','private.mjs','prompts.mjs','schema.mjs','sharing.mjs',
     'skin.css','storage.mjs','timeline.mjs','trip.css'];
   for(const name of modules){
