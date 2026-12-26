@@ -832,6 +832,13 @@ a.loc:hover{transform:scale(1.15)}
 #quick-booking{margin-top:.8rem;border-top:1px solid var(--line);padding:.65rem 0;overflow-wrap:anywhere}
 #quick-booking summary{min-height:44px;font-weight:700}
 #quick-booking p{padding:.45rem 0}
+#quick-list small{display:block;font-size:.86em;color:var(--soft);font-variant-numeric:tabular-nums}
+#quick.enlarged #quick-list button:first-child{font-size:1.36rem}
+#quick-size[aria-pressed=true]{background:#ffda94;color:#113e47}
+#quick-list li{padding-block:.2rem}
+#quick .quick-head{gap:.35rem;padding:.5rem .7rem}
+#quick .quick-head button{padding-inline:.5rem}
+#quick-title{margin-right:auto}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -1623,7 +1630,7 @@ a.loc:hover{transform:scale(1.15)}
   </div>
  </dialog>
  <dialog id="quick" aria-labelledby="quick-title">
-  <div class="quick-head"><strong id="quick-title">家人快覽</strong><button type="button" id="quick-close">關閉</button></div>
+  <div class="quick-head"><strong id="quick-title">家人快覽</strong><button type="button" id="quick-size" aria-pressed="false">大字</button><button type="button" id="quick-close">關閉</button></div>
   <div class="quick-body">
    <div id="quick-days" role="group" aria-label="快覽日期"></div>
    <p id="quick-date"></p>
@@ -3036,6 +3043,9 @@ function makeFile(){
  if(root.querySelector('#vault-import-text'))root.querySelector('#vault-import-text').textContent='';
  root.querySelectorAll('#check-filter,#check-status').forEach(el=>el.remove());
  root.querySelectorAll('.checked-away').forEach(el=>el.classList.remove('checked-away'));
+ root.querySelector('#quick').classList.remove('enlarged');
+ root.querySelector('#quick-size').setAttribute('aria-pressed','false');
+ root.querySelectorAll('#quick-share button:not(#day-image)').forEach(el=>el.remove());
  root.querySelector('#quick-booking').removeAttribute('open');
  root.querySelector('#quick-booking div').replaceChildren();
  root.querySelector('#resume-day').remove();
@@ -3599,6 +3609,8 @@ function drawQuick(){
  for(const row of rows){
   const li=doc.createElement('li');
   const jump=control(row.time+'　'+row.name,()=>{quick.close();goToStop(row.stop)});
+  const meta=doc.createElement('small');meta.textContent=row.time;
+  jump.replaceChildren(meta,row.name);
   li.append(jump);quickList.append(li);
   if(taxiCards[row.key]){
    const taxi=control('司機卡',()=>showTaxiCard(row.key));
@@ -3606,7 +3618,7 @@ function drawQuick(){
   }
   if(row.stop.dataset.live){
    li.classList.add('quick-live');
-   jump.textContent=row.stop.dataset.live+' · '+jump.textContent;
+   meta.textContent=row.stop.dataset.live+' · '+row.time;
    const live=control('直達'+row.stop.dataset.live,()=>jump.click());
    live.id='quick-live';quickActions.append(live);
   }
@@ -3741,6 +3753,10 @@ booking.ontoggle=()=>{
 };
 quick.addEventListener('close',hideBooking);
 doc.addEventListener('visibilitychange',()=>{if(doc.hidden)hideBooking()});
+id('quick-size').onclick=()=>{
+ const enlarged=quick.classList.toggle('enlarged');
+ id('quick-size').setAttribute('aria-pressed',String(enlarged));
+};
 // Register household tools
 // Confirm that this version, including the embedded gallery, is available offline.
 async function checkOffline(){

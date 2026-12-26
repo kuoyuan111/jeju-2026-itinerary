@@ -669,6 +669,13 @@ try {
         assert.match(await page.innerText('.quick-live'),/喜蓮/);
         assert.ok(await page.isVisible('#quick-list li:first-child button:focus'));
       },
+      async function run16() {
+        await open();await quick();
+        const size=()=>page.locator('#quick-list button').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+        const before=await size();await page.click('#quick-size');
+        assert.ok(await size()>before);
+        assert.ok(await page.locator('#quick').evaluate(el=>el.scrollWidth<=el.clientWidth));
+      },
     ];
     for (const run of cases) {
       await run();
