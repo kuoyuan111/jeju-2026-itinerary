@@ -70,7 +70,73 @@ export function destinationTools(trip, key) {
       field.select();
     }
   };
-  group.append(share, map, status);
+  const image = document.createElement('button');
+  image.type = 'button';
+  image.textContent = '存地名圖';
+  image.onclick = async () => {
+    image.disabled = true;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      const ctx = canvas.getContext('2d');
+      const lines = [];
+      let y = 192;
+      function block(value, size, color) {
+        if (!value) return;
+        const font = '700 ' + size + 'px system-ui, "Microsoft JhengHei", sans-serif';
+        ctx.font = font;
+        let part = '';
+        const push = () => {
+          lines.push({ value: part, font, y, color });
+          part = '';
+          y += Math.ceil(size * 1.36);
+        };
+        const balance = ctx.measureText(value).width > 942;
+        for (const c of value) {
+          if (part && ctx.measureText(part + c).width > 942) push();
+          part += c;
+          if (balance && c === '，' && ctx.measureText(part).width > 370) push();
+        }
+        if (part) push();
+        y += 28;
+      }
+      block(place.local, 92, '#0e3941');
+      if (!place.local.includes(place.name)) block(place.name, 54, '#116957');
+      block(place.address, 49, '#163942');
+      block(place.en, 40, '#486268');
+      block(place.caution, 48, '#94381b');
+      if (y > 15000) throw Error('Oversize card');
+      canvas.height = y + 54;
+      ctx.fillStyle = '#fffdf6';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#103e47';
+      ctx.fillRect(0, 0, 1080, 126);
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#ffda94';
+      ctx.font = '700 42px system-ui, sans-serif';
+      ctx.fillText(trip.code + '   /   ' + trip.destination, 64, 39, 950);
+      for (const line of lines) {
+        ctx.font = line.font;
+        ctx.fillStyle = line.color;
+        ctx.fillText(line.value, 64, line.y);
+      }
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw Error('Missing PNG');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = trip.id + '-' + key + '.png';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      status.textContent = '已產生地名圖，可從下載項目開啟。';
+    } catch {
+      status.textContent = '無法產生圖片，可直接截圖或複製地點。';
+    } finally {
+      image.disabled = false;
+    }
+  };
+  group.append(share, image, map, status);
   card.querySelector('.destination-tools')?.remove();
   card.querySelector('.taxi-foot').before(group);
   card.scrollTop = 0;

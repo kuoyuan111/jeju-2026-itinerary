@@ -20,7 +20,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0 0.5rem;
+  gap: 0 0.18rem;
   padding: 0 0.75rem 0.9rem;
   text-align: center;
   color: #115e56;
@@ -31,7 +31,7 @@
   justify-content: center;
   min-height: 44px;
   font-size: 0.91rem;
-  padding-inline: 0.5rem;
+  padding-inline: 0.36rem;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;

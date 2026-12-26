@@ -107,3 +107,28 @@ field('destinations', async ({ go, p, click, loc, text }) => {
   assert.equal(await p.locator('.destination-tools textarea').count(), 0);
   assert.match(decodeURIComponent(await loc('.destination-tools a').getAttribute('href')), /제주국제공항/);
 });
+
+field('place-image', async ({ p, go, click }) => {
+  for (const [trip, hash, selector, key] of [
+    [mac, '#d2', '[data-taxi="wynn"]', 'wynn'],
+    [jeju, '#places', '#places [data-place="ventimo"]', 'ventimo'],
+  ]) {
+    await go(trip, hash);
+    await click(selector);
+    await p.evaluate(() => {
+      const proto = CanvasRenderingContext2D.prototype, original = proto.fillText;
+      window.drawn = [];
+      proto.fillText = function (value, x, y, ...rest) {
+        window.drawn.push([value, x + this.measureText(value).width, y, this.canvas.height]);
+        return original.apply(this, [value, x, y, ...rest]);
+      };
+    });
+    const [file] = await Promise.all([p.waitForEvent('download'), p.getByText('存地名圖').click()]);
+    const blob = fs.readFileSync(await file.path());
+    assert.equal(file.suggestedFilename(), trip + '-' + key + '.png');
+    assert.equal(blob.readUInt32BE(16), 1080);
+    const rows = await p.evaluate(() => window.drawn);
+    assert.ok(rows.every(([, right, top, h]) => right <= 1080 && top < h - 35));
+    assert.match(rows.map(([v]) => v).join(''), trip === mac ? /永利皇宮.*唔係澳門半島/ : /벤티모/);
+  }
+});
