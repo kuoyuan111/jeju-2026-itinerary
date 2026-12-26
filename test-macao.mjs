@@ -666,6 +666,18 @@ try {
     await page.reload();
     assert.equal(await page.locator('.cash-name').count(), 3);
     assert.ok(await page.isHidden('#cash-undo'));
+    await nav('prep');
+    const todo = page.locator('.checks input');
+    await todo.first().check();
+    await page.click('#check-filter');
+    assert.ok(await todo.first().isHidden());
+    for (const item of await todo.all()) if (!await item.isChecked()) await item.check();
+    assert.match(await page.innerText('#check-status'), /已全部確認/);
+    await page.emulateMedia({media:'print'});
+    assert.ok(await todo.first().isVisible());
+    await page.emulateMedia({media:'screen'});
+    await page.click('#check-filter');
+    assert.ok(await todo.first().isChecked());
     console.log('Travel day tools passed');
   }
 

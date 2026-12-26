@@ -784,6 +784,10 @@ a.loc:hover{transform:scale(1.15)}
 @media print{.journal{display:none!important}}
 .diary-choice{display:flex;gap:.5rem;align-items:center;font-size:.9rem;min-height:44px}
 .diary-choice input{width:1.2rem;height:1.2rem;flex:none}
+#check-filter{min-height:44px;padding:.4rem .75rem;border-radius:9px;font-size:.89rem;font-weight:700;background:var(--sky);color:var(--ink)}
+#check-status{margin-left:.55rem;font-size:.9rem;color:var(--soft)}
+@media screen{.checks label.checked-away{display:none}}
+@media print{#check-filter,#check-status{display:none!important}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -2213,8 +2217,24 @@ progress.className='check-progress js-only';
 progress.type='button';
 progress.onclick=()=>jumpTo($('.checks').parentElement);
 $('#prep .pagehead').append(progress);
+const checkFilter=doc.createElement('button'),checkStatus=doc.createElement('span');
+checkFilter.type='button';
+checkFilter.id='check-filter';checkFilter.className='js-only';
+checkFilter.setAttribute('aria-pressed','false');
+checkStatus.id='check-status';checkStatus.setAttribute('role','status');
+$('.checks').before(checkFilter,checkStatus);
+checkFilter.onclick=()=>{
+ const active=checkFilter.getAttribute('aria-pressed')!=='true';
+ checkFilter.setAttribute('aria-pressed',String(active));
+ updateProgress();
+};
 function updateProgress(){
- progress.textContent='行前清單　'+checklist.filter(box=>box.checked).length+' / '+checklist.length;
+ const done=checklist.filter(box=>box.checked).length;
+ const filtered=checkFilter.getAttribute('aria-pressed')==='true';
+ progress.textContent='行前清單　'+done+' / '+checklist.length;
+ checkStatus.textContent=done===checklist.length?'已全部確認':'還有 '+(checklist.length-done)+' 項';
+ checkFilter.textContent=filtered?'顯示全部':'只看未完成';
+ for(const box of checklist)box.closest('label').classList.toggle('checked-away',filtered&&box.checked);
 }
 
 const storeKey='macau-2027-v1-'+(own?'family':'travel');
@@ -2916,6 +2936,8 @@ function makeFile(){
  root.querySelectorAll('[data-vault]').forEach(el=>{el.value='';el.removeAttribute('value');el.textContent=''});
  if(root.querySelector('#vault-status'))root.querySelector('#vault-status').textContent='輸入後自動存於本機瀏覽器。';
  if(root.querySelector('#vault-import-text'))root.querySelector('#vault-import-text').textContent='';
+ root.querySelectorAll('#check-filter,#check-status').forEach(el=>el.remove());
+ root.querySelectorAll('.checked-away').forEach(el=>el.classList.remove('checked-away'));
  root.querySelector('#cash-undo').textContent='復原刪除';
  root.querySelector('#cash-total').replaceChildren();
  root.querySelector('#cash-error').replaceChildren();
