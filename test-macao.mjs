@@ -710,6 +710,12 @@ try {
         await open('rides');await page.selectOption('#cash-filter','D3');
         assert.notEqual(await page.innerText('#cash-compare'),dual);
       },
+      async function run22() {
+        await open('rides');await page.click('#spending summary');
+        assert.equal(await page.locator('#spending button').count(),5);
+        await page.click('#spending button:nth-child(4)');
+        assert.equal(await page.inputValue('#cash-filter'),'D4');
+      },
     ];
     for (const run of cases) {
       await run();
