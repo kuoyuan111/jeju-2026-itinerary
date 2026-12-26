@@ -168,4 +168,33 @@ export function dailyCalendar(engine, trip, plan, index) {
   document.getElementById('quick-share').after(box);
 }
 
-export const companions = [offerPlans, destinationTools, dailyCalendar];
+export function receiptFilter(anchor, draw) {
+  const box = document.createElement('details');
+  box.className = 'receipt-filter';
+  box.innerHTML = `<summary>篩選交易</summary>
+    <div><input type="search" placeholder="搜尋花費項目" aria-label="搜尋花費項目" autocomplete="off">
+    <select aria-label="依付款方式篩選"><option value="">所有付款</option><option>現金</option><option>刷卡</option></select>
+    <button type="button">重設</button></div>`;
+  anchor.before(box);
+  const field = box.querySelector('input'), pay = box.querySelector('select');
+  const normalize = (s) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  const active = () => !!(field.value.trim() || pay.value);
+  const matches = (it) => {
+    const method = ({ cash: '現金', card: '刷卡' })[it.pay] || it.pay;
+    return (!pay.value || pay.value === method) && normalize(it.item).includes(normalize(field.value));
+  };
+  function update(count, total) {
+    box.hidden = !total && !active();
+    box.querySelector('summary').textContent = active()
+      ? '已篩選' + (pay.value ? ' · ' + pay.value : '') + ' · ' + count + ' / ' + total + ' 筆'
+      : '篩選付款方式或項目';
+  }
+  function reset() {
+    field.value = pay.value = '';
+  }
+  field.oninput = pay.onchange = draw;
+  box.querySelector('button').onclick = () => { reset(); draw(); field.focus(); };
+  return { active, matches, update, reset };
+}
+
+export const companions = [offerPlans, destinationTools, dailyCalendar, receiptFilter];

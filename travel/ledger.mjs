@@ -39,9 +39,14 @@ export function attachLedger({ t, days, signal, prefix, get, put, engine, fmt, e
   if (secondary) secondary.value = get('secondary-rate', t.secondaryRate || '');
   start.value = get('wallet', '');
   for (const [i, d] of days.entries()) filter.add(new Option('D' + (i + 1) + ' · ' + d.date, d.id));
-  const selected = () => expenses.filter((x) => !filter.value || x.day === filter.value);
+  const search = receiptFilter(id('method-total'), draw);
+  const scoped = () => expenses.filter((x) => !filter.value || x.day === filter.value);
+  const selected = () => scoped().filter(search.matches);
   function draw() {
-    const rows = selected(),
+    const all = scoped();
+    const rows = all.filter(search.matches);
+    search.update(rows.length, all.length);
+    const scopeTotal = sum(all),
       total = sum(rows),
       paid = (method) => sum(rows.filter((x) => x.pay === method));
     const f = rate.validity.valid ? Number(rate.value) : 0;
@@ -65,12 +70,12 @@ export function attachLedger({ t, days, signal, prefix, get, put, engine, fmt, e
     });
     const budget = engine.sumRanges(parts.filter(Boolean));
     id('budget-total').textContent = parts.some(Boolean)
-      ? '預算 ' +
+      ? (search.active() ? '依所選日期全部支出計算 · ' : '') + '預算 ' +
         t.currency +
         ' ' +
         asRange(budget) +
         (parts.every(Boolean)
-          ? (total > budget[1] ? ' · 超過 ' : ' · 尚餘 ') + fmt.format(Math.abs(total - budget[1]))
+          ? (scopeTotal > budget[1] ? ' · 超過 ' : ' · 尚餘 ') + fmt.format(Math.abs(scopeTotal - budget[1]))
           : ' · 部分日期未列預算')
       : '未列預算，可按日設定。';
     for (const [i, cost] of estimates.entries()) {
@@ -190,14 +195,16 @@ export function attachLedger({ t, days, signal, prefix, get, put, engine, fmt, e
       return;
     }
     if (filter.value) filter.value = next.day;
+    if (!search.matches(next)) search.reset();
     change(edit ? expenses.map((x) => (x === edit ? next : x)) : [...expenses, next], false);
     refreshLimit();
   };
   id('clear-filtered').onclick = () => {
-    if (
-      confirm('確定清除「' + filter.selectedOptions[0].textContent + '」的 ' + selected().length + ' 筆花費？')
-    )
-      change(expenses.filter((x) => filter.value && x.day !== filter.value));
+    const remove = new Set(selected());
+    const scope = filter.selectedOptions[0].textContent + (search.active() ? ' · 篩選後' : '');
+    if (remove.size && confirm('確定清除「' + scope + '」列出的 ' + remove.size + ' 筆花費？')) {
+      change(expenses.filter((x) => !remove.has(x)));
+    }
   };
   id('undo').onclick = () => {
     if (previous) change(previous, false);

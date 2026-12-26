@@ -129,9 +129,12 @@ function saveCash(){
   if(!cashSubmit.disabled)id('cash-error').textContent='';
  }catch(e){cashTemporary=true;id('cash-error').textContent='無法儲存，這次修改只在本頁有效。請先備份。'}
 }
+const receiptSearch=receiptFilter(id('cash-total'),renderCash);
 function renderCash(){
  const mopTwd=Math.max(0.1,Number(rateMopTwd.value)||trip.referenceRate);
- const visible=cashData.items.filter(it=>!cashFilter.value||it.day===cashFilter.value);
+ const scopeItems=cashData.items.filter(it=>!cashFilter.value||it.day===cashFilter.value);
+ const visible=scopeItems.filter(receiptSearch.matches);
+ receiptSearch.update(visible.length,scopeItems.length);
  const sum=(items,pay)=>items.reduce((n,it)=>n+(it.pay===pay?Math.round(it.amt*100):0),0)/100;
  const cashSpent=sum(cashData.items,'cash'),cardSpent=sum(cashData.items,'card');
  const remain=(Math.round(cashData.start*100)-Math.round(cashSpent*100))/100;
@@ -159,8 +162,8 @@ function renderCash(){
  }
  const days=cashFilter.value?[cashFilter.value.toLowerCase()]:Object.keys(dayDates);
  const budget=sumRanges(days.map(day=>dayDetails(day).total));
- const remaining=Math.round((budget[1]-cash-card)*100)/100;
- id('cash-compare').textContent='行程預估 MOP '+amount(budget)+' · 已記金額'+
+ const remaining=Math.round((budget[1]-sum(scopeItems,'cash')-sum(scopeItems,'card'))*100)/100;
+ id('cash-compare').textContent=(receiptSearch.active()?'預算依所選日期的全部支出計算。':'')+'行程預估 MOP '+amount(budget)+' · 已記金額'+
   (remaining<0?'超過上緣 MOP ':'距上緣 MOP ')+fmt(Math.abs(remaining))+'。預估未含機票、住宿、摩天輪與購物。';
  const dashboard=id('spending').querySelector('div');
  dashboard.replaceChildren();
@@ -194,7 +197,7 @@ function renderCash(){
  id('cash-csv').disabled=!visible.length;
  id('cash-csv').onclick=()=>exportLedger(visible,mopTwd);
  cashClear.hidden=!visible.length;
- const scope=cashFilter.value||'全程';
+ const scope=(cashFilter.value||'全程')+(receiptSearch.active()?'篩選後':'');
  cashClear.textContent='清除'+scope+'所列 '+visible.length+' 筆';
  cashClear.onclick=()=>{
   if(visible.length&&confirm('清除「'+scope+'」目前列出的 '+visible.length+' 筆花費？'))deleteExpenses(visible);
@@ -217,6 +220,7 @@ cashForm.onsubmit=e=>{
  if(editingExpense)Object.assign(editingExpense,entry);
  else cashData.items.unshift({...entry,id:Date.now()+'-'+Math.random().toString(36).slice(2,6)});
  if(cashFilter.value)cashFilter.value=entry.day;
+ if(!receiptSearch.matches(entry))receiptSearch.reset();
  saveCash();resetExpense();renderCash();
  fields.namedItem('item').focus();
 };

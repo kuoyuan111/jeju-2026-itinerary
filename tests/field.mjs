@@ -331,3 +331,34 @@ field('cash-clear', async ({ go, p, click, fill, loc, text }) => {
   await p.selectOption('#cash-filter', '');
   assert.deepEqual(await p.locator('.cash-name').allTextContents(), ['丁', '丙', '乙', '甲'].map((s) => s + ' · 修改'));
 });
+
+field('receipt-filter', async ({ go, p, loc, fill, click, text, download }) => {
+  for (const trip of [mac, jeju]) {
+    const m = trip === mac;
+    await go(trip, m ? '#rides' : '#cash');
+    const list = m ? '#cash-list' : '#ledger';
+    for (const [name, cash] of [['車 資', true], ['車資2', false], ['門票', false]]) {
+      await fill(m ? '#cash-form [name=item]' : '#expense-item', name);
+      await fill(m ? '#cash-form [name=amt]' : '#amount', '20');
+      await p.selectOption(m ? '#cash-form [name=pay]' : '#pay', m ? (cash ? 'cash' : 'card') : (cash ? '現金' : '刷卡'));
+      await click(m ? '#cash-form [type=submit]' : '#add-expense [type=submit]');
+    }
+    await click('.receipt-filter summary');
+    await fill('.receipt-filter input', '車資');
+    assert.equal(await p.locator(list + ' li').count(), 2);
+    await p.selectOption('.receipt-filter select', '刷卡');
+    assert.equal(await p.locator(list + ' li').count(), 1);
+    assert.match(await text(list), /車資2/);
+    const csv = await download(m ? '#cash-csv' : '#expense-csv');
+    assert.match(csv, /車資2/);
+    assert.doesNotMatch(csv, /門票|車 資/);
+    p.once('dialog', (d) => d.accept());
+    await click(m ? '#cash-clear' : '#clear-filtered');
+    assert.match(await text('.receipt-filter summary'), /0 \/ 2/);
+    await click('.receipt-filter button');
+    assert.equal(await p.locator(list + ' li').count(), 2);
+    assert.ok(await loc(list).isVisible());
+    await click(m ? '#cash-undo' : '#undo');
+    assert.equal(await p.locator(list + ' li').count(), 3);
+  }
+});

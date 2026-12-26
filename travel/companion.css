@@ -73,3 +73,34 @@
 #daily-calendar small {
   color: var(--soft);
 }
+
+.receipt-filter summary {
+  font-size: 0.9rem;
+  color: var(--jade);
+  font-weight: 700;
+  min-height: 44px;
+}
+.receipt-filter > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-bottom: 0.6rem;
+}
+.receipt-filter :is(input, select, button) {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink);
+  background: var(--wash);
+  font: inherit;
+  border: 1px solid var(--edge);
+  padding: 0.4rem 0.65rem;
+  border-radius: 10px;
+}
+.receipt-filter input {
+  flex: 1 1 10rem;
+}
+.receipt-filter button {
+  font-weight: 670;
+  color: var(--jade);
+}

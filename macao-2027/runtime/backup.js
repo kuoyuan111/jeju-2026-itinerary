@@ -138,7 +138,7 @@ id('vault-import-apply').onclick=async()=>{
   vaultStatus.textContent='儲存失敗，請保留原備份並檢查瀏覽器儲存空間。';return;
  }
  loadVault();loadRates();syncCalc(calcSource);
- deleted=null;loadCash();cashFilter.value='';resetExpense();renderCash();
+ deleted=null;loadCash();cashFilter.value='';receiptSearch.reset();resetExpense();renderCash();
  id('cash-error').textContent='';
  checklist.forEach((box,i)=>box.checked=data.checks[i]);
  if(data.stars){favorites=new Set(data.stars);reflectFavorites();renderFavorites()}
