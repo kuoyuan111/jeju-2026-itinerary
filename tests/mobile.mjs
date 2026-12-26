@@ -643,3 +643,34 @@ scenario('contrast', async () => {
   }
   await shot('macao-night', '#d3 .stop.show', 215);
 });
+
+scenario('rotate', async () => {
+  for (const trip of [mac, jeju]) {
+    const m = trip === mac;
+    await view();
+    await go(trip);
+    await tap(m ? '.postcard-book' : '.album-launch');
+    await tap(m ? '[data-page="3"]' : '#album-next');
+    const panel = m ? '#postcards' : '#guide-album';
+    for (const [width,height] of [[568,320],[844,390]]) {
+      await view(width, height);
+      await shot('landscape-' + width + trip);
+      const art = await rect(m ? '#poster-frame' : '#album-panel');
+      const action = m ? '#poster-size' : '#album-zoom';
+      await target(action);
+      const button = await rect(action);
+      assert.ok(art.height >= height * 0.88 && art.x + art.width <= button.x);
+      assert.ok(await one(panel).evaluate(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight));
+    }
+    await view();
+    await tap(m ? '#poster-close' : '#guide-album [data-close]');
+    await fit();
+  }
+  await go();
+  await view(568,320);
+  await one('#stop-query').fill('威尼斯人');
+  await one('#stop-results li:nth-child(5)').evaluate(e => e.scrollIntoView());
+  await draw();
+  assert.ok(Math.abs((await rect('.search-line')).y) < 2);
+  await tap('#stop-clear');
+});
