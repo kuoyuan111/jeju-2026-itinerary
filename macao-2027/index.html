@@ -765,6 +765,11 @@ a.loc:hover{transform:scale(1.15)}
 .ics-setting{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;font-size:.87rem;color:var(--soft)}
 .ics-setting select{font:inherit;color:var(--ink);background:var(--cream);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:0 .4rem}
 @media print{.ics-setting{display:none!important}}
+.day-kit{margin:.6rem 0;border:1px solid var(--line);border-radius:12px;padding:0 .8rem;font-size:.93rem}
+.day-kit summary{padding:.65rem 0;font-weight:700}
+.day-kit label{display:flex;align-items:center;gap:.6rem;min-height:44px;border-top:1px solid var(--line)}
+.day-kit input{width:1.2rem;height:1.2rem;flex:none;accent-color:#156e65}
+@media print{.day-kit{display:none!important}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -2486,6 +2491,52 @@ timeDialog.querySelector('form').onsubmit=e=>{e.preventDefault();recordTime(fals
 timeDialog.querySelector('.clock-clear').onclick=()=>recordTime(true);
 for(const b of timeDialog.querySelectorAll('.clock-cancel,.clock-close'))b.onclick=()=>timeDialog.close();
 
+const dayKitKey='macao-2027-kit-v1-'+(own?'family':'travel');
+const dayKits=[];
+function readKit(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(dayKitKey));
+  if(Array.isArray(saved))return new Set(saved.filter(x=>typeof x==='string'));
+ }catch{}
+ return new Set();
+}
+let packed=readKit();
+function refreshKits(){
+ for(const {boxes,heading} of dayKits){
+  for(const box of boxes)box.checked=packed.has(box.value);
+  const done=boxes.filter(box=>box.checked).length;
+  heading.textContent='出門前確認 · '+done+' / '+boxes.length+(done===boxes.length?'　已備妥':'');
+ }
+}
+function makeKit(day,schedule){
+ const details=doc.createElement('details'),heading=doc.createElement('summary');
+ details.className='day-kit js-only';
+ details.append(heading);
+ const tasks={
+  d1:['護照與機票','託運行李與隨身包','飯店訂房資料'],
+  d2:['步行鞋與雨具','的士車資','摩天輪營運情況'],
+  d3:['teamLab 入場憑證','水舞間場次與座位','散場回飯店方式'],
+  d4:['博物館票券與年齡證明','步行鞋與雨具','回程接駁與備用車資'],
+  d5:['護照與回程機票','床頭、插座與保險箱','行李件數與退房叫車']
+ }[day];
+ if(schedule.querySelector('[data-place="tower"]'))tasks.push('旋轉餐廳訂位資料');
+ const boxes=['手機、行動電源與錢包',...tasks].map(task=>{
+  const label=doc.createElement('label'),box=doc.createElement('input');
+  box.type='checkbox';box.autocomplete='off';box.value=day+'-'+task;
+  box.onchange=()=>{
+   if(box.checked)packed.add(box.value);else packed.delete(box.value);
+   refreshKits();
+   try{localStorage.setItem(dayKitKey,JSON.stringify([...packed]))}catch{notify('出門清單只在本頁有效')}
+  };
+  label.append(box,task);details.append(label);
+  return box;
+ });
+ dayKits.push({boxes,heading});refreshKits();
+ return details;
+}
+window.addEventListener('storage',e=>{
+ if(e.key===dayKitKey||e.key===null){packed=readKit();refreshKits()}
+});
 function setupDayClock(schedule,number){
  const day=schedule.closest('.panel').id;
  const variants=schedule.closest('.variant')?.dataset.for;
@@ -2553,7 +2604,7 @@ function setupDayClock(schedule,number){
  dwellState=loadDwell();
  dwellStartInput.value=dwellState.start;
  dwellLimitSelect.value=String(dwellState.limit);
- schedule.querySelector('.schedHead').after(bar,dwellEl);
+ schedule.querySelector('.schedHead').after(bar,dwellEl,makeKit(day,schedule));
  bindNow(bar);
  dwellEl.querySelector('.dwell-now').onclick=()=>{dwellStartInput.value=macaoNow();dwellStartInput.focus()};
  const applyDwell=()=>{
@@ -2775,7 +2826,7 @@ function setupDayClock(schedule,number){
  paint();
 }
 function clearPersonalTimes(root){
- root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel,.ics-setting').forEach(e=>e.remove());
+ root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel,.ics-setting,.day-kit').forEach(e=>e.remove());
  root.querySelectorAll('.stop').forEach(e=>{e.classList.remove('is-now','is-next');e.removeAttribute('data-live')});
  root.querySelectorAll('.when[data-original]').forEach(el=>el.replaceWith(originalTimes[el.dataset.original].cloneNode(true)));
 }

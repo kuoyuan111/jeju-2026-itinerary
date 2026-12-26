@@ -582,6 +582,18 @@ try {
     assert.ok(events.length > 8);
     for (const event of events) assert.equal(event.match(/TRIGGER:-PT30M/g)?.length, 1);
     assert.ok(events.some(event => event.includes('TRIGGER:-PT120M')));
+    await nav('d3');
+    const kit = schedule.locator('.day-kit');
+    await kit.locator('summary').click();
+    assert.match(await kit.innerText(), /旋轉餐廳/);
+    await kit.locator('input').first().check();
+    await choose('regular');
+    assert.doesNotMatch(await kit.textContent(), /旋轉餐廳/);
+    assert.match(await kit.locator('summary').innerText(), /1 \/ 4/);
+    await page.reload();
+    assert.ok(await kit.locator('input').first().isChecked());
+    await nav('d2');
+    assert.ok(!await kit.locator('input').first().isChecked());
     console.log('Travel day tools passed');
   }
 
