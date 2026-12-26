@@ -445,6 +445,7 @@
         if (x.s.place) li.append(button('地名', () => place(x.s.place)));
         list.append(li);
       }
+      dailyCalendar(engine, source, selected.plan.id, i);
       refreshQuick();
       id('quick').scrollTop = 0;
       if (!id('quick').open) id('quick').showModal();

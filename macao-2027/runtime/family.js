@@ -52,6 +52,7 @@ function drawQuick(){
    taxi.setAttribute('aria-label','司機卡 · '+row.name);li.append(taxi);
   }
  }
+ dailyCalendar(engine,trip,plan,Number(quickDay.slice(1))-1);
  refreshQuick();
 }
 for(const day of ['home',...Object.keys(dayDates)]){

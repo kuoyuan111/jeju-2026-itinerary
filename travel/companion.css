@@ -56,3 +56,20 @@
 #taxiCard .taxi-body {
   overflow-wrap: anywhere;
 }
+
+#daily-calendar {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+#daily-calendar button {
+  color: var(--jade);
+  background: var(--wash);
+  border-radius: 10px;
+  font-weight: 700;
+  padding: 0.5rem 0.7rem;
+  min-height: 44px;
+}
+#daily-calendar small {
+  color: var(--soft);
+}

@@ -303,7 +303,11 @@ export function journeyEngine() {
       ['現金', '刷卡'].includes(x.pay)
     );
   }
-  function calendar(t, planId, extraAlarm, flightsOnly = false) {
+  function agenda(day) {
+    return [...day.stops, ...(day.events || [])].filter((s) =>
+      (s.at || s.flight) && !s.by && !s.optional && !s.slot);
+  }
+  function calendar(t, planId, extraAlarm, flightsOnly = false, dayId = null) {
     const utc = (date) => new Date(date).toISOString().replace(/[-:]/g, '').replace('.000Z', 'Z');
     const esc = (v) =>
       String(v)
@@ -321,10 +325,14 @@ export function journeyEngine() {
     const stamp = utc(Date.now()),
       ids = new Set();
     for (const day of days) {
-      for (const s of [...day.stops, ...(day.events || [])]) {
-        if (!s.flight && (flightsOnly || (!s.calendar && !day.events?.includes(s)))) continue;
+      if (dayId !== null && day.id !== dayId) continue;
+      const entries = dayId === null ? [...day.stops, ...(day.events || [])] : agenda(day);
+      for (const s of entries) {
+        if (!s.flight && (flightsOnly || (dayId === null && !s.calendar && !day.events?.includes(s)))) continue;
         const meta = s.calendar || {};
-        const uid = (meta.uid || day.id + '-' + s.id) + '-' + plan.id + '@' + t.id;
+        const fallback = dayId !== null && !s.flight && !s.calendar && !day.events?.includes(s)
+          ? 'stop.' + day.id + '.' + s.id : day.id + '-' + s.id;
+        const uid = (meta.uid || fallback) + '-' + plan.id + '@' + t.id;
         if (ids.has(uid)) throw Error('重複行事曆事件 ' + uid);
         ids.add(uid);
         const start = s.flight ? Date.parse(s.flight.start) : instant(day.date, s.at, s.zone || t.zone);
@@ -377,6 +385,7 @@ export function journeyEngine() {
   return {
     convert,
     clockSignature,
+    agenda,
     calendar,
     csv,
     validExpense,

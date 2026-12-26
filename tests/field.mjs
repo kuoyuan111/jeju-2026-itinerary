@@ -249,3 +249,24 @@ field('quick-sync', async ({ ctx, p, go, click, loc }) => {
   await p.locator('#quick-list li:first-child small').filter({ hasText: '09:33' }).waitFor();
   assert.ok(await loc('#quick-list button').evaluate((b) => document.activeElement === b));
 });
+
+field('day-calendar', async ({ go, p, click, download }) => {
+  await go(mac, '#d3~dual');
+  await click('#d3 .quick-open');
+  const ics = async () => (await download('#daily-calendar button')).replaceAll('\r\n ', '');
+  const lunch = await ics();
+  assert.match(lunch, /旋轉餐廳/);
+  assert.doesNotMatch(lunch, /JX205/);
+  await click('#quick-days button:nth-child(5)');
+  const home = await ics();
+  assert.equal(home.match(/BEGIN:VEVENT/g).length, 5);
+  assert.match(home, /正門大堂/);
+  assert.doesNotMatch(home, /旋轉餐廳/);
+  await go(jeju, '#d8');
+  await click('#d8 .quick-open');
+  const korea = await ics();
+  assert.match(korea, /DTEND:20260711T161500Z/);
+  await click('#quick-days button:nth-child(7)');
+  assert.doesNotMatch(await ics(), /貝果|LJ763/);
+  assert.equal(await p.locator('#daily-calendar').count(), 1);
+});

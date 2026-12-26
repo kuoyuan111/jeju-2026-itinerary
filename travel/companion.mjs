@@ -142,4 +142,30 @@ export function destinationTools(trip, key) {
   card.scrollTop = 0;
 }
 
-export const companions = [offerPlans, destinationTools];
+export function dailyCalendar(engine, trip, plan, index) {
+  document.getElementById('daily-calendar')?.remove();
+  const day = engine.schedule(trip, plan).days[index];
+  const count = engine.agenda(day).length;
+  if (!count) return;
+  const box = document.createElement('div');
+  box.id = 'daily-calendar';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = '下載 Day ' + (index + 1) + ' 行事曆 · ' + count + ' 項';
+  button.onclick = () => {
+    const contents = engine.calendar(trip, plan, '', false, day.id);
+    const file = document.createElement('a');
+    file.href = URL.createObjectURL(new Blob([contents], { type: 'text/calendar;charset=utf-8' }));
+    file.download = trip.id + '-' + plan + '-' + day.date + '.ics';
+    document.body.append(file);
+    file.click();
+    file.remove();
+    setTimeout(() => URL.revokeObjectURL(file.href), 30000);
+  };
+  const note = document.createElement('small');
+  note.textContent = '只匯出有明確開始時間的原訂行程，保留原提醒，略過備選及私人紀錄。';
+  box.append(button, note);
+  document.getElementById('quick-share').after(box);
+}
+
+export const companions = [offerPlans, destinationTools, dailyCalendar];
