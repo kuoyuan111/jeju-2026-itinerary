@@ -6,6 +6,9 @@ const object = (properties, required) => ({type:'object', properties, required, 
 const list = (items, minItems=0, maxItems=100) => ({type:'array', items, minItems, maxItems});
 const ref = name => ({$ref:'#/$defs/'+name});
 const iso = text(25, {pattern:'^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:00[+-]([01][0-9]|2[0-3]):[0-5][0-9]$'});
+const numeric=(minimum,maximum)=>({type:'number',minimum,maximum});
+const range={type:'array',minItems:2,maxItems:2,items:numeric(0,1e9)};
+const clock=text(5,{pattern:'^([01][0-9]|2[0-3]):[0-5][0-9]$'});
 const currency = text(3, {pattern:'^[A-Z]{3}$'});
 export const schema = {
   $schema:'https://json-schema.org/draft/2020-12/schema', title:'家庭行程資料 v1',
@@ -14,15 +17,16 @@ export const schema = {
     title:text(40), subtitle:text(90), intro:text(100), travelMode:text(12), zone:text(64), localTime:text(20),
     currency, homeCurrency:currency, start:text(10,{pattern:'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'}),
     nights:{type:'integer',minimum:0,maximum:90}, cover:file, art:{enum:['island','generic']}, hotel:id,
+    plans:list(object({id,name:text(50),choices:{type:'object',propertyNames:id,additionalProperties:id}},['id','name','choices']),1,24),
     map:{enum:['naver','google']}, places:{type:'object',propertyNames:id,additionalProperties:ref('place')},
     reminders:list(text(96)), rain:text(240), notes:list(object({title:text(48),items:list(text(200),1)},['title','items'])),
     foods:list(object({name:text(48),image:file},['name'])), days:list(ref('day'),1,90)
   },['schemaVersion','id','destination','code','title','subtitle','intro','travelMode','zone','localTime','currency','homeCurrency','start','nights','places','days']),
   $defs:{
-    place:object({name:text(64),local:text(96)},['name','local']),
-    day:object({id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
-    stop:{...object({id,name:text(80),at:text(5,{pattern:'^([01][0-9]|2[0-3]):[0-5][0-9]$'}),by:{type:'boolean'},timeLabel:text(24),slot:text(12),place:id,optional:{type:'boolean'},note:text(240),flight:ref('flight')},['id','name']),
-      oneOf:['at','slot','flight'].map(k=>({required:[k]})),dependentRequired:{by:['at'],timeLabel:['at']}},
+    place:object({name:text(64),local:text(96),address:text(120),en:text(130),caution:text(180),lat:numeric(-90,90),lng:numeric(-180,180),query:text(120),search:text(120)},['name','local']),
+    day:object({id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),alternatives:list(object({id,stops:list(ref('stop'),1,90)},['id','stops'])),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
+    stop:{...object({id,name:text(80),at:clock,end:clock,number:text(8),style:{enum:['rest','show']},fixed:text(36),until:text(24),departure:{type:'boolean'},journey:{type:'boolean'},firstBus:{type:'boolean'},approach:{type:'integer',minimum:0,maximum:1440},query:text(120),search:text(120),taxi:range,by:{type:'boolean'},timeLabel:text(24),slot:text(12),place:id,optional:{type:'boolean'},note:text(240),flight:ref('flight')},['id','name']),
+      oneOf:['at','slot','flight'].map(k=>({required:[k]})),dependentRequired:{by:['at'],timeLabel:['at'],end:['at'],fixed:['at'],until:['end']}},
     flight:object({start:iso,end:iso,from:text(36),to:text(36)},['start','end','from','to'])
   }
 };
@@ -50,6 +54,7 @@ function check(x,rule,where){
   }else if(rule.type==='string'){
     if(typeof x!=='string'||!x.trim()||[...x].length>rule.maxLength||/[\u0000-\u001f]/u.test(x)||(rule.pattern&&!new RegExp(rule.pattern).test(x)))fail('文字、長度或格式不符');
   }else if(rule.type==='integer' && (!Number.isInteger(x)||x<rule.minimum||x>rule.maximum))fail('整數超出範圍');
+  else if(rule.type==='number' && (!Number.isFinite(x)||x<rule.minimum||x>rule.maximum))fail('數值超出範圍');
   else if(rule.type==='boolean'&&typeof x!=='boolean')fail('需要布林值');
 }
 const dateOK = date=>Number.isFinite(Date.parse(date+'T00:00:00Z'))&&new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date;
@@ -63,12 +68,29 @@ export function validate(t){
   if(t.nights>t.days.length)throw Error('過夜數請再核對');
   for(const code of [t.currency,t.homeCurrency])if(!Intl.supportedValuesOf('currency').includes(code))throw Error('無法識別幣別 '+code);
   if(t.hotel && !Object.hasOwn(t.places,t.hotel))throw Error('住宿地點不存在');
+  for(const p of Object.values(t.places))if((p.lat==null)!==(p.lng==null))throw Error('座標需成對');
+  const names=new Set();
+  for (const plan of t.plans||[]) {
+    if(names.has(plan.id))throw Error('重複方案 '+plan.id);
+    names.add(plan.id);
+    for(const [day,choice] of Object.entries(plan.choices)){
+      if(!t.days.find(d=>d.id===day)?.alternatives?.some(a=>a.id===choice))throw Error('未知方案 '+day+'/'+choice);
+    }
+  }
+  if(t.plans && (t.plans[0].id!=='regular'||Object.keys(t.plans[0].choices).length))throw Error('第一個方案應為 regular 且沿用每日主行程');
   const days=new Set();
   for(const [i,d] of t.days.entries()){
     if(days.has(d.id))throw Error('日期 ID 重複 '+d.id);
     days.add(d.id);
+    const variants=new Set();
+    for(const variant of [{id:'regular',stops:d.stops},...d.alternatives||[]]){
+    if(variants.has(variant.id))throw Error('重複行程 '+variant.id);
+    variants.add(variant.id);
+    if(variant.id!=='regular'&&!t.plans?.some(p=>p.choices[d.id]===variant.id))throw Error('未使用的行程 '+variant.id);
     const keys=new Set();
-    for(const s of d.stops){
+    for(const s of variant.stops){
+      if(s.end && s.end<=s.at)throw Error(d.id+' 結束須晚於開始，跨日班機請用 flight');
+      if(s.taxi&&s.taxi[0]>s.taxi[1])throw Error(d.id+' 金額上下限顛倒');
       if(keys.has(s.id))throw Error(d.id+' 站點 ID 重複 '+s.id);
       keys.add(s.id);
       if(s.place&&!Object.hasOwn(t.places,s.place))throw Error(d.id+' 找不到地點 '+s.place);
@@ -76,6 +98,7 @@ export function validate(t){
         const f=s.flight;
         if(!dateOK(f.start.slice(0,10))||!dateOK(f.end.slice(0,10))||f.start.slice(0,10)!==dayDate(t,i)||!(Date.parse(f.end)>Date.parse(f.start)))throw Error(d.id+' 航班日期、跨日或時區錯誤');
       }
+    }
     }
   }
   return t;

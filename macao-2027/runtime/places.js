@@ -7,46 +7,8 @@ const hashFor=(d,s)=>'#'+d+(s==='regular'?'':'~'+s);
 function notify(t){clearTimeout(timer);id('msg').textContent=t;timer=setTimeout(()=>id('msg').textContent='',2600)}
 // The selected schedule supplies both the ordered stops and the paid taxi legs.
 // Only the fare on the main route is marked up. Shuttle alternatives stay separate.
-const places={
- airport:['澳門機場',22.15744,113.57434], // Passenger terminal, OSM way 138258237
- hotel:['威尼斯人',22.148385,113.559603],
- panda:['大熊貓館',22.12664,113.55906], // OSM way 229293747
- cafe:['喜蓮咖啡',22.156461,113.559572],
- taipa:['官也街',22.15356,113.55699],
- wheel:['新濠影滙摩天輪',22.14103,113.56185], // OSM node 6994221891
- wynn:['永利皇宮',22.1466,113.57],
- teamlab:['威尼斯人 teamLab',22.143639,113.55855],
- show:['新濠天地水舞間',22.14988,113.567997],
- tower:['旅遊塔',22.1797,113.5369],
- egg:['瑪嘉烈蛋塔',22.191801,113.541786], // 馬統領圍
- wong:['黃枝記',22.194145,113.540187], // 議事亭前地
- ruins:['大三巴',22.19745,113.5409],
- gaoyuan:['高園街的士站',22.198054,113.542116], // 近澳門博物館
- race:['大賽車博物館',22.1949,113.5530], // OSM node 3538330803
- science:['科學館',22.1859,113.5558],
- wharf:['漁人碼頭',22.193422,113.55597],
- sands:['澳門金沙',22.191733,113.554845]
-};
-const taxiCards={
- airport:{title:'澳門國際機場（離境大堂）',sub:'氹仔偉龍馬路',en:'Macau International Airport (Departures)'},
- hotel:{title:'澳門威尼斯人・西翼大堂',sub:'路氹金光大道（西翼接駁巴士大堂落客）',en:'The Venetian Macao — West Lobby',note:'請在「西翼大堂」落客，離客房電梯較近'},
- panda:{title:'石排灣郊野公園・大熊貓館',sub:'路環石排灣馬路',en:'Seac Pai Van Park (Macao Giant Panda Pavilion)'},
- cafe:{title:'喜蓮咖啡（氹仔）',sub:'氹仔飛能便度街南龍花園地下',en:'Café Hei Lin, Taipa'},
- taipa:{title:'官也街（氹仔舊城區）',sub:'近消防局前地落客',en:'Rua do Cunha, Taipa Village'},
- wheel:{title:'新濠影滙',sub:'路氹連貫公路（8 字形摩天輪）',en:'Studio City Macau'},
- wynn:{title:'永利皇宮（路氹）',sub:'路氹體育館大馬路',en:'Wynn Palace (Cotai)',note:'⚠️ 係路氹「永利皇宮」，唔係澳門半島「永利澳門」'},
- teamlab:{title:'澳門威尼斯人・金光會展',sub:'路氹金光大道（teamLab 超自然空間）',en:'The Venetian Macao — Cotai Expo'},
- show:{title:'新濠天地・水舞間劇院',sub:'路氹連貫公路（主入口落客）',en:'City of Dreams — House of Dancing Water'},
- tower:{title:'澳門旅遊塔',sub:'南灣新填海區（觀光塔前地）',en:'Macau Tower Convention & Entertainment Centre'},
- egg:{title:'瑪嘉烈蛋塔（馬統領圍）',sub:'新馬路近殷皇子大馬路・金來大廈',en:"Margaret's Café e Nata"},
- wong:{title:'議事亭前地（新馬路）',sub:'噴水池附近落客・黃枝記',en:'Senado Square (Wong Chi Kei)'},
- ruins:{title:'大三巴牌坊',sub:'耶穌會紀念廣場附近落客',en:"Ruins of St. Paul's"},
- gaoyuan:{title:'高園街的士站（大三巴後面）',sub:'近澳門博物館・砲台斜巷旁',en:'Rua de D. Belchior Carneiro Taxi Stand'},
- race:{title:'澳門大賽車博物館',sub:'新口岸高美士街 431 號',en:'Macao Grand Prix Museum'},
- science:{title:'澳門科學館',sub:'新口岸孫逸仙大馬路',en:'Macao Science Center'},
- wharf:{title:'澳門漁人碼頭',sub:'新口岸友誼大馬路（古羅馬表演場）',en:"Macau Fisherman's Wharf"},
- sands:{title:'澳門金沙（半島）',sub:'蒙地卡羅前地 203 號（近漁人碼頭）',en:'Sands Macao (Peninsula)',note:'⚠️ 係半島「澳門金沙」，唔係路氹「金沙城／倫敦人」'}
-};
+const places=Object.fromEntries(Object.entries(trip.places).map(([key,p])=>[key,[p.name,p.lat,p.lng]]));
+const taxiCards=Object.fromEntries(Object.entries(trip.places).map(([key,p])=>[key,{title:p.local,sub:p.address,en:p.en,note:p.caution}]));
 const taxiDialog=id('taxiCard'),taxiPick=id('taxi-pick');
 taxiPick.replaceChildren();
 for(const [key,info] of Object.entries(taxiCards)){

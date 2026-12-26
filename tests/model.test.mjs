@@ -30,3 +30,12 @@ test('fail closed on invalid dates, file names, identity, timing or references',
     assert.throws(()=>validate(trip), undefined, String(mutate));
   }
 });
+
+test('Macao retains four linked plans, 76 entries and the precise pickup point',()=>{
+  const t=validate(JSON.parse(readFileSync(new URL('../trips/macao-2027.json',import.meta.url))));
+  assert.deepEqual(t.plans.map(p=>p.id),['regular','dual','early','science']);
+  assert.equal(t.days.flatMap(d=>[d,...d.alternatives||[]]).flatMap(v=>v.stops).length,76);
+  assert.equal(t.places.gaoyuan.search,'22.198054,113.542116');
+  assert.equal(Object.keys(t.places).length,18);
+  assert.throws(()=>validate({...t,plans:[...t.plans,{id:'bad',name:'未定義',choices:{d1:'missing'}}]}));
+});

@@ -6,7 +6,7 @@ const admissions={
  science:['科學館展覽中心',115,115],
  tower:['旋轉午餐',1044,1148.40]
 };
-const planNames={regular:'輕鬆版 · 賽車館',science:'輕鬆版 · 科學館',dual:'雙館版',early:'水舞間下午場'};
+const planNames=Object.fromEntries(trip.plans.map(p=>[p.id,p.name]));
 const dayDates={d1:'1/29',d2:'1/30',d3:'1/31',d4:'2/1',d5:'2/2'};
 const sumRanges=ranges=>ranges.reduce(([a,b],[low,high])=>[a+low,b+high],[0,0]);
 function amount(range,twd=false){
