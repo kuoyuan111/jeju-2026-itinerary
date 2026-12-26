@@ -24,8 +24,8 @@ export const schema = {
   },['schemaVersion','id','destination','code','title','subtitle','intro','travelMode','zone','localTime','currency','homeCurrency','start','nights','places','days']),
   $defs:{
     place:object({name:text(64),local:text(96),address:text(120),en:text(130),caution:text(180),lat:numeric(-90,90),lng:numeric(-180,180),query:text(120),search:text(120)},['name','local']),
-    day:object({id,hotel:id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),alternatives:list(object({id,hotel:id,title:text(48),summary:text(120),kit:list(text(96)),drive:text(160),stops:list(ref('stop'),1,90)},['id','stops'])),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
-    stop:{...object({id,name:text(80),at:clock,end:clock,number:text(8),style:{enum:['rest','show']},fixed:text(36),until:text(24),departure:{type:'boolean'},journey:{type:'boolean'},firstBus:{type:'boolean'},approach:{type:'integer',minimum:0,maximum:1440},query:text(120),search:text(120),taxi:range,by:{type:'boolean'},timeLabel:text(24),slot:text(12),place:id,optional:{type:'boolean'},note:text(240),flight:ref('flight')},['id','name']),
+    day:object({id,lead:{type:"integer",minimum:0,maximum:720},hotel:id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),alternatives:list(object({id,hotel:id,title:text(48),summary:text(120),kit:list(text(96)),drive:text(160),stops:list(ref('stop'),1,90)},['id','stops'])),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
+    stop:{...object({id,name:text(80),at:clock,end:clock,zone:text(64),availability:object({open:list(list(clock,2,2),1,12),lastEntry:clock,message:text(160)},['open','message']),number:text(8),style:{enum:['rest','show']},fixed:text(36),until:text(24),departure:{type:'boolean'},journey:{type:'boolean'},firstBus:{type:'boolean'},approach:{type:'integer',minimum:0,maximum:1440},query:text(120),search:text(120),taxi:range,by:{type:'boolean'},timeLabel:text(24),slot:text(12),place:id,optional:{type:'boolean'},note:text(240),flight:ref('flight')},['id','name']),
       oneOf:['at','slot','flight'].map(k=>({required:[k]})),dependentRequired:{by:['at'],timeLabel:['at'],end:['at'],fixed:['at'],until:['end']}},
     flight:object({start:iso,end:iso,from:text(36),to:text(36)},['start','end','from','to'])
   }
@@ -90,6 +90,8 @@ export function validate(t){
     if(variant.id!=='regular'&&!t.plans?.some(p=>p.choices[d.id]===variant.id))throw Error('未使用的行程 '+variant.id);
     const keys=new Set();
     for(const s of variant.stops){
+      if(s.zone)new Intl.DateTimeFormat('zh-TW',{timeZone:s.zone});
+      if(s.availability?.open.some(([a,b])=>a>=b))throw Error(d.id+' 開放區間順序錯誤');
       if(s.end && s.end<=s.at)throw Error(d.id+' 結束須晚於開始，跨日班機請用 flight');
       if(s.taxi&&s.taxi[0]>s.taxi[1])throw Error(d.id+' 金額上下限顛倒');
       if(keys.has(s.id))throw Error(d.id+' 站點 ID 重複 '+s.id);

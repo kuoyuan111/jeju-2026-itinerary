@@ -1,3 +1,4 @@
+import {attachTimeline} from './timeline.mjs';
 import {journeyEngine} from './engine.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,7 +40,7 @@ export function generatePages(input,dir,extras={}){
     const names=new Set([t.cover,...t.days.map(d=>d.image),...(t.foods||[]).map(f=>f.image)].filter(Boolean));
     const images=Object.fromEntries([...names].map(n=>[n,dataURL(t,n)]));
     const art=t.art==='island'?file('island.svg'):'<span class="travel-mark" aria-hidden="true">'+t.code+'</span>';
-    pages.set(t.id+'/index.html',render(t,trips,{symbols,style,script:'{'+'const engine=('+journeyEngine.toString()+')();\n'+storageNamespace.toString()+'\n'+file('client.js')+'\n}',art,images}));
+    pages.set(t.id+'/index.html',render(t,trips,{symbols,style,script:'{'+'const engine=('+journeyEngine.toString()+')();\n'+storageNamespace.toString()+'\n'+attachTimeline.toString()+'\n'+file('client.js')+'\n}',art,images}));
   }
   for(const [name,page] of pages){
     const output=path.join(dir,name);

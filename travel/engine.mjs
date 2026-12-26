@@ -29,5 +29,89 @@ export function journeyEngine(){
     }
     return {ids,labels,names};
   }
-  return {schedule,localTime,localDateTable};
+const minutesOf=value=>value===''?null:Number(value.slice(0,2))*60+Number(value.slice(3,5));
+const clockText=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function projectTimes(rows,actual,lead=0){
+ // Index 0 is reserved for a departure before the first timed stop.
+ let shift=actual[0]==null?0:actual[0]-rows[0].from+lead;
+ let previous=null,observed=actual[0]??0;
+ return rows.map(row=>{
+  const {from,to,slot,until,firstBus,inKey,outKey}=row;
+  const arrive=actual[inKey],leave=actual[outKey];
+  const proposed=from+shift;
+  const start=arrive??(slot?from:firstBus?Math.max(from,proposed):proposed);
+  // Actual departures can delay a flight. A real start after a booked slot
+  // has finished cannot be paired with that slot's now-past end.
+  const lateStart=slot&&arrive!=null&&(row.journey||arrive>=to);
+  const end=leave??((slot||until)&&!lateStart?to:start+(to-from));
+  let warning='',hint='';
+  if(slot){
+   hint=slot+'原訂 '+clockText(from);
+   const ready=arrive??(previous+(row.approach||0));
+   if(ready>from)warning=slot+' '+clockText(from)+'，'+(arrive==null?'預計':'實際')+'晚 '+(ready-from)+' 分鐘。'+(slot==='班機'?'請核對航班動態。':'請確認入場時間。');
+   if(lateStart&&leave==null&&arrive>from)warning+='結束時間暫按原時長推算。';
+  }else if(until){
+   hint=clockText(to)+' '+until;
+   if(start>=to||end>to)warning='預計時間已碰上 '+clockText(to)+' '+until+'，請立即確認安排。';
+   else if(until==='起飛'&&to-start<120)warning='距 '+clockText(to)+' 起飛僅剩 '+(to-start)+' 分鐘，請確認報到截止時間。';
+   else if(until==='開演'&&to-start<30)warning='距 '+clockText(to)+' 開演僅剩 '+(to-start)+' 分鐘，請預留驗票和入座時間。';
+  }else if(firstBus&&proposed<from&&arrive==null){
+   hint='最早搭 '+clockText(from)+' 首班車';
+  }else if(firstBus&&start>from){
+   hint='已過首班時間，下一班以現場為準';
+  }
+  if(leave==null&&row.availability){
+   const {open,lastEntry,message}=row.availability;
+   if((lastEntry&&start>minutesOf(lastEntry))||!open.some(([a,b])=>start>=minutesOf(a)&&end<=minutesOf(b)))warning=message;
+  }
+  if(row.by&&Math.max(previous??0,arrive??start)>from)warning='已超過 '+clockText(from)+' 的預定期限，請核對後續安排。';
+  // Actual times are validated in save(). Arriving before a forecast is not a conflict.
+  if(!hint&&arrive!=null&&previous!=null&&previous>arrive)hint='前一站結束時間為預估，後續以本站實際時間為準';
+  if(!warning&&end<start)warning='紀錄早於原本推算，請補記這站的開始時間。';
+  // A new actual time replaces the previous offset. A fixed end absorbs it.
+  observed=leave??arrive??observed;
+  previous=Math.max(end,observed);
+  shift=previous-to;
+  return {start,end,arrive,leave,hint,warning};
+ });
+}
+
+  // Resolve a wall clock against the destination, even when the phone uses a different zone.
+  function instant(date,clock,zone){
+    const expected=Date.parse(date+'T'+clock+':00Z');
+    let guess=expected;
+    for(let i=0;i<4;i++){
+      const seen=localTime(zone,guess);
+      const delta=expected-(Date.parse(seen.iso)+(seen.h*60+seen.min)*60000);
+      if(!delta)return guess;
+      guess+=delta;
+    }
+    throw Error('此時區沒有這個當地時刻 '+date+' '+clock);
+  }
+  function timing(d,s,zone){
+    if(s.slot)return null;
+    const origin=instant(d.date,'00:00',zone);
+    const at=s.flight?Date.parse(s.flight.start):instant(d.date,s.at,s.zone||zone);
+    const end=s.flight?Date.parse(s.flight.end):s.end?instant(d.date,s.end,s.zone||zone):at;
+    const from=(at-origin)/60000,to=(end-origin)/60000;
+    const startOffset=minutesOf(s.flight?s.flight.start.slice(11,16):s.at)-from;
+    const endOffset=s.flight?minutesOf(s.flight.end.slice(11,16))+(Date.parse(s.flight.end.slice(0,10))-Date.parse(d.date))/86400000*1440-to:
+      s.end?minutesOf(s.end)-to:startOffset;
+    return {from,to,startOffset,endOffset,origin,slot:s.flight?'班機':s.fixed,until:s.until,by:s.by,
+      inKey:s.id+':start',outKey:s.id+':end',journey:!!s.flight||s.journey,firstBus:s.firstBus,
+      approach:s.approach||0,availability:s.availability};
+  }
+  function validateActual(rows,actual) {
+    if(!actual||typeof actual!=='object'||Array.isArray(actual))return false;
+    const keys=rows.flatMap(r=>[r.inKey,r.outKey]);
+    let previous=-Infinity;
+    for(const k of keys){
+      if(!Object.hasOwn(actual,k))continue;
+      const minute=actual[k];
+      if(!Number.isInteger(minute)||minute<previous||minute< -1440||minute>4320)return false;
+      previous=minute;
+    }
+    return Object.keys(actual).every(k=>keys.includes(k));
+  }
+  return {schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
 }

@@ -68,6 +68,7 @@ addEventListener('pageshow',updateToday,{signal});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateToday()},{signal});
 const panels=$$('main>.panel'), allStops=days.flatMap((d,i)=>d.stops.map((s,j)=>({s,d,i,j,k:d.id+':'+s.id})));
 const rows=$$('.trip-day .stop');allStops.forEach((x,i)=>x.row=rows[i]);
+const blocks=attachTimeline({t,days,allStops,engine,get,put,signal,prefix,el,button,toast});
 let active='home',last=Number(get('last',0)),after;
 if(!days[last])last=0;
 function offset(target){
@@ -171,6 +172,7 @@ function quick(i){
  const list=id('quick-list');list.replaceChildren();
  for(const x of allStops.filter(x=>x.i===i)){
   const li=el('li'),b=button(title(x.s),()=>toRow(x));b.prepend(el('small',fullTime(x.s)));
+  if(x.report?.textContent)b.append(el('small',x.report.textContent,'guide-actual'));
   if(x.s.flight)b.classList.add('flight-row');li.append(b);
   if(x.s.place)li.append(button('地名',()=>place(x.s.place)));
   list.append(li);

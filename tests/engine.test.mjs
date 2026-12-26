@@ -19,3 +19,18 @@ test('local dates cross midnight by destination, independent of device time',()=
   assert.equal(guide.localTime('Asia/Macau',at).iso,'2026-07-08');
   assert.equal(guide.localDateTable(data('macao-2027')).names.d4,'Day 4（2/1 週一）');
 });
+
+test('projection respects fixed slots, opening windows, cross-zone elapsed time and valid observations',()=>{
+ const t=data('jeju-2026'),days=guide.schedule(t).days;
+ const flight=guide.timing(days[0],days[0].stops[2],t.zone);
+ assert.equal(flight.to-flight.from,125);
+ const back=guide.timing(days[7],days[7].stops.at(-1),t.zone);
+ assert.equal(back.to-back.from,180);
+ assert.equal(back.to+back.endOffset,1455);
+ const day=days[6],rows=day.stops.filter(s=>s.at).map(s=>guide.timing(day,s,t.zone));
+ assert.equal(guide.validateActual(rows,{'beach:start':730,'return:end':700}),false);
+ const views=guide.projectTimes(rows,{'beach:start':630,'return:end':1110});
+ assert.equal(views[1].start,930);
+ assert.equal(views[2].start,1080);
+ assert.match(views[2].warning,/晚 30 分鐘/);
+});

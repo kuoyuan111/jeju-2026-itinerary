@@ -141,14 +141,16 @@
           "id": "pickup",
           "at": "10:40",
           "timeLabel": "台灣時間",
-          "name": "機場接送"
+          "name": "機場接送",
+          "zone": "Asia/Taipei"
         },
         {
           "id": "tpe",
           "at": "11:40",
           "timeLabel": "台灣時間",
           "name": "桃園機場第一航廈",
-          "note": "德威航空 TW688"
+          "note": "德威航空 TW688",
+          "zone": "Asia/Taipei"
         },
         {
           "id": "fly-in",
@@ -177,7 +179,8 @@
           "at": "20:30",
           "name": "熟成到晚餐",
           "place": "pork",
-          "note": "原行程已預約，車程約 5 分鐘／1.7 km。"
+          "note": "原行程已預約，車程約 5 分鐘／1.7 km。",
+          "fixed": "預約晚餐"
         }
       ]
     },
@@ -538,7 +541,8 @@
           "at": "18:00",
           "name": "Flowave 咖啡廳晚餐與落火祭",
           "place": "flowave",
-          "note": "原行程已預約。"
+          "note": "原行程已預約。",
+          "fixed": "晚餐與落火祭"
         }
       ]
     },

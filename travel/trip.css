@@ -103,3 +103,14 @@
 .guide .guide-plans{display:flex;width:fit-content;max-width:100%;margin:.5rem 0 1rem;gap:.24rem}.guide .guide-plans button{padding:.56rem .92rem;overflow-wrap:anywhere}
 @media(max-width:450px){.guide .guide-plans button{font-size:.86rem;padding:.42rem .7rem}}
 @media print{.guide .guide-plans{display:none}}
+
+.guide-progress,.guide-time header,.guide-time form>div,.guide-time label{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+.guide-progress{font-size:.88rem;color:var(--soft);margin:.5rem auto}.guide-progress button,.guide-edit,.guide-time button{min-height:44px;font-weight:680;background:var(--wash);color:var(--jade);border-radius:10px;padding:.4rem .78rem}
+.guide .when .guide-edit{margin-left:auto;font-size:.85rem}.guide .guide-report{color:var(--jade);font-size:.95rem;font-weight:680;background:var(--wash);border-radius:9px;padding:.55rem .7rem;margin:.35rem 0}
+.guide .guide-report.late,.guide-time .time-error{background:#fff1e2;color:#843826}
+.guide-time{width:min(440px,94vw);max-height:88dvh;border-radius:18px;border:1px solid var(--edge);background:var(--paper);color:var(--ink);padding:1.2rem}
+.guide-time h2{font-size:1.3rem;flex:1;min-width:0;overflow-wrap:anywhere}.guide-time p{margin:.75rem 0}
+.guide-time label{min-height:44px}.guide-time label:has(input[type=checkbox]){justify-content:flex-end}
+.guide-time input[type=time]{color:var(--ink);background:var(--wash);border:1px solid var(--edge);border-radius:8px;min-height:44px;padding:.3rem;min-width:0;max-width:100%}
+.guide-time input[type=checkbox]{width:1.25rem;height:1.25rem}.guide-time button[type=submit]{background:#13665f;color:white}
+.guide #quick .guide-actual{display:block;grid-column:1/-1;font-size:.9rem;font-weight:550}

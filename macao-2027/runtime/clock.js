@@ -8,47 +8,6 @@ const clockRange=(a,b)=>tripTime(a)+'–'+tripTime(b);
  const cur=getMacaoDateObj();
  return clockText(cur.h*60+cur.min);
 }
-function projectTimes(rows,actual){
- // Index 0 is reserved for a departure before the first timed stop (Day 3).
- let shift=actual[0]==null?0:actual[0]-rows[0].from+10;
- let previous=null,observed=actual[0]??0;
- return rows.map(row=>{
-  const {from,to,slot,until,firstBus,inKey,outKey}=row;
-  const arrive=actual[inKey],leave=actual[outKey];
-  const proposed=from+shift;
-  const start=arrive??(slot?from:firstBus?Math.max(from,proposed):proposed);
-  // Actual departures can delay a flight. A real start after a booked slot
-  // has finished cannot be paired with that slot's now-past end.
-  const lateStart=slot&&arrive!=null&&(row.journey||arrive>=to);
-  const end=leave??((slot||until)&&!lateStart?to:start+(to-from));
-  let warning='',hint='';
-  if(slot){
-   hint=slot+'原訂 '+clockText(from);
-   const ready=arrive??(previous+row.approach);
-   if(ready>from)warning=slot+' '+clockText(from)+'，'+(arrive==null?'預計':'實際')+'晚 '+(ready-from)+' 分鐘。'+(slot==='班機'?'請核對航班動態。':'請確認入場時間。');
-   if(lateStart&&leave==null&&arrive>from)warning+='結束時間暫按原時長推算。';
-  }else if(until){
-   hint=clockText(to)+' '+until;
-   if(start>=to||end>to)warning='預計時間已碰上 '+clockText(to)+' '+until+'，請立即確認安排。';
-   else if(until==='起飛'&&to-start<120)warning='距 '+clockText(to)+' 起飛僅剩 '+(to-start)+' 分鐘，請確認報到截止時間。';
-   else if(until==='開演'&&to-start<30)warning='距 '+clockText(to)+' 開演僅剩 '+(to-start)+' 分鐘，請預留驗票和入座時間。';
-  }else if(firstBus&&proposed<from&&arrive==null){
-   hint='最早搭 '+clockText(from)+' 首班車';
-  }else if(firstBus&&start>from){
-   hint='已過首班時間，下一班以現場為準';
-  }
-  if(leave==null&&row.panda&&(start<600||start>1005||end>1020||(start<840&&end>780)))warning='熊貓館開放時間為 10:00–13:00、14:00–17:00，請確認入館時段。';
-  // Actual times are validated in save(). Arriving before a forecast is not a conflict.
-  if(!hint&&arrive!=null&&previous!=null&&previous>arrive)hint='前一站結束時間為預估，後續以本站實際時間為準';
-  if(!warning&&end<start)warning='紀錄早於原本推算，請補記這站的開始時間。';
-  // A new actual time replaces the previous offset. A fixed end absorbs it.
-  observed=leave??arrive??observed;
-  previous=Math.max(end,observed);
-  shift=previous-to;
-  return {start,end,arrive,leave,hint,warning};
- });
-}
-
 const timeDialog=id('recordTime'),inField=id('clock-in'),outField=id('clock-out');
 const originalTimes=[];
 let editing;
@@ -191,6 +150,7 @@ window.addEventListener('storage',e=>{
 });
 function setupDayClock(schedule,number){
  const day=schedule.closest('.panel').id;
+ const dayInfo=trip.days.find(d=>d.id===day),lead=dayInfo.lead||0;
  const variants=schedule.closest('.variant')?.dataset.for;
  const variant=variants?.split(' ')[0]||'all';
  const summary=doc.createElement('span');
@@ -213,14 +173,14 @@ function setupDayClock(schedule,number){
   when.prepend(button);button.append(range,label);when.append(note);
   const row={name,labels,journey,from:minutesOf(begin.textContent),to:minutesOf(finish.textContent),
    inKey:i*2+1,outKey:i*2+2,departure:stop.hasAttribute('data-departure'),slot,until,firstBus:firstBus!==undefined,approach:Number(stop.dataset.approach||0),
-   panda:!!stop.querySelector('[data-place="panda"]'),
+   availability:(dayInfo.alternatives?.find(a=>a.id===variant)?.stops||dayInfo.stops)[i].availability,
    button,begin,finish,dash:range.querySelector('i'),duration:when.querySelector('small'),note,label};
   button.onclick=()=>editStop(view,row);
   return row;
  });
  const origin=rows.find(r=>r.departure)||rows[0];
- const departKey=day==='d3'?0:origin.inKey;
- const base=origin.from-(day==='d3'?10:0);
+ const departKey=lead?0:origin.inKey;
+ const base=origin.from-lead;
  const unset=bar.querySelector('.clock-unset');
  unset.onclick=()=>save({[departKey]:null});
  const caption=day==='d1'?'抵達桃園機場':day==='d5'?'離店上車':'實際出門';
@@ -399,7 +359,7 @@ function setupDayClock(schedule,number){
   if(!data||typeof data!=='object'||Array.isArray(data))return false;
   let last=-1;
   for(const [key,value] of Object.entries(data)){
-   if(!/^([1-9]\d*|0)$/.test(key)||+key>rows.length*2||(+key===0&&day!=='d3')
+   if(!/^([1-9]\d*|0)$/.test(key)||+key>rows.length*2||(+key===0&&!lead)
       ||!Number.isInteger(value)||value<0||value>=2880||value<last)return false;
    last=value;
   }
@@ -455,11 +415,11 @@ function setupDayClock(schedule,number){
  };
  function paint(keepDraft=false){
   const {actual}=view,stamps=Object.keys(actual);
-  const projected=projectTimes(rows,actual);
+  const projected=engine.projectTimes(rows,actual,lead);
   const alerts=[];
   if(!keepDraft){input.value=actual[departKey]==null?'':clockText(actual[departKey]);draft=false}
   reset.hidden=stamps.length===0;
-  unset.hidden=day!=='d3'||actual[departKey]==null;
+  unset.hidden=!lead||actual[departKey]==null;
   rows.forEach((row,i)=>{
    row.projected=projected[i];
    const {start,end,arrive,leave,hint,warning}=projected[i];
