@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createServer } from 'node:http';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -778,6 +778,30 @@ try {
         assert.ok(await page.isHidden('#quick'));
         await page.waitForFunction(()=>!document.querySelector('#meet-note').value);
       },
+      async function run30() {
+        await page.goto(url+'?travel=1#d3~dual');
+        await quick();await page.getByRole('button',{name:'集合卡'}).click();
+        await page.fill('#meet-note','PRIVATE-MEETING-222');
+        await page.click('#meet-close');await page.click('#quick-close');
+        await page.click('#share');
+        const [file] = await Promise.all([page.waitForEvent('download'),page.click('#sharebody a[download]')]);
+        const html=fs.readFileSync(await file.path(),'utf8');
+        assert.doesNotMatch(html,/PRIVATE-MEETING-222|TOWER-PRIVATE|BOOKING-NOT-FOR-RECAP|私人回顧-景點/);
+        assert.equal((html.match(/id="day-image"/g)||[]).length,1);
+        assert.match(html, /<select id="taxi-pick"[^>]*><\/select>/);
+        const saved = (await file.path())+'.html';
+        await file.saveAs(saved);
+        try {
+          const localUrl=pathToFileURL(saved).href;
+          await page.route(localUrl,route=>route.continue(),{times:1});
+          await page.goto(localUrl);
+          assert.equal(await page.locator('#taxi-pick option').count(),18);
+          await quick();
+          assert.equal(await page.locator('#quick-share button').count(),2);
+        } finally {
+          fs.unlinkSync(saved);
+        }
+      },
     ];
     for (const run of cases) {
       await run();
@@ -1285,7 +1309,15 @@ async function checkOfflineInstall(browser) {
     await tab.locator('#stop-query').fill('熊貓');
     await tab.locator('#stop-results li').first().waitFor();
     assert.equal(await tab.evaluate(() => document.querySelector('#poster-files').content.querySelectorAll('img').length), 10);
-    console.log('Offline reopen, failed upgrade and HTTP error fallback passed');
+    await tab.click('#offline-check');
+    await tab.locator('#msg').getByText(/10 張圖卡/).waitFor();
+    await tab.evaluate(async()=>{
+      const name='macao-2027-'+document.querySelector('.release strong').innerText;
+      await (await caches.open(name)).delete('./icon.svg');
+    });
+    await tab.click('#offline-check');
+    await tab.locator('#offline-status').getByText(/尚未確認/).waitFor();
+    console.log('Offline reopen, missing icon, failed upgrade and HTTP error fallback passed');
   } finally {
     await ctx.close();
     server.close();
