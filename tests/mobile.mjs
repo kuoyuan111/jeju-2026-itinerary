@@ -154,3 +154,21 @@ scenario('editor', async () => {
   await tap('#make-prompt');
   assert.match(await one('#city-prompt').inputValue(), /京都.*2028-04-07/);
 });
+
+scenario('cover', async () => {
+  for (const trip of [mac, jeju]) {
+    await go(trip);
+    for (const big of [false, true]) {
+      if (big) await tap('#larger');
+      for (const width of [320, 390, 560, 740]) {
+        await view(width);
+        const art = await rect('.skyline'), label = await rect('.intro p'), count = await rect('#countdown');
+        assert.ok(art.y >= label.y + label.height - 1 && count.x + count.width <= art.x + 1);
+        assert.ok(art.width > width * 0.45);
+        await target('.travel-cities');
+        await fit();
+        if (!big && width === 390) await shot('cover-' + trip);
+      }
+    }
+  }
+});
