@@ -469,3 +469,42 @@
   .panel .map-retry, .panel .guide-route > .guide-btn { min-height: 44px; width: 100%; }
   .panel .route-map .caption, .panel .guide-route .caption { margin-block: 0.6rem; line-height: 1.6; }
 }
+
+/* Meal choices keep price and payment adjacent, with artwork at menu scale */
+@media screen and (max-width: 760px) {
+  .panel .meal-options > summary {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    line-height: 1.55; min-height: 56px; padding-block: 0.78rem;
+  }
+  .panel .meal-options[open] { border-color: color-mix(in srgb, var(--jade) 35%, var(--edge)); }
+  .panel .meal-options[open] > summary { margin-bottom: 0.6rem; }
+  .meal-options .meal-label { border-radius: 20px; padding: 0.32rem 0.65rem; font-weight: 750; }
+  .panel .meal-list li { padding-block: 0.95rem; }
+  .meal-list li > a:first-child { font-size: 1.075rem; text-decoration-thickness: 1px; }
+  .panel .meal-list .caption { margin-top: 0.32rem; }
+  .panel .meal-list .meal-price {
+    padding: 0.42rem 0.62rem; background: var(--wash); color: var(--jade);
+    margin-top: 0.45rem; border-radius: 9px; line-height: 1.55; overflow-wrap: anywhere;
+  }
+  .panel .meal-list .meal-price span { white-space: normal; display: inline-block; max-width: 100%; }
+  .panel .meal-list .payment { margin-top: 0.38rem; font-size: 0.9rem; }
+  .guide .food-grid {
+    gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr));
+  }
+  .guide .food-grid .box { display: flex; flex-direction: column; }
+  .guide .food-grid :is(img,.art-fallback) {
+    height: clamp(108px, 34vw, 156px); padding: 0.45rem; background: #fff;
+  }
+  @media (max-width: 445px) {
+    .guide .food-grid .box:last-child:nth-child(odd) {
+      flex-direction: row; grid-column: 1 / -1; align-items: center;
+    }
+    .guide .food-grid .box:last-child:nth-child(odd) :is(img,.art-fallback) {
+      width: calc(50% - 0.35rem);
+    }
+  }
+  .guide .food-grid h3 {
+    flex: 1; justify-content: center; text-align: center;
+    font-size: 1rem; padding: 0.78rem 0.45rem; line-height: 1.45;
+  }
+}

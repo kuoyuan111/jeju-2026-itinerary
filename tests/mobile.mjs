@@ -465,3 +465,22 @@ scenario('map-legend', async () => {
     await fit();
   }
 });
+
+scenario('dining', async () => {
+  await go(mac, 'd2');
+  const first = '#d2 .meal-options';
+  await tap(first + ' > summary');
+  await target(first + ' > summary');
+  await shot('meals-macao', first, 160);
+  await view(320, 640);
+  await p.evaluate(() => document.documentElement.classList.add('big'));
+  assert.ok(await one(first + ' .meal-price').evaluate(e => e.scrollWidth <= e.clientWidth));
+  await fit();
+  await view();
+  await go(jeju, 'food');
+  const dishes = '#food .food-grid .box';
+  const a = await rect(dishes), b = await rect(dishes + ':nth-child(2)');
+  assert.equal(a.y, b.y);
+  assert.ok(a.x + a.width < b.x);
+  await shot('meals-jeju', '.food-grid', 184);
+});
