@@ -533,3 +533,31 @@ scenario('wallet', async () => {
     await fit();
   }
 });
+
+scenario('driver', async () => {
+  for (const trip of [mac, jeju]) {
+    await view();
+    await go(trip, 'd3');
+    await tap('#d3 .taxi-btn');
+    if (trip === mac) {
+      await one('#taxi-pick').selectOption('wynn');
+      await one('#taxi-warn').waitFor();
+    }
+    await shot('driver-' + trip);
+    await target('#taxi-pick');
+    await target('#taxiCard .taxi-head button');
+    await target('.destination-tools button');
+    await view(320, 540);
+    await p.evaluate(() => {
+      document.documentElement.classList.add('big');
+      document.documentElement.dataset.theme = 'dark';
+    });
+    assert.equal(await css('#taxiCard', 'color-scheme'), 'light');
+    for (const key of await p.locator('#taxi-pick option').evaluateAll(options => options.map(o => o.value))) {
+      await one('#taxi-pick').selectOption(key);
+      assert.ok(await one('#taxiCard').evaluate(e => e.scrollWidth <= e.clientWidth), key);
+    }
+    await tap('#taxiCard .taxi-foot button:last-child');
+    await one('#taxiCard').waitFor({ state: 'hidden' });
+  }
+});
