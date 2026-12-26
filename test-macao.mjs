@@ -724,6 +724,15 @@ try {
         assert.ok(csv.startsWith('\ufeff'));assert.ok(csv.includes('2027-02-01'));
         assert.ok(csv.includes("'=1+1,"));assert.ok(csv.includes('""票""'));
       },
+      async function run24() {
+        await open();await page.click('#calcBtn');await page.fill('#calc-hkd','100');
+        await page.fill('#rate-hkd-mop','1.05');
+        assert.equal(await page.inputValue('#calc-hkd'),'100');
+        assert.equal(await page.inputValue('#calc-mop'),'105.0');
+        await page.fill('#calc-twd','500');
+        await page.fill('#rate-mop-twd','4');
+        assert.equal(await page.inputValue('#calc-mop'),'125.0');
+      },
     ];
     for (const run of cases) {
       await run();

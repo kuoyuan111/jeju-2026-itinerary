@@ -3200,7 +3200,9 @@ function saveRates(){
  try{localStorage.setItem(rateKey,JSON.stringify({mopTwd,hkdMop}))}catch(e){}
  return {mopTwd,hkdMop};
 }
+let calcSource='mop';
 function syncCalc(from){
+ calcSource=from;
  const {mopTwd,hkdMop}=saveRates();
  let mop=0,hkd=0,twd=0;
  if(from==='mop'){mop=Math.max(0,Number(calcMop.value)||0);hkd=mop/hkdMop;twd=mop*mopTwd;calcHkd.value=hkd?hkd.toFixed(1):'';calcTwd.value=twd?Math.round(twd):''}
@@ -3216,9 +3218,9 @@ loadRates();syncCalc('mop');
 calcMop.oninput=()=>syncCalc('mop');
 calcHkd.oninput=()=>syncCalc('hkd');
 calcTwd.oninput=()=>syncCalc('twd');
-rateMopTwd.oninput=rateHkdMop.oninput=()=>{syncCalc('mop');renderCash()};
+rateMopTwd.oninput=rateHkdMop.oninput=()=>{syncCalc(calcSource);renderCash()};
 for(const b of all('#calc [data-mop]'))b.onclick=()=>{calcMop.value=b.dataset.mop;syncCalc('mop')};
-const openCalc=()=>{syncCalc('mop');if(typeof calcDlg.showModal==='function')calcDlg.showModal()};
+const openCalc=()=>{syncCalc(calcSource);if(typeof calcDlg.showModal==='function')calcDlg.showModal()};
 id('calcBtn').onclick=openCalc;
 if(id('rides-calc'))id('rides-calc').onclick=openCalc;
 id('calc-close').onclick=()=>calcDlg.close();
@@ -3471,7 +3473,7 @@ id('vault-import-apply').onclick=async()=>{
  try{persistBackup(data)}catch{
   vaultStatus.textContent='儲存失敗，請保留原備份並檢查瀏覽器儲存空間。';return;
  }
- loadVault();loadRates();syncCalc('mop');
+ loadVault();loadRates();syncCalc(calcSource);
  deleted=null;loadCash();cashFilter.value='';resetExpense();renderCash();
  id('cash-error').textContent='';
  checklist.forEach((box,i)=>box.checked=data.checks[i]);
