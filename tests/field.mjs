@@ -557,3 +557,20 @@ field('quick-kit', async ({ p, go, click, loc, text, ctx }) => {
     assert.ok(await loc('#d3 .day-kit input').isChecked());
   }
 });
+
+field('other-stars', async ({ ctx, go, p, loc, click }) => {
+  const other = await ctx.newPage();
+  for (const [trip, target, marker] of [[mac, '#d3~dual', '旋轉餐廳'], [jeju, '#d4~rain', '中央地下街']]) {
+    await go(trip);
+    await go(trip, target, other);
+    const starred = other.locator('main > .panel:visible .stop:visible').filter({ hasText: marker });
+    await starred.locator('h4').filter({ hasText: marker }).first().locator('..').locator('.save-place').click();
+    if (trip === mac) await click('#favorite-list summary');
+    await p.locator('.other-favorite').filter({ hasText: marker }).waitFor();
+    assert.equal(new URL(p.url()).hash, '#home');
+    await click('.other-favorite');
+    await p.waitForURL('**/' + target);
+    await p.locator('.stop:focus h4').filter({ hasText: marker }).waitFor();
+    assert.equal(await loc('.stop:focus .save-place').getAttribute('aria-pressed'), 'true');
+  }
+});

@@ -251,3 +251,11 @@ body[data-family] #quick-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+#favorite-list .other-favorite, #stars .other-favorite {
+  color: var(--jade);
+  font-size: 0.96rem;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  padding-block: 0.6rem;
+}

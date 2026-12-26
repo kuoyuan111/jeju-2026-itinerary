@@ -356,8 +356,11 @@
     };
     const stars = new Set([].concat(get('stars', [])).filter((k) => typeof k === 'string'));
     function showStars() {
-      id('empty-stars').hidden = allStops.some((x) => stars.has(x.k));
-      id('stars').replaceChildren(...allStops.filter((x) => stars.has(x.k)).map(line));
+      const current = allStops.filter((x) => stars.has(x.k));
+      id('stars').replaceChildren(...current.map(line));
+      alternateStars(source, engine, id('stars'), stars, new Set(current.map((x) => x.k)),
+        (d, s) => d.id + ':' + s.id);
+      id('empty-stars').hidden = id('stars').childElementCount > 0;
       for (const btn of $$('[data-star]')) {
         const on = stars.has(btn.dataset.star);
         btn.setAttribute('aria-pressed', on);
@@ -373,6 +376,12 @@
         showStars();
       };
     showStars();
+    addEventListener('storage', (e) => {
+      if (e.key !== null && e.key !== prefix + 'stars') return;
+      stars.clear();
+      for (const key of [].concat(get('stars', []))) if (typeof key === 'string') stars.add(key);
+      showStars();
+    }, { signal });
     const quickKit = familyChecklist();
     for (const kit of $$('main .day-kit')) {
       const boxes = Array.from(kit.querySelectorAll('input'));

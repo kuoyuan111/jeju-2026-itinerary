@@ -345,4 +345,39 @@ export function familyChecklist() {
   return { show, refresh };
 }
 
-export const companions = [familyChecklist, offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit, bookingFields, packingList];
+export function alternateStars(trip, engine, parent, saved, visible, identify) {
+  const missing = new Set([...saved].filter((k) => !visible.has(k)));
+  if (!missing.size) return 0;
+  let found = 0;
+  for (const plan of trip.plans || []) {
+    const { days } = engine.schedule(trip, plan.id);
+    for (const [index, d] of days.entries()) {
+      for (const [j, s] of d.stops.entries()) {
+        if (!missing.delete(identify(d, s))) continue;
+        found++;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'other-favorite';
+        button.textContent = '切換到「' + plan.name + '」 · Day ' + (index + 1) + ' · ' + s.name;
+        button.onclick = () => {
+          const panel = '#d' + (index + 1);
+          const target = panel + (plan.id === 'regular' ? '' : '~' + plan.id);
+          addEventListener('hashchange', () => requestAnimationFrame(() => {
+            if (location.hash !== target) return;
+            const rows = [...document.querySelectorAll(panel + ' .schedule .stop')];
+            const selected = rows.filter((row) => !row.closest('.variant[hidden]'))[j];
+            if (!selected) return;
+            selected.tabIndex = -1;
+            selected.focus({ preventScroll: true });
+            selected.scrollIntoView({ block: 'center' });
+          }), { once: true });
+          location.hash = target;
+        };
+        parent.append(button);
+      }
+    }
+  }
+  return found;
+}
+
+export const companions = [alternateStars, familyChecklist, offerPlans, destinationTools, dailyCalendar, receiptFilter, billSplit, bookingFields, packingList];

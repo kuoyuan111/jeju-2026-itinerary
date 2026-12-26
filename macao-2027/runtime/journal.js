@@ -43,7 +43,18 @@ function renderFavorites(){
    goToStop(stop);
   }));
  }
+ const extra=alternateStars(trip,engine,favoriteList,favorites,new Set(rows.map(r=>r.key)),(d,s)=>d.id+'-'+s.name);
+ if(extra)heading.textContent+=' · 其他方案 '+extra+' 站';
 }
+window.addEventListener('storage',e=>{
+ if(e.key!==favoritesKey&&e.key!==null)return;
+ try{
+  const items=JSON.parse(localStorage.getItem(favoritesKey)||'[]');
+  if(!Array.isArray(items))return;
+  favorites=new Set(items.filter(k=>favoriteRows.some(row=>row.key===k)));
+  reflectFavorites();renderFavorites();
+ }catch{}
+});
 function rainIdeas(){
  return {
   d1:'入境後先確認接駁車候車處。雨大或行李多可改搭的士，到飯店後在室內用餐。',
