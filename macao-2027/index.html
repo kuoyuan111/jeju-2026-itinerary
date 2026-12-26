@@ -762,6 +762,9 @@ a.loc:hover{transform:scale(1.15)}
 .today-banner{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;padding:.82rem 1rem;margin:0 0 .85rem;border-radius:var(--r);background:linear-gradient(120deg,#124f4e,#187363);color:#fff;box-shadow:0 6px 20px #0d3a3a26}
 @media(max-width:520px){.day-nav button{flex-direction:column;gap:.12rem;padding-inline:0;font-size:.84rem}}
 @media(max-width:360px){.big .day-nav .return-hotel{font-size:.76rem}}
+.ics-setting{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;font-size:.87rem;color:var(--soft)}
+.ics-setting select{font:inherit;color:var(--ink);background:var(--cream);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:0 .4rem}
+@media print{.ics-setting{display:none!important}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -2772,7 +2775,7 @@ function setupDayClock(schedule,number){
  paint();
 }
 function clearPersonalTimes(root){
- root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel').forEach(e=>e.remove());
+ root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel,.ics-setting').forEach(e=>e.remove());
  root.querySelectorAll('.stop').forEach(e=>{e.classList.remove('is-now','is-next');e.removeAttribute('data-live')});
  root.querySelectorAll('.when[data-original]').forEach(el=>el.replaceWith(originalTimes[el.dataset.original].cloneNode(true)));
 }
@@ -3134,6 +3137,25 @@ id('vault-import-apply').onclick=async()=>{
 };
 
 // Dynamic ICS calendar export matching the currently selected plan
+const reminderKey='macao-2027-extra-alarm';
+const alarmOptions=['','15','30','60'];
+let extraAlarm='';
+try{
+ const saved=localStorage.getItem(reminderKey);
+ if(alarmOptions.includes(saved))extraAlarm=saved;
+}catch{}
+for(const button of all('.ics-export')){
+ const label=doc.createElement('label'),select=doc.createElement('select');
+ label.className='ics-setting js-only';label.textContent='保留原提醒，另加';
+ for(const value of alarmOptions)select.add(new Option(value?'提前 '+value+' 分鐘':'不加提醒',value));
+ select.value=extraAlarm;
+ select.onchange=()=>{
+  extraAlarm=select.value;
+  for(const other of all('.ics-setting select'))other.value=extraAlarm;
+  try{localStorage.setItem(reminderKey,extraAlarm)}catch{notify('提醒設定只在本頁有效')}
+ };
+ label.append(select);button.before(label);
+}
 function buildIcs(){
  const utc=(y,mo,d,h,mi)=>{
   const dt=new Date(Date.UTC(y,mo-1,d,h-8,mi));
@@ -3170,11 +3192,13 @@ function buildIcs(){
   }
   return out+(cur?(out?'\r\n ':'')+cur:'');
  };
- const stamp=utc(2026,12,26,10,50);
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Macao 2027 Family Itinerary//ZH-TW','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:2027 澳門五天四夜（'+planNames[plan]+'）'];
  for(const ev of events){
   lines.push('BEGIN:VEVENT','UID:'+ev.uid+'-'+plan+'@macao-2027','DTSTAMP:'+stamp,'DTSTART:'+utc(...ev.s),'DTEND:'+utc(...ev.e),'SUMMARY:'+esc(ev.t),'LOCATION:'+esc(ev.l),'DESCRIPTION:'+esc(ev.d));
-  for(const mins of ev.a)lines.push('BEGIN:VALARM','TRIGGER:-PT'+mins+'M','ACTION:DISPLAY','DESCRIPTION:'+esc(ev.t),'END:VALARM');
+  const alarms=new Set(ev.a);
+  if(extraAlarm)alarms.add(Number(extraAlarm));
+  for(const mins of alarms)lines.push('BEGIN:VALARM','TRIGGER:-PT'+mins+'M','ACTION:DISPLAY','DESCRIPTION:'+esc(ev.t),'END:VALARM');
   lines.push('END:VEVENT');
  }
  lines.push('END:VCALENDAR');

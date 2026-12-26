@@ -573,6 +573,15 @@ try {
     await page.locator('#taxi-close').click();
     assert.ok(page.url().endsWith('#d2~dual'));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await nav('home');
+    await page.locator('#home .ics-setting select').selectOption('30');
+    await page.reload();
+    assert.equal(await page.locator('#prep .ics-setting select').inputValue(), '30');
+    const [calendar] = await Promise.all([page.waitForEvent('download'), page.click('#home .ics-export')]);
+    const events = fs.readFileSync(await calendar.path(), 'utf8').split('BEGIN:VEVENT').slice(1);
+    assert.ok(events.length > 8);
+    for (const event of events) assert.equal(event.match(/TRIGGER:-PT30M/g)?.length, 1);
+    assert.ok(events.some(event => event.includes('TRIGGER:-PT120M')));
     console.log('Travel day tools passed');
   }
 
