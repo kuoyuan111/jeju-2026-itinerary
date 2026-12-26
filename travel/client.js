@@ -316,6 +316,7 @@
           ? '找到 ' + hits.length + ' 筆'
           : '找不到，試試日期或景點名稱。'
         : '';
+      offerPlans(source, engine, selected.plan.id, keyword, hits.length, true);
       for (const x of hits) {
         const li = el('li');
         li.append(line(x));

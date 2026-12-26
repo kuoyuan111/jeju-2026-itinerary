@@ -15,7 +15,7 @@ function findStops(){
  const query=stopQuery.value.trim();
  stopResults.replaceChildren();stopCount.textContent='';
  id('stop-clear').hidden=!query;
- if(!query)return;
+ if(!query){id('other-plans')?.remove();return}
  const match=engine.stopQuery(query,trip.places);
  const days=engine.schedule(trip,plan).days;
  for(const [i,d] of days.entries()){
@@ -43,6 +43,7 @@ function findStops(){
  }
  const count=stopResults.childElementCount;
  stopCount.textContent=planNames[plan]+(count?' · '+count+' 站，點站名查看行程':' · 找不到站點，請換關鍵字或查看其他方案。');
+ offerPlans(trip,engine,plan,query,count,false);
 }
 stopQuery.oninput=findStops;
 stopQuery.onkeydown=e=>{

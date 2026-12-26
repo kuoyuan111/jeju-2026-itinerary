@@ -1,0 +1,17 @@
+#other-plans {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.55rem;
+}
+#other-plans button {
+  min-height: 44px;
+  padding: 0.6rem;
+  background: var(--wash);
+  border-radius: 10px;
+  color: var(--jade);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#stop-results button {
+  scroll-margin-block: calc(var(--nav-height, 120px) + 12px);
+}

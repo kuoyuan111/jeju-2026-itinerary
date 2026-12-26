@@ -66,3 +66,20 @@ field('search', async ({ go, p, fill, text }) => {
     assert.ok(await p.locator('#stop-results li').count(), term);
   }
 });
+
+field('alternates', async ({ go, p, loc, fill, click }) => {
+  for (const [trip, term, next] of [[mac, '旅遊塔', 'dual'], [jeju, 'D4 中央地下街', 'rain']]) {
+    await go(trip);
+    await fill('#stop-query', term);
+    assert.equal(await p.locator('#stop-results li').count(), 0);
+    assert.equal(new URL(p.url()).hash, '#home');
+    await click('#other-plans button');
+    await p.waitForURL('**/#home~' + next);
+    await loc('#stop-results button').waitFor();
+    assert.equal(await loc('#stop-query').inputValue(), term);
+    assert.equal(await p.locator('#other-plans').count(), 0);
+    await click('#stop-results button');
+    await p.waitForURL('**/#d*~' + next);
+    await p.locator('.stop:focus').waitFor();
+  }
+});

@@ -1,3 +1,4 @@
+import { companions } from './companion.mjs';
 import { captureGuide } from './sharing.mjs';
 import { forecastTools, showForecast } from './conditions.mjs';
 import { cacheKey, offlineFiles, startOffline } from './offline.mjs';
@@ -48,6 +49,7 @@ function macao(trips, trip) {
   const runtime = [
     "(function(){'use strict';",
     'const engine=(' + journeyEngine.toString() + ')();\n' + storageNamespace.toString(),
+    ...companions.map((fn) => fn.toString()),
     cacheKey.toString(),
     offlineFiles.toString(),
     startOffline.toString(),
@@ -73,7 +75,7 @@ function macao(trips, trip) {
     references: evidencePanel(trip),
     album,
     runtime,
-    skin: skin + '\n' + switchStyle,
+    skin: skin + '\n' + switchStyle + '\n' + read('travel/companion.css'),
     icons: symbols,
     skyline: sky,
     travelNav,

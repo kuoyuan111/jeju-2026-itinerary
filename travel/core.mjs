@@ -1,3 +1,4 @@
+import { companions } from './companion.mjs';
 import { downloads } from './downloads.mjs';
 import { installBundle } from './pwa.mjs';
 import { cacheKey, offlineFiles, startOffline } from './offline.mjs';
@@ -69,8 +70,9 @@ export function generatePages(input, dir, extras = {}) {
     '\n' +
     switchStyle +
     '\n' +
-    file('trip.css');
+    file('trip.css') + '\n' + file('companion.css');
   const helpers = [
+    ...companions,
     cacheKey,
     offlineFiles,
     startOffline,
