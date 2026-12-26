@@ -1,4 +1,4 @@
-# 家庭旅行手帳
+# 家庭旅行手帳 v3.0
 
 [選擇旅程](https://kuoyuan111.github.io/jeju-2026-itinerary/) · [建立新旅程](https://kuoyuan111.github.io/jeju-2026-itinerary/#create-trip) · [下載 AI 樣版包](https://kuoyuan111.github.io/jeju-2026-itinerary/travel-starter.zip) · [AI 操作指引](AI-START.md)
 
@@ -9,6 +9,19 @@
 | [澳門五天四夜](https://kuoyuan111.github.io/jeju-2026-itinerary/macao-2027/#home) | 保留四套方案、十張手繪圖卡、完整家庭工具與原有網址。[直接看第 4 天雙館版](https://kuoyuan111.github.io/jeju-2026-itinerary/macao-2027/#d4~dual) |
 | [濟州島八天七夜](https://kuoyuan111.github.io/jeju-2026-itinerary/jeju-2026/#home) | 把原行程套入澳門版設計。含 45 項安排、15 張中韓地名卡、[第 4 天雨備](https://kuoyuan111.github.io/jeju-2026-itinerary/jeju-2026/#d4~rain) 和第 6 天輕鬆版。 |
 | [濟州島原版](https://kuoyuan111.github.io/jeju-2026-itinerary/jeju-2026-original/) | 保留原有編輯、同步、舊分享連結和 [PNG 長圖](jeju-2026-itinerary.png)。新版使用原始靜態行程，原版的私人修改沒有自動複製到新版。 |
+
+## 出發前準備離線版
+
+1. 連網開啟[首頁](https://kuoyuan111.github.io/jeju-2026-itinerary/)，在「離線行程」選要帶走的旅程，按「存到離線」。首頁會列出每趟大小。
+2. 等到首頁顯示「首頁可離線」、需要的旅程都顯示「已備妥」。進入該趟，按「檢查離線版」，再實際斷網重開一次。
+3. 可從瀏覽器將首頁或特定旅程加入主畫面。若從主畫面開啟後顯示另一個狀態，請連網後在該入口再確認一次。
+4. 天氣、即時底圖、外部連結與舊版同步需要網路。已儲存的行程、名稱卡、方位圖、圖冊與本機紀錄可離線使用。若瀏覽器移除快取，可連網按「修復」或重新下載。
+
+| 檔案 | 用途 |
+| --- | --- |
+| `dist/site/travel-starter.zip` | 可以交給 AI，只有虛構行程和樣版。 |
+| `dist/family-offline.zip` | 執行 `npm run export:offline` 後產生，含家庭版文字和圖片，僅供自用。完整解壓後開啟最外層的 `index.html`。這個壓縮檔不放上 Pages。 |
+| 私人備份碼或文字檔 | 包含手動輸入的紀錄，請自行保管。匯入前會提示取代範圍，日記可選擇是否備份。 |
 
 ## 換城市的範例 Prompt
 
@@ -86,15 +99,19 @@ npm run trip:preview -- fukuoka-2028
 
 ```sh
 npx playwright install chromium
-npm run build
-npm run validate
-npm run test:model
-npm run test:portal
-npm run test:macao
-npm run test:jeju
+npm test
+npm run preview
 ```
 
+`npm test` 會執行 `npm run check`、行程頁與首頁、離線安裝、澳門及原版濟州的完整回歸測試。`npm run preview` 僅在本機 `http://127.0.0.1:3456/` 提供驗證後的網站。若要跨引擎測試，執行 `npx playwright install chromium webkit firefox` 後再執行 `npm run test:browsers`。這項測試會先下載兩趟旅程，再停掉測試伺服器檢查離線切換。
+
 `CHROMIUM_PATH` 可指定本機瀏覽器執行檔。`npm run export:png` 只更新濟州原版長圖。調整原版時請同步檢查 [圖片參照](validate-assets.mjs)、[資料](itinerary-data.json) 和 [同步功能](test-jeju.mjs)。部署流程見 [GitHub Pages workflow](.github/workflows/deploy-pages.yml)。
+
+## 發布與回復
+
+合併至 `main` 後，GitHub Actions 會以 Node.js 24 安裝鎖定版本、核對資料與發布檔案，並執行 Chromium 離線測試。只有通過驗證的 `dist/site` 會上傳。請核對 Actions 的 commit、首頁版本、兩個目的地與舊濟州入口。若需要回復，透過新的回復提交重新建置及發布，保留原始歷史和各趟儲存鍵。
+
+每一趟以資料和程式產生不同的離線版本。更新時須所有必要檔案都成功取得且內容吻合，才會取代同一路徑的舊快取。重遊同一城市請新增 ID，避免改動之前那趟的行程或帳本。
 
 ## 隱私和使用範圍
 

@@ -111,7 +111,7 @@ export function landing(trips, symbols, css, skyline, starter = false) {
       <ul id="offline-list"></ul><p>建議出發前連上 Wi-Fi 儲存。天氣、線上地圖與外部連結仍需網路。</p></section>
     ${creator(e, icon, starter)}
     </main>
-    <footer class="wrap">家庭自用 · 行程內點「換旅程」可隨時切換</footer>
+    <footer class="wrap">家庭旅行手帳 v3.0 · 行程內可隨時換旅程</footer>
     <script>
       const catalog=${safe(trips.map(({ id, destination, count, plans }) => ({ id, destination, count, plans: plans?.map((p) => [p.id, p.name]) || [] })))};
       function recent(){

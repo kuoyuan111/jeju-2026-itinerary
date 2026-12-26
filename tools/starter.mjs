@@ -6,13 +6,13 @@ import { examplesMarkdown } from '../travel/prompts.mjs';
 const read = (name) => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const json = (x) => JSON.stringify(x, null, 2) + '\n';
 
-// Write only our named, UTF-8 text files. A fixed timestamp keeps builds reproducible.
-function archive(files) {
+// Package only explicitly provided files. A fixed timestamp keeps builds reproducible.
+export function archive(files) {
   const content = [],
     directory = [];
   let offset = 0;
   for (const [name, source] of files) {
-    if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:\.[a-z]+)+$/i.test(name)) throw Error('無效的樣版檔名 ' + name);
+    if (!/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*(?:\.[a-z0-9]+)+$/i.test(name)) throw Error('無效的壓縮檔路徑 ' + name);
     const filename = Buffer.from(name),
       buf = Buffer.from(source);
     const bytes = deflateRawSync(buf);
