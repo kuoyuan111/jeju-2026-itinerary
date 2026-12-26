@@ -11,7 +11,8 @@
     "test:jeju": "node test-jeju.mjs",
     "test:macao": "node test-macao.mjs",
     "export:png": "node validate-assets.mjs && node export-png.mjs",
-    "preview": "npx --yes serve . -p 3456"
+    "preview": "npx --yes serve . -p 3456",
+    "test:portal": "npm run build && node tests/portal.mjs"
   },
   "devDependencies": {
     "leaflet": "1.9.4",

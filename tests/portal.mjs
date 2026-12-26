@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createServer} from 'node:http';
+import {chromium} from 'playwright';
+import {validate} from '../travel/schema.mjs';
+import {generate} from '../travel/build.mjs';
+
+const lab=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const stage=fs.mkdtempSync(path.join(os.tmpdir(),'guide-qa-'));
+const fixture=JSON.parse(fs.readFileSync(path.join(lab,'trips/jeju-2026.json'),'utf8'));
+const roster=fixture.days.map(x=>x.stops.length);
+assert.deepEqual(roster,[6,7,6,7,6,5,4,4]);
+assert.equal(Object.keys(fixture.places).length,15);
+const bad=[
+ t=>t.days[5].stops[1].place='no-place',
+ t=>t.days[0].stops[0].id='tpe',
+ t=>t.days[0].stops[0].at='24:00',
+ t=>t.days[3].stops[1].at='08:20',
+ t=>t.days[7].stops[3].flight.end='2026-07-11T00:15:00+08:00',
+ t=>t.cover='../index.html',
+ t=>t.days[0].passports='secret',
+ t=>t.start='2026-02-30',
+ t=>t.zone='No/Zone',
+ t=>t.currency='AAA',
+ t=>t.days[0].stops[0].html='<b>test</b>',
+ t=>t.id='../other'
+];
+for(const mutate of bad){const trip=structuredClone(fixture);mutate(trip);assert.throws(()=>validate(trip))}
+const extra={
+ schemaVersion:1,id:'demo-12',destination:'跨年試驗',code:'EXAMPLE',title:'旅程換版測試',subtitle:'模擬資料',
+ intro:'檢查第 10 天與跨年',travelMode:'步行',zone:'Asia/Tokyo',localTime:'當地時間',currency:'JPY',
+ homeCurrency:'TWD',start:'2027-12-29',nights:11,places:{},
+ days:Array.from({length:12},(_,i)=>({id:'day-'+i,title:'試驗 '+(i+1),summary:'示範行程',
+ stops:[{id:'walk',slot:'白天',name:'散步 & 休息 <測試>',note:'</script><b>原樣顯示</b>'}]}))
+};
+const single={...extra,id:'demo-1',destination:'單日試驗',nights:0,days:extra.days.slice(0,1)};
+assert.throws(()=>generate([extra,extra],stage),/重複/);
+generate([extra,single],path.join(stage,'extra'));
+console.log('Schema passed, rejected '+(bad.length+1)+' invalid inputs. Temporary fixtures use 1 and 12 days.');
+const site=path.join(lab,'dist/site');
+const files=['index.html','jeju-2026-original/index.html','jeju-data.js','itinerary-data.json','macao-2027/index.html','jeju-2026/index.html','macao-2027/manifest.webmanifest','macao-2027/icon.svg','macao-2027/sw.js'];
+const srv=createServer((req,res)=>{
+ let rel=new URL(req.url,'http://localhost').pathname.slice(1);
+ if(!rel||rel.endsWith('/'))rel+='index.html';
+ if(!files.includes(rel)){res.writeHead(404).end();return}
+ res.setHeader('Content-Type',rel.endsWith('.js')?'application/javascript':rel.endsWith('.svg')?'image/svg+xml':rel.endsWith('webmanifest')?'application/manifest+json':'text/html;charset=utf-8');
+ res.writeHead(200).end(fs.readFileSync(path.join(site,rel)));
+});
+await new Promise(resolve=>srv.listen(0,'127.0.0.1',resolve));
+const origin='http://127.0.0.1:'+srv.address().port+'/';
+let browser;
+try{
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+ const errors=[],context=await browser.newContext({viewport:{width:390,height:844},locale:'zh-TW',timezoneId:'America/New_York',reducedMotion:'reduce'});
+ await context.route('**/*',route=>/^(file|data|blob):/.test(route.request().url())||route.request().url().startsWith(origin)?route.continue():route.abort());
+ const page=await context.newPage();page.setDefaultTimeout(10000);
+ page.on('pageerror',e=>errors.push(e.message));
+ const loc=s=>page.locator(s).first(),click=s=>loc(s).click(),txt=s=>loc(s).textContent(),fill=(s,v)=>loc(s).fill(v);
+ const draw=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const visit=async url=>{await page.goto(url);await draw()};
+ const local=name=>pathToFileURL(path.join(site,name)).href;
+ const download=async s=>{const [f]=await Promise.all([page.waitForEvent('download'),click(s)]);return fs.readFileSync(await f.path())};
+ const selected=async s=>{await page.waitForURL(s);await draw();assert.equal(await page.locator('main>.panel:visible').count(),1)};
+ const switchTo=async id=>{await click('.travel-switch');await click('a[data-guide="'+id+'"]')};
+ const onlyOne=async()=>assert.equal(await page.locator('main>.panel:visible').count(),1);
+ await visit(local('index.html'));
+ assert.ok(await page.locator('.ticket').count()>=2);
+ await click('[data-trip="jeju-2026"]');await selected('**/jeju-2026/index.html#home');
+ await click('.nav a[href="#d8"]');await selected('**/index.html#d8');
+ await switchTo('macao-2027');await selected('**/macao-2027/index.html#home');
+ await click('.nav a[href="#d4"]');await click('#d4 button[data-choice="dual"]');
+ await switchTo('jeju-2026');await selected('**/jeju-2026/index.html#d8');
+ await switchTo('macao-2027');await selected('**/macao-2027/index.html#d4~dual');
+ assert.equal(await loc('#d4 [data-choice="dual"]').getAttribute('aria-pressed'),'true');
+ await click('.travel-switch');await click('.travel-all');await click('#continue');
+ await selected('**/macao-2027/index.html#d4~dual');
+ console.log('File navigation, 8th day, Day 4 dual plan, picker and portal resume passed.');
+ await visit(origin+'index.html?share='+encodeURIComponent(Buffer.from(JSON.stringify({title:'舊書籤'})).toString('base64')));
+ await loc('#shareConfirmOverlay .cancel-btn').waitFor();
+ assert.ok(page.url().includes('/jeju-2026-original/index.html?share='));
+ await visit(origin+'index.html');
+ await page.evaluate(()=>{localStorage.setItem('macao-2027-cash-v1','DO_NOT_USE');localStorage.setItem('jeju-itinerary-edits','DO_NOT_CHANGE')});
+ await click('[data-trip="macao-2027"]');await selected('**/macao-2027/index.html#home');
+ await click('.nav a[href^="#rides"]');await fill('#cash-form [name="item"]','MAC_TEST');await fill('#cash-form [name="amt"]','125');await click('#cash-form button[type="submit"]');
+ assert.match(await txt('#cash-list'),/MAC_TEST/);
+ await click('.nav a[href^="#d2"]');await click('#d2 .stop .save-place');
+ await switchTo('jeju-2026');await selected('**/jeju-2026/index.html#home');
+ assert.equal(await page.locator('#stars button').count(),0);
+ assert.equal(await txt('#ledger'),'');
+ assert.doesNotMatch(await txt('main'),/MOP|港幣|澳門|威尼斯人|換液|JX205|MAC_TEST|大三巴|teamLab|已付 5 萬/);
+ assert.equal(await page.locator('.trip-day .stop').count(),45);
+ assert.equal(await page.locator('#places .place-grid button').count(),15);
+ assert.equal(await page.locator('.overview').count(),8);
+ assert.equal(await page.locator('#d6 .when').filter({hasText:/\d\d:\d\d/}).count(),0);
+ assert.match(await txt('#d8 .stop:last-child'),/7\/12 00:15/);
+ await fill('#stop-query','D4 牛島');assert.ok((await page.locator('#stop-results li').count())>=2);
+ await click('#stop-results li button');await selected('**/index.html#d4');
+ await click('#d4 .save-place');await click('#d4 .day-kit summary');await loc('#d4 .day-kit input').check();
+ await click('#d4 .journal summary');await fill('#d4 .journal textarea','PRIVATE_DIARY');
+ await click('#d4 .quick-open');await click('#quick-days button:nth-child(8)');await click('#quick-list button+button');
+ assert.match(await txt('#taxi-main'),/벤티모/);await click('#taxiCard [data-close]');
+ const png=await download('#day-image');assert.equal(png.readUInt32BE(16),1080);assert.ok(png.readUInt32BE(20)>600);
+ await click('#quick-actions button:nth-child(2)');await fill('#meet-time','10:15');await fill('#meet-note','正門入口');
+ assert.match(await txt('#meet-card'),/正門入口/);assert.equal((await download('#meet-save')).readUInt32BE(16),1080);
+ await click('#meeting [data-close]');await click('#open-day');await selected('**/index.html#d8');
+ await click('#d8 [data-spend]');assert.equal(await loc('#expense-day').inputValue(),'departure');
+ await fill('#expense-item','JEJU_TEST');await fill('#amount','12000');await click('#add-expense button');await fill('#rate','0.025');await fill('#convert-value','200');
+ assert.match(await txt('#ledger-total'),/12,000.*300/);assert.match(await txt('#converted'),/TWD 5/);
+ await click('#ledger li button');assert.equal(await txt('#ledger'),'');await click('#undo');assert.match(await txt('#ledger'),/JEJU_TEST/);
+ await click('.nav a[href="#d8"]');await switchTo('macao-2027');await selected('**/macao-2027/index.html#d2');
+ assert.equal(await loc('#d2 .stop .save-place').getAttribute('aria-pressed'),'true');
+ assert.match(await txt('#cash-list'),/MAC_TEST/);assert.doesNotMatch(await txt('#cash-list'),/JEJU_TEST/);
+ await switchTo('jeju-2026');await selected('**/jeju-2026/index.html#d8');
+ assert.match(await txt('#ledger'),/JEJU_TEST/);assert.equal(await loc('#d4 .journal textarea').inputValue(),'PRIVATE_DIARY');
+ assert.ok(await loc('#d4 .day-kit input').isChecked());assert.equal(await page.locator('#stars button').count(),1);
+ assert.deepEqual(await page.evaluate(()=>['macao-2027-cash-v1','jeju-itinerary-edits'].map(x=>localStorage.getItem(x))),['DO_NOT_USE','DO_NOT_CHANGE']);
+ await page.emulateMedia({media:'print'});
+ const printed=await page.locator('body').innerText();
+ assert.doesNotMatch(printed,/PRIVATE_DIARY|JEJU_TEST|MAC_TEST/);
+ assert.equal(await page.locator('main>.trip-day:visible').count(),8);
+ await page.emulateMedia({media:'screen'});
+ await click('.nav a[href="#prep"]');const calendar=(await download('#prep [data-ics]')).toString('utf8');
+ for(const line of calendar.split('\r\n'))assert.ok(Buffer.byteLength(line)<=75);
+ assert.equal(calendar.match(/BEGIN:VEVENT/g)?.length,2);
+ for(const expected of ['DTSTART:20260704T062500Z','DTEND:20260704T083000Z','DTSTART:20260711T131500Z','DTEND:20260711T161500Z'])assert.ok(calendar.includes(expected));
+ console.log('Same-origin state, local ledger, checklist, journal, search, offline names, both PNGs, print privacy and flight times passed.');
+ await page.clock.setFixedTime(new Date('2026-07-08T15:20:00Z'));
+ await visit(origin+'jeju-2026/index.html#home');await page.reload();
+ assert.match(await txt('#today-banner'),/Day 6/);
+ await visit(pathToFileURL(path.join(stage,'extra','demo-12','index.html')).href+'#d10');
+ assert.match(await txt('#head-d10'),/試驗 10/);assert.match(await txt('#d10 .kicker'),/2028.*1 月 7 日/);
+ assert.match(await txt('#d10 .stop'),/<\/script><b>原樣顯示<\/b>/);
+ assert.equal(await page.locator('#d10 .stop .description p b').count(),0);
+ await click('#d10 .quick-open');assert.equal(await page.locator('#quick-days button').count(),12);await click('#quick [data-close]');
+ await switchTo('demo-1');await selected('**/demo-1/index.html#home');assert.equal(await page.locator('.trip-day').count(),1);
+ assert.equal(await page.locator('.return-hotel').count(),0);
+ assert.equal(await page.locator('[data-ics]').count(),0);
+ console.log('Trip time independent of host time zone, missing media, 1 day, cross-year Day 10/12, escaped text and optional actions passed.');
+ const sizes=[320,360,390,430,540,620,621,768,820,931,1024,1320];
+ for(const rel of ['index.html','jeju-2026/index.html','macao-2027/index.html']){
+   await visit(local(rel));
+   const portal=rel==='index.html',isJeju=rel.startsWith('jeju');
+   for(const width of sizes){
+    await page.setViewportSize({width,height:844});
+    for(const big of portal?[false]:[false,true]){
+     if(!portal){
+       if(await loc('#larger').getAttribute('aria-pressed')!==String(big))await page.evaluate(()=>document.getElementById('larger').click());
+       if(await loc('#themeBtn').getAttribute('aria-pressed')!==String(big))await page.evaluate(()=>document.getElementById('themeBtn').click());
+     }
+     const errors=await page.evaluate(({portal,isJeju})=>{
+       const result=[],html=document.documentElement;
+       const check=what=>{if(html.scrollWidth>innerWidth+1)result.push([what,html.scrollWidth,innerWidth])};
+       check('initial');if(portal)return result;
+       const nav=document.querySelector('.dates');
+       if(nav.scrollWidth>nav.clientWidth+1)result.push(['dates',nav.scrollWidth,nav.clientWidth]);
+       const all=[...document.querySelectorAll('main>.panel')], orig=all.map(p=>p.hidden);
+       for(const panel of all){
+         all.forEach(p=>p.hidden=p!==panel);
+         check(panel.id);
+         for(const el of panel.querySelectorAll('button,.overview-copy,.data-entry input')){
+           if(el.clientWidth&&el.scrollWidth>el.clientWidth+2&&isJeju)result.push([panel.id,el.outerHTML.slice(0,65),el.scrollWidth,el.clientWidth]);
+         }
+       }
+       all.forEach((p,i)=>p.hidden=orig[i]);return result;
+     },{portal,isJeju});
+     assert.deepEqual(errors,[],rel+' width '+width+' big '+big+': '+JSON.stringify(errors));
+   }}
+   if(!portal)await onlyOne();
+   console.log('Widths '+sizes.length+' passed · '+rel);
+ }
+ assert.deepEqual(errors,[]);console.log('No uncaught browser errors.');
+}finally{if(browser)await browser.close();srv.closeAllConnections();srv.close()}
