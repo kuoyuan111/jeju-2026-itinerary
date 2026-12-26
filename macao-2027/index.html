@@ -770,6 +770,10 @@ a.loc:hover{transform:scale(1.15)}
 .day-kit label{display:flex;align-items:center;gap:.6rem;min-height:44px;border-top:1px solid var(--line)}
 .day-kit input{width:1.2rem;height:1.2rem;flex:none;accent-color:#156e65}
 @media print{.day-kit{display:none!important}}
+.record-progress:not(:empty){font-size:.88rem;font-weight:650;margin:.4rem 0;color:var(--soft)}
+.record-progress progress{display:block;width:100%;height:.6rem;accent-color:#177166}
+@media screen{.stop[data-finished] .clock-edit b::before{content:'✓ '}}
+@media print{.record-progress{display:none!important}}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -2604,7 +2608,10 @@ function setupDayClock(schedule,number){
  dwellState=loadDwell();
  dwellStartInput.value=dwellState.start;
  dwellLimitSelect.value=String(dwellState.limit);
- schedule.querySelector('.schedHead').after(bar,dwellEl,makeKit(day,schedule));
+ const completion=doc.createElement('div');
+ completion.className='record-progress js-only';
+ completion.setAttribute('role','status');
+ schedule.querySelector('.schedHead').after(bar,completion,dwellEl,makeKit(day,schedule));
  bindNow(bar);
  dwellEl.querySelector('.dwell-now').onclick=()=>{dwellStartInput.value=macaoNow();dwellStartInput.focus()};
  const applyDwell=()=>{
@@ -2787,6 +2794,7 @@ function setupDayClock(schedule,number){
    row.dash.hidden=row.finish.hidden=row.duration.hidden=single;
    row.finish.textContent=tripTime(end);
    row.duration.textContent=single?'':(end-start)+' 分鐘';
+   row.button.closest('.stop').toggleAttribute('data-finished',leave!=null);
    row.button.toggleAttribute('data-recorded',recorded);
    row.label.textContent=recorded?'已記錄':'記時間';
    row.button.setAttribute('aria-label',row.name+'，'+(single?row.begin.textContent:clockRange(start,end))+'，記錄實際時間');
@@ -2818,6 +2826,13 @@ function setupDayClock(schedule,number){
    summary.textContent='已校時 · '+latest+(alerts.length?' · 請確認時間':'');
   }
   for(const message of alerts){const alert=doc.createElement('span');alert.className='clock-alert';alert.textContent=message;report.append(alert)}
+  const done=rows.filter(row=>actual[row.outKey]!=null).length;
+  completion.replaceChildren();
+  if(stamps.length){
+   const meter=doc.createElement('progress');
+   meter.max=rows.length;meter.value=done;meter.setAttribute('aria-label','已記錄結束時間的站數');
+   completion.append('已記錄結束時間 '+done+' / '+rows.length+' 站',meter);
+  }
   lastProjected=projected;
   if(stopQuery.value)findStops();
   paintDwell();
@@ -2826,8 +2841,8 @@ function setupDayClock(schedule,number){
  paint();
 }
 function clearPersonalTimes(root){
- root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel,.ics-setting,.day-kit').forEach(e=>e.remove());
- root.querySelectorAll('.stop').forEach(e=>{e.classList.remove('is-now','is-next');e.removeAttribute('data-live')});
+ root.querySelectorAll('.trip-clock,.clock-summary,.dwell-guard,.taxi-btn,.return-hotel,.ics-setting,.day-kit,.record-progress').forEach(e=>e.remove());
+ root.querySelectorAll('.stop').forEach(e=>{e.classList.remove('is-now','is-next');e.removeAttribute('data-live');e.removeAttribute('data-finished')});
  root.querySelectorAll('.when[data-original]').forEach(el=>el.replaceWith(originalTimes[el.dataset.original].cloneNode(true)));
 }
 

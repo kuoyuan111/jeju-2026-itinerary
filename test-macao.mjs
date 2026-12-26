@@ -594,6 +594,14 @@ try {
     assert.ok(await kit.locator('input').first().isChecked());
     await nav('d2');
     assert.ok(!await kit.locator('input').first().isChecked());
+    await enterStop('澳門大熊貓館', '10:50', '');
+    assert.equal(await schedule.locator('progress').getAttribute('value'), '0');
+    await enterStop('澳門大熊貓館', '10:50', '11:55');
+    assert.equal(await schedule.locator('progress').getAttribute('value'), '1');
+    await page.reload();
+    assert.equal(await schedule.locator('.stop[data-finished]').count(), 1);
+    await restore();
+    assert.equal(await schedule.locator('.stop[data-finished],progress').count(), 0);
     console.log('Travel day tools passed');
   }
 
