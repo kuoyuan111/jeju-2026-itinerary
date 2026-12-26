@@ -1,0 +1,82 @@
+// Both the exported AI specification and the build-time checks use this small set of keywords.
+const text = (maxLength = 180, extra = {}) => ({type:'string', minLength:1, maxLength, ...extra});
+const id = text(48, {pattern:'^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$'});
+const file = text(110, {pattern:'^[A-Za-z0-9_-]+[.](png|jpg|jpeg|webp)$'});
+const object = (properties, required) => ({type:'object', properties, required, additionalProperties:false});
+const list = (items, minItems=0, maxItems=100) => ({type:'array', items, minItems, maxItems});
+const ref = name => ({$ref:'#/$defs/'+name});
+const iso = text(25, {pattern:'^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:00[+-]([01][0-9]|2[0-3]):[0-5][0-9]$'});
+const currency = text(3, {pattern:'^[A-Z]{3}$'});
+export const schema = {
+  $schema:'https://json-schema.org/draft/2020-12/schema', title:'家庭行程資料 v1',
+  ...object({
+    schemaVersion:{const:1}, id, destination:text(24), code:text(20,{pattern:'^[A-Z0-9 -]+$'}),
+    title:text(40), subtitle:text(90), intro:text(100), travelMode:text(12), zone:text(64), localTime:text(20),
+    currency, homeCurrency:currency, start:text(10,{pattern:'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'}),
+    nights:{type:'integer',minimum:0,maximum:90}, cover:file, art:{enum:['island','generic']}, hotel:id,
+    map:{enum:['naver','google']}, places:{type:'object',propertyNames:id,additionalProperties:ref('place')},
+    reminders:list(text(96)), rain:text(240), notes:list(object({title:text(48),items:list(text(200),1)},['title','items'])),
+    foods:list(object({name:text(48),image:file},['name'])), days:list(ref('day'),1,90)
+  },['schemaVersion','id','destination','code','title','subtitle','intro','travelMode','zone','localTime','currency','homeCurrency','start','nights','places','days']),
+  $defs:{
+    place:object({name:text(64),local:text(96)},['name','local']),
+    day:object({id,title:text(48),summary:text(120),image:file,kit:list(text(96)),drive:text(160),stops:list(ref('stop'),1,90)},['id','title','summary','stops']),
+    stop:{...object({id,name:text(80),at:text(5,{pattern:'^([01][0-9]|2[0-3]):[0-5][0-9]$'}),by:{type:'boolean'},timeLabel:text(24),slot:text(12),place:id,optional:{type:'boolean'},note:text(240),flight:ref('flight')},['id','name']),
+      oneOf:['at','slot','flight'].map(k=>({required:[k]})),dependentRequired:{by:['at'],timeLabel:['at']}},
+    flight:object({start:iso,end:iso,from:text(36),to:text(36)},['start','end','from','to'])
+  }
+};
+function check(x,rule,where){
+  const fail = hint => {throw Error(where+' · '+hint)};
+  if(rule.$ref) return check(x,schema.$defs[rule.$ref.split('/').pop()],where);
+  if(rule.const!==undefined && x!==rule.const)fail('格式版本不符');
+  if(rule.enum && !rule.enum.includes(x))fail('只能用 '+rule.enum.join(' / '));
+  if(rule.type==='object'){
+    if(!x||Array.isArray(x)||typeof x!=='object')fail('需為物件');
+    for(const key of rule.required||[])if(!Object.hasOwn(x,key))fail('缺 '+key);
+    if(rule.oneOf && rule.oneOf.filter(opt=>opt.required.every(k=>Object.hasOwn(x,k))).length!==1)fail('at、slot、flight 擇一');
+    for(const [key,keys] of Object.entries(rule.dependentRequired||{})){
+      if(Object.hasOwn(x,key)&&keys.some(k=>!Object.hasOwn(x,k)))fail(key+' 需搭配 '+keys.join('、'));
+    }
+    for(const [k,v] of Object.entries(x)){
+      if(rule.propertyNames)check(k,rule.propertyNames,where+'.'+k);
+      const child=Object.hasOwn(rule.properties||{},k)?rule.properties[k]:rule.additionalProperties;
+      if(!child||['__proto__','constructor','prototype'].includes(k))fail('未定義欄位 '+k);
+      check(v,child,where+'.'+k);
+    }
+  }else if(rule.type==='array'){
+    if(!Array.isArray(x)||x.length<rule.minItems||x.length>rule.maxItems)fail('項目數應介於 '+rule.minItems+' 與 '+rule.maxItems);
+    x.forEach((v,i)=>check(v,rule.items,where+'['+i+']'));
+  }else if(rule.type==='string'){
+    if(typeof x!=='string'||!x.trim()||[...x].length>rule.maxLength||/[\u0000-\u001f]/u.test(x)||(rule.pattern&&!new RegExp(rule.pattern).test(x)))fail('文字、長度或格式不符');
+  }else if(rule.type==='integer' && (!Number.isInteger(x)||x<rule.minimum||x>rule.maximum))fail('整數超出範圍');
+  else if(rule.type==='boolean'&&typeof x!=='boolean')fail('需要布林值');
+}
+const dateOK = date=>Number.isFinite(Date.parse(date+'T00:00:00Z'))&&new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date;
+export const dayDate=(trip,index)=>new Date(Date.parse(trip.start)+index*86400000).toISOString().slice(0,10);
+export function validate(t){
+  check(t,schema,'旅程');
+  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9]|assets|trips|jeju-2026-original|constructor|prototype)$/.test(t.id))throw Error('旅程識別碼保留給網站或系統使用');
+  if(Number(t.start.slice(0,4))<1900||Number(t.start.slice(0,4))>9998)throw Error('出發年份超出範圍');
+  if(!dateOK(t.start)) throw Error('出發日不存在');
+  new Intl.DateTimeFormat('zh-TW',{timeZone:t.zone});
+  if(t.nights>t.days.length)throw Error('過夜數請再核對');
+  for(const code of [t.currency,t.homeCurrency])if(!Intl.supportedValuesOf('currency').includes(code))throw Error('無法識別幣別 '+code);
+  if(t.hotel && !Object.hasOwn(t.places,t.hotel))throw Error('住宿地點不存在');
+  const days=new Set();
+  for(const [i,d] of t.days.entries()){
+    if(days.has(d.id))throw Error('日期 ID 重複 '+d.id);
+    days.add(d.id);
+    const keys=new Set();
+    for(const s of d.stops){
+      if(keys.has(s.id))throw Error(d.id+' 站點 ID 重複 '+s.id);
+      keys.add(s.id);
+      if(s.place&&!Object.hasOwn(t.places,s.place))throw Error(d.id+' 找不到地點 '+s.place);
+      if(s.flight){
+        const f=s.flight;
+        if(!dateOK(f.start.slice(0,10))||!dateOK(f.end.slice(0,10))||f.start.slice(0,10)!==dayDate(t,i)||!(Date.parse(f.end)>Date.parse(f.start)))throw Error(d.id+' 航班日期、跨日或時區錯誤');
+      }
+    }
+  }
+  return t;
+}

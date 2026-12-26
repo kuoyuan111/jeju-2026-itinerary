@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "id": "jeju-2026",
+  "destination": "濟州島",
+  "code": "JEJU",
+  "title": "濟州島，環島自駕",
+  "subtitle": "自駕遊 · VENTIMO · 輕鬆放電之旅",
+  "intro": "牛島渡輪、咸德海邊與東門市場",
+  "travelMode": "自駕",
+  "zone": "Asia/Seoul",
+  "localTime": "韓國時間",
+  "currency": "KRW",
+  "homeCurrency": "TWD",
+  "start": "2026-07-04",
+  "nights": 7,
+  "cover": "scene-jeju-coast.png",
+  "art": "island",
+  "hotel": "ventimo",
+  "map": "naver",
+  "places": {
+    "airport": {
+      "name": "濟州國際機場",
+      "local": "제주국제공항"
+    },
+    "ventimo": {
+      "name": "VENTIMO 飯店",
+      "local": "벤티모 호텔"
+    },
+    "pork": {
+      "name": "熟成到（老衡店）",
+      "local": "숙성도 노형점"
+    },
+    "garden": {
+      "name": "史努比花園",
+      "local": "스누피가든"
+    },
+    "village": {
+      "name": "城邑民俗村",
+      "local": "성읍민속마을"
+    },
+    "park": {
+      "name": "9.81 Park",
+      "local": "9.81 파크"
+    },
+    "world": {
+      "name": "神話主題公園",
+      "local": "신화테마파크"
+    },
+    "udo": {
+      "name": "牛島",
+      "local": "우도"
+    },
+    "sunrise": {
+      "name": "城山日出峰",
+      "local": "성산일출봉"
+    },
+    "sanbang": {
+      "name": "山房山樂園",
+      "local": "산방산랜드"
+    },
+    "olle": {
+      "name": "西歸浦偶來市場",
+      "local": "서귀포매일올레시장"
+    },
+    "dongmun": {
+      "name": "東門市場",
+      "local": "동문재래시장"
+    },
+    "nanta": {
+      "name": "濟州亂打秀劇場",
+      "local": "제주난타극장"
+    },
+    "hamdeok": {
+      "name": "咸德海灘",
+      "local": "함덕해수욕장"
+    },
+    "flowave": {
+      "name": "Flowave 落火祭",
+      "local": "플로우웨이브"
+    }
+  },
+  "reminders": [
+    "護照與駕照文件",
+    "租車與還車資料",
+    "飯店、餐廳與航班確認",
+    "確認渡輪與演出是否營運",
+    "確認超市公休日"
+  ],
+  "rain": "遇雨可考慮室內行程，例如神話園區或地下街。",
+  "notes": [
+    {
+      "title": "飯店周邊",
+      "items": [
+        "CU 便利商店在一樓隔壁。",
+        "蓮洞 290 巷 Mart，原估步行 3 分鐘。",
+        "E-MART 新濟州店，原估車程 12 分鐘。"
+      ]
+    },
+    {
+      "title": "回程前",
+      "items": [
+        "最後一天先加油，再到機場還車。",
+        "退稅及免稅品領取地點以機場現場指示為準。"
+      ]
+    }
+  ],
+  "foods": [
+    {
+      "name": "黑豬肉燒肉",
+      "image": "food-black-pork.png"
+    },
+    {
+      "name": "鮑魚粥",
+      "image": "food-abalone.png"
+    },
+    {
+      "name": "大蒜麵包",
+      "image": "food-garlic-bread.png"
+    },
+    {
+      "name": "濟州柑橘",
+      "image": "hallabong-mascot.png"
+    },
+    {
+      "name": "帶魚・海鮮",
+      "image": "scene-jeju-coast.png"
+    }
+  ],
+  "days": [
+    {
+      "id": "arrival",
+      "title": "抵達・租車・熟成到",
+      "summary": "桃園出發，傍晚領車入住，晚餐吃熟成到。",
+      "image": "scene-jeju-coast.png",
+      "kit": [
+        "航班與租車資料",
+        "晚餐訂位資訊"
+      ],
+      "stops": [
+        {
+          "id": "pickup",
+          "at": "10:40",
+          "timeLabel": "台灣時間",
+          "name": "機場接送"
+        },
+        {
+          "id": "tpe",
+          "at": "11:40",
+          "timeLabel": "台灣時間",
+          "name": "桃園機場第一航廈",
+          "note": "德威航空 TW688"
+        },
+        {
+          "id": "fly-in",
+          "name": "TW688 桃園飛濟州",
+          "place": "airport",
+          "flight": {
+            "start": "2026-07-04T14:25:00+08:00",
+            "end": "2026-07-04T17:30:00+09:00",
+            "from": "桃園",
+            "to": "濟州"
+          }
+        },
+        {
+          "id": "rent",
+          "at": "18:30",
+          "name": "租車取車"
+        },
+        {
+          "id": "checkin",
+          "at": "19:30",
+          "name": "VENTIMO 辦理入住",
+          "place": "ventimo"
+        },
+        {
+          "id": "dinner",
+          "at": "20:30",
+          "name": "熟成到晚餐",
+          "place": "pork",
+          "note": "原行程已預約，車程約 5 分鐘／1.7 km。"
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "title": "史努比・城邑民俗村",
+      "summary": "上午逛花園，午餐在園內，下午參加中文導覽。",
+      "image": "scene-snoopy.png",
+      "kit": [
+        "花園入園資訊",
+        "確認導覽時間"
+      ],
+      "drive": "40 分／30 km · 20 分／13 km · 50 分／35 km",
+      "stops": [
+        {
+          "id": "out",
+          "at": "09:00",
+          "name": "從 VENTIMO 飯店出發",
+          "place": "ventimo"
+        },
+        {
+          "id": "garden",
+          "at": "10:00",
+          "name": "史努比花園",
+          "place": "garden",
+          "note": "原行程註記開放 09:00–19:00，請依當日公告。"
+        },
+        {
+          "id": "lunch",
+          "slot": "午餐",
+          "name": "園內用餐"
+        },
+        {
+          "id": "leave",
+          "at": "14:00",
+          "name": "離開花園"
+        },
+        {
+          "id": "village",
+          "at": "14:30",
+          "name": "城邑民俗村",
+          "place": "village",
+          "note": "原行程安排免費中文導覽，約 40 分鐘。"
+        },
+        {
+          "id": "return",
+          "at": "16:00",
+          "name": "回飯店",
+          "place": "ventimo"
+        },
+        {
+          "id": "shop",
+          "slot": "晚上",
+          "name": "超市採買"
+        }
+      ]
+    },
+    {
+      "id": "park",
+      "title": "9.81 Park・神話主題公園",
+      "summary": "上午玩 9.81 Park，午餐後在神話園區慢慢逛。",
+      "image": "scene-jeju-coast.png",
+      "kit": [
+        "確認園區票券",
+        "確認停車位置"
+      ],
+      "drive": "21 分／18 km · 13 分／13 km · 35 分／29 km",
+      "stops": [
+        {
+          "id": "out",
+          "at": "09:00",
+          "name": "從 VENTIMO 飯店出發",
+          "place": "ventimo"
+        },
+        {
+          "id": "park",
+          "at": "09:30",
+          "name": "9.81 Park",
+          "place": "park"
+        },
+        {
+          "id": "leave",
+          "at": "11:30",
+          "name": "離開 9.81 Park"
+        },
+        {
+          "id": "world",
+          "at": "12:00",
+          "name": "神話主題公園商業街",
+          "place": "world",
+          "note": "午餐與園區活動。"
+        },
+        {
+          "id": "return",
+          "at": "17:00",
+          "name": "離開園區"
+        },
+        {
+          "id": "hotel",
+          "at": "18:00",
+          "name": "回到飯店",
+          "place": "ventimo"
+        }
+      ]
+    },
+    {
+      "id": "udo",
+      "title": "牛島・城山日出峰",
+      "summary": "搭船到牛島，午餐吃漢拏山炒飯，再去城山日出峰。",
+      "image": "food-black-pork.png",
+      "kit": [
+        "護照",
+        "確認渡輪班次",
+        "確認牛島租車資料"
+      ],
+      "stops": [
+        {
+          "id": "out",
+          "at": "08:30",
+          "name": "從 VENTIMO 飯店出發",
+          "place": "ventimo",
+          "note": "原估車程 1 小時／46 km。"
+        },
+        {
+          "id": "boat",
+          "slot": "上午",
+          "name": "買船票、填表、搭船",
+          "note": "原估航程約 15 分鐘。"
+        },
+        {
+          "id": "rental",
+          "at": "10:00",
+          "by": true,
+          "name": "抵達牛島租車",
+          "place": "udo"
+        },
+        {
+          "id": "lunch",
+          "slot": "午餐",
+          "name": "Pungwon 風園漢拏山炒飯",
+          "note": "黑豬肉主菜後炒成飯。"
+        },
+        {
+          "id": "sunrise",
+          "at": "14:00",
+          "name": "離開牛島，前往城山日出峰",
+          "place": "sunrise"
+        },
+        {
+          "id": "return",
+          "at": "15:30",
+          "name": "回飯店",
+          "place": "ventimo",
+          "note": "原估車程 1 小時 10 分鐘。"
+        },
+        {
+          "id": "evening",
+          "slot": "晚上",
+          "name": "超市購物與晚餐"
+        }
+      ]
+    },
+    {
+      "id": "south",
+      "title": "繞島・山房山・偶來市場",
+      "summary": "山房山樂園、偶來市場，傍晚回飯店。",
+      "image": "scene-jeju-coast.png",
+      "kit": [
+        "確認樂園營業時間",
+        "採買清單"
+      ],
+      "drive": "50 分／37 km · 45 分／27 km · 1 小時 10 分／43 km",
+      "stops": [
+        {
+          "id": "out",
+          "at": "09:00",
+          "name": "從 VENTIMO 飯店出發",
+          "place": "ventimo"
+        },
+        {
+          "id": "sanbang",
+          "at": "11:30",
+          "by": true,
+          "name": "抵達山房山樂園",
+          "place": "sanbang"
+        },
+        {
+          "id": "leave",
+          "at": "13:30",
+          "name": "離開山房山樂園"
+        },
+        {
+          "id": "olle",
+          "at": "14:30",
+          "name": "西歸浦偶來市場",
+          "place": "olle",
+          "note": "用餐候選有滿足商會（帶魚）、Bon 本豬。"
+        },
+        {
+          "id": "drive",
+          "at": "15:30",
+          "name": "離開市場"
+        },
+        {
+          "id": "hotel",
+          "at": "17:00",
+          "name": "回到飯店",
+          "place": "ventimo"
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "title": "蓮洞商圈・亂打秀",
+      "summary": "東門市場和地下街自由逛。晚上可考慮亂打秀。",
+      "image": "hallabong-mascot.png",
+      "kit": [
+        "採買清單",
+        "確認是否看秀"
+      ],
+      "stops": [
+        {
+          "id": "out",
+          "slot": "白天",
+          "name": "從 VENTIMO 飯店出發",
+          "place": "ventimo"
+        },
+        {
+          "id": "market",
+          "slot": "白天",
+          "name": "東門市場",
+          "place": "dongmun",
+          "note": "8 號出口近夜市。"
+        },
+        {
+          "id": "street",
+          "slot": "白天",
+          "name": "七星購物街、中央地下街"
+        },
+        {
+          "id": "akk",
+          "slot": "白天",
+          "name": "AKKOMI",
+          "note": "原行程記載在 9、10 號出口附近。想買橘子乾、巧克力片。"
+        },
+        {
+          "id": "show",
+          "slot": "晚上",
+          "name": "亂打秀",
+          "place": "nanta",
+          "optional": true,
+          "note": "可安排，場次與票券待確認。"
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "title": "咸德海灘・落火祭",
+      "summary": "咖啡廳巡禮，下午回房，傍晚去 Flowave。",
+      "image": "food-garlic-bread.png",
+      "kit": [
+        "確認晚餐訂位",
+        "確認活動時間"
+      ],
+      "stops": [
+        {
+          "id": "beach",
+          "at": "10:00",
+          "name": "從飯店出發，咸德海灘咖啡廳巡禮",
+          "place": "hamdeok"
+        },
+        {
+          "id": "bagel",
+          "slot": "白天",
+          "name": "大蒜麵包、倫敦貝果博物館"
+        },
+        {
+          "id": "return",
+          "at": "15:00",
+          "name": "回飯店休息",
+          "place": "ventimo",
+          "note": "預留 2 小時。"
+        },
+        {
+          "id": "flowave",
+          "at": "18:00",
+          "name": "Flowave 咖啡廳晚餐與落火祭",
+          "place": "flowave",
+          "note": "原行程已預約。"
+        }
+      ]
+    },
+    {
+      "id": "departure",
+      "title": "環島・還車返程",
+      "summary": "退房後環島，加油還車，晚班機回台，隔天抵達。",
+      "image": "scene-jeju-coast.png",
+      "kit": [
+        "護照與回程機票",
+        "行李與充電器",
+        "加油與還車資料"
+      ],
+      "stops": [
+        {
+          "id": "checkout",
+          "at": "11:00",
+          "name": "VENTIMO 退房、環島走走",
+          "place": "ventimo",
+          "note": "原行程也列亂打秀為候選，未排定時間。"
+        },
+        {
+          "id": "fuel",
+          "at": "19:00",
+          "name": "還車前加油"
+        },
+        {
+          "id": "rental",
+          "at": "20:00",
+          "name": "濟州機場還車",
+          "place": "airport"
+        },
+        {
+          "id": "fly-out",
+          "name": "LJ763 濟州飛桃園",
+          "note": "抵達桃園第一航廈。",
+          "flight": {
+            "start": "2026-07-11T22:15:00+09:00",
+            "end": "2026-07-12T00:15:00+08:00",
+            "from": "濟州",
+            "to": "桃園"
+          }
+        }
+      ]
+    }
+  ]
+}
