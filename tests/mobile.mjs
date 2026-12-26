@@ -418,3 +418,30 @@ scenario('route', async () => {
     }
   }
 });
+
+scenario('time-sheet', async () => {
+  for (const trip of [mac, jeju]) {
+    await view();
+    await go(trip, 'd3');
+    const opener = '#d3 .stop:nth-child(2) .when button';
+    await tap(opener);
+    const dialog = 'dialog[open]';
+    const area = await rect(dialog);
+    assert.ok(Math.abs(area.y + area.height - 844) < 2);
+    await shot('time-sheet-' + trip);
+    const now = dialog + ' :is(.clock-now, [data-now])';
+    await target(now);
+    await tap(now);
+    assert.match(await one(dialog + ' input[type=time]').inputValue(), /^\d\d:\d\d$/);
+    await view(320, 560);
+    await p.evaluate(() => document.documentElement.dataset.theme = 'dark');
+    await target(dialog + ' label:has(input[type=checkbox])');
+    await target(dialog + ' [type=submit]');
+    assert.ok(await one(dialog).evaluate(e => e.scrollWidth <= e.clientWidth));
+    await tap(dialog + ' [type=submit]');
+    await one(dialog).waitFor({ state: 'hidden' });
+    await tap(opener);
+    await p.keyboard.press('Escape');
+    await one(dialog).waitFor({ state: 'hidden' });
+  }
+});
