@@ -1,3 +1,4 @@
+import {attachPersonalData,personalData} from './private.mjs';
 import {attachTimer,forecastTools,showForecast} from './conditions.mjs';
 import {setupAlbum} from './album.mjs';
 import {attachLedger} from './ledger.mjs';
@@ -40,7 +41,7 @@ export function generatePages(input,dir,extras={}){
   const pages=new Map([['index.html',landing(trips,symbols,file('home.css'),sky)]]);
   if(extras.decorate)extras.decorate(trips,pages);
   const style=skin.replaceAll('content:"MOP"','content:""').replaceAll('content:"約 NT$"','content:""')+'\n'+switchStyle+'\n'+file('trip.css');
-  const helpers=[storageNamespace,attachTimeline,attachLedger,setupAlbum,routeTools,attachMaps,forecastTools,showForecast,attachTimer];
+  const helpers=[storageNamespace,attachTimeline,attachLedger,setupAlbum,routeTools,attachMaps,forecastTools,showForecast,attachTimer,personalData,attachPersonalData];
   const script=['{','const engine=('+journeyEngine.toString()+')();',...helpers.map(fn=>fn.toString()),file('client.js'),'}'].join('\n');
   for(const t of incoming){
     const names=new Set([t.cover,...(t.gallery||[]).map(g=>g.image),...t.days.map(d=>d.image),...(t.foods||[]).map(f=>f.image)].filter(Boolean));

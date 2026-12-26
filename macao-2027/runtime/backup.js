@@ -28,11 +28,11 @@ const encodeB64=obj=>{
 const decodeB64=str=>{
  const bin=atob(str.trim()), bytes=new Uint8Array(bin.length);
  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
- return JSON.parse(new TextDecoder().decode(bytes));
+ return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
 };
 function backupCode(){
  const notes=id('backup-diary').checked?Object.fromEntries([...journals].map(([day,{input}])=>[day,input.value])):undefined;
- return encodeB64({v:2,vault:readVault(),cash:cashData,rates:saveRates(),checks:checklist.map(x=>x.checked),kit:[...packed],stars:[...favorites],notes});
+ return encodeB64({v:2,tripId:trip.id,vault:readVault(),cash:cashData,rates:saveRates(),checks:checklist.map(x=>x.checked),kit:[...packed],stars:[...favorites],notes});
 }
 id('vault-export').onclick=()=>copyText(backupCode(),'已複製未加密的私人備份碼，請勿公開。');
 id('vault-download').onclick=()=>{
@@ -54,7 +54,9 @@ id('vault-import-cancel').onclick=closeImport;
 importText.oninput=()=>{importFile.value=''};
 importFile.onchange=()=>{importText.value=''};
 function parseBackup(code){
+ if(code.length>4194304)throw new Error('Backup too large');
  const data=decodeB64(code);
+ if(Object.hasOwn(data,'tripId')&&data.tripId!==trip.id)throw new Error('Different trip');
  const {v,vault,cash,rates,checks}=data;
  const kit=v===2?data.kit:undefined,notes=v===2?data.notes:undefined;
  const stars=v===2?data.stars:undefined;
@@ -101,6 +103,7 @@ id('vault-import-apply').onclick=async()=>{
  const file=importFile.files[0];
  let data;
  try{
+  if(file?.size>4194304)throw new Error('Backup too large');
   const code=file?await file.text():importText.value;
   if(importBox.hidden||file!==importFile.files[0])return;
   data=parseBackup(code);

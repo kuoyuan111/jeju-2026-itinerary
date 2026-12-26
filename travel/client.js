@@ -267,6 +267,7 @@ for(const b of $$('[data-spend]'))b.onclick=()=>{
  const n=Number(b.dataset.spend);
  if(n)openCash(n-1);else go('cash',()=>offset(id('rate')));
 };
+attachPersonalData({t:source,engine,get,put,prefix,saveFile,copy,signal});
 attachTimer({t,get,put,prefix,signal});
 showForecast(t,engine,prefix+'forecast',signal);
 const ledger=attachLedger({t,days,signal,prefix,get,put,engine,fmt,el,button,saveFile,toast});

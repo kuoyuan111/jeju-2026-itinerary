@@ -149,3 +149,8 @@
 #trip-timer .wide{grid-column:1/-1}
 @media print{#trip-timer,.weather-box{display:none!important}}
 @container(max-width:21rem){.weather-list li{grid-template-columns:auto 1fr}.weather-desc{grid-row:2;grid-column:1/-1}.weather-temp{text-align:right}}
+
+#bookings{min-width:0}#bookings summary{font-weight:750;cursor:pointer;padding-block:.45rem}
+#bookings>*,#bookings details>*{margin-block:.55rem}#bookings details label{display:block}
+#backup-file,#backup-code{display:block;font:inherit;width:100%;min-width:0;max-width:100%;padding:.6rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+@media print{#bookings{display:none!important}}

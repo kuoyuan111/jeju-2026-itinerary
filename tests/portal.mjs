@@ -155,6 +155,23 @@ try{
  for(const line of calendar.split('\r\n'))assert.ok(Buffer.byteLength(line)<=75);
  assert.equal(calendar.match(/BEGIN:VEVENT/g)?.length,2);
  for(const expected of ['DTSTART:20260704T062500Z','DTEND:20260704T083000Z','DTSTART:20260711T131500Z','DTEND:20260711T161500Z'])assert.ok(calendar.includes(expected));
+ await click('#bookings summary');await fill('[data-booking="lodging"]','JEJU_PRIVATE_住宿');
+ page.once('dialog',d=>d.accept());
+ const backup=(await download('[data-backup="file"]')).toString('utf8');
+ const saved=JSON.parse(Buffer.from(backup,'base64').toString('utf8'));
+ assert.equal(saved.values.bookings.lodging,'JEJU_PRIVATE_住宿');
+ assert.doesNotMatch(JSON.stringify(saved),/PRIVATE_DIARY|MAC_TEST/);
+ await fill('[data-booking="lodging"]','REPLACEMENT');
+ await click('#bookings details summary');
+ await fill('#backup-code',Buffer.from(JSON.stringify({...saved,tripId:'macao-2027'})).toString('base64'));
+ await click('#restore-file');assert.match(await txt('#backup-message'),/未覆蓋/);
+ assert.equal(await loc('[data-booking="lodging"]').inputValue(),'REPLACEMENT');
+ await fill('#backup-code',backup);
+ page.once('dialog',d=>d.accept());
+ await Promise.all([page.waitForEvent('load'),click('#restore-file')]);await draw();
+ assert.equal(await loc('[data-booking="lodging"]').inputValue(),'JEJU_PRIVATE_住宿');
+ assert.equal(await loc('#d4 .journal textarea').inputValue(),'PRIVATE_DIARY');
+ console.log('Private backup, trip detection, preview, restore and retained diary passed.');
  console.log('Same-origin state, local ledger, checklist, journal, search, offline names, both PNGs, print privacy and flight times passed.');
  await page.route('https://api.open-meteo.com/**',route=>{
    const query=new URL(route.request().url()).searchParams;

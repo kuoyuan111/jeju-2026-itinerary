@@ -130,7 +130,7 @@ export function render(t,trips,parts){
  <label class="wide">項目<input id="expense-item" autocomplete="off" required maxlength="45" placeholder="例如午餐或停車費"></label>
  <label class="wide">金額（${t.currency}）<input id="amount" type="number" inputmode="decimal" min="0.01" max="9999999999" step="0.01" required></label>
  <button type="submit" class="guide-btn wide">儲存這筆花費</button><button type="button" id="cancel-expense" class="guide-btn wide" hidden>取消修改</button></form>
- <div class="box data-entry"><h3>${t.currency} 換算 ${t.homeCurrency}</h3><label class="wide">1 ${t.currency} 折合 ${t.homeCurrency}<input type="number" inputmode="decimal" min="0" step="any" id="rate"></label><label class="wide">要換算的金額（${t.currency}）<input id="convert-value" type="number" inputmode="decimal" min="0"></label><output id="converted" class="wide"></output><button id="use-amount" type="button" class="guide-btn wide">帶入記帳金額</button></div></div>
+ <div class="box data-entry"><h3>${t.currency} 換算 ${t.homeCurrency}</h3><label class="wide">1 ${t.currency} 折合 ${t.homeCurrency}<input type="number" inputmode="decimal" min="0" step="any" id="rate" max="9999999999"></label><label class="wide">要換算的金額（${t.currency}）<input id="convert-value" type="number" inputmode="decimal" min="0"></label><output id="converted" class="wide"></output><button id="use-amount" type="button" class="guide-btn wide">帶入記帳金額</button></div></div>
  <aside class="box"><h3>花費明細</h3>
  <div class="data-entry"><label class="wide">起始現金（${t.currency}）<input id="wallet-start" type="number" min="0" max="9999999999" step=".01" inputmode="decimal"></label>
  <p id="wallet-total" class="wide"></p>
@@ -140,6 +140,20 @@ export function render(t,trips,parts){
  <section class="panel aux" id="prep"><header class="pagehead"><h2 id="head-prep" tabindex="-1">行前備忘</h2></header><div class="split">
  <div class="maincol">${t.reminders?.length?`<div class="box day-kit"><h3>待確認 · <span data-progress></span></h3>${checkboxes(t.reminders,'prep')}</div>`:'<div class="box">暫無待辦</div>'}
  ${(t.notes||[]).map(notesBox).join('')}</div><aside>${calendarPanel(t)}${flightBlock(t)}
+ <details id="bookings" class="box js-only"><summary>訂位備忘與私人備份</summary>
+ <p>訂位與聯絡備忘只存在這台裝置。備份碼及檔案未加密，請勿轉傳、放進行程資料或貼給 AI。</p>
+ <div class="data-entry">
+ <label class="wide">住宿備忘<input data-booking="lodging" autocomplete="off" maxlength="250"></label>
+ <label class="wide">交通備忘<input data-booking="transport" autocomplete="off" maxlength="250"></label>
+ <label class="wide">活動備忘<input data-booking="activity" autocomplete="off" maxlength="250"></label></div>
+ <p>包含訂位、花費、現金、匯率、每日預算、勾選、收藏、行事曆提醒與各方案實際時間。</p>
+ <label><input id="include-diary" type="checkbox" autocomplete="off"> 同時備份私人日記</label>
+ <div class="ledger-tools"><button class="guide-btn" data-backup="file">下載備份</button><button class="guide-btn" data-backup="copy">複製備份碼</button></div>
+ <details><summary>還原這趟旅程</summary>
+ <label>選取私人備份檔<input id="backup-file" type="file" accept=".txt,text/plain"></label>
+ <label>或貼上備份碼<textarea id="backup-code" autocomplete="off" rows="3" maxlength="4194304" spellcheck="false"></textarea></label>
+ <button class="guide-btn" id="restore-file">檢查並預覽匯入</button></details>
+ <p role="status" id="backup-message"></p></details>
  <article class="box"><h3>私人回顧</h3><p>包含日記、各日合計與完成紀錄。檔案未加密，請保留自用。</p><button id="private-recap" class="guide-btn">下載私人回顧</button></article>
  <article class="box"><h3>使用方式</h3><p>日記、收藏、勾選與帳目儲存在這台裝置的瀏覽器，沒有上傳。請勿填寫個資。刪除瀏覽資料或開啟不同檔案後，紀錄可能無法保留。</p></article></aside></div></section>
  </main><div class="tail wrap"><a href="#home">${icon('map')} 回總覽</a><a href="../index.html">旅程首頁</a></div><footer><div class="wrap">${e(t.destination)} · ${range(t)} · 家庭自用</div></footer>

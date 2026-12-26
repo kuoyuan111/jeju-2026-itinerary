@@ -101,6 +101,9 @@ function projectTimes(rows,actual,lead=0){
       inKey:s.id+':start',outKey:s.id+':end',journey:!!s.flight||s.journey,firstBus:s.firstBus,
       approach:s.approach||0,availability:s.availability};
   }
+  function clockSignature(day,rows){
+    return JSON.stringify([day.date,rows.map(r=>[r.inKey,r.from,r.to])]);
+  }
   function validateActual(rows,actual) {
     if(!actual||typeof actual!=='object'||Array.isArray(actual))return false;
     const keys=rows.flatMap(r=>[r.inKey,r.outKey]);
@@ -195,5 +198,5 @@ function projectTimes(rows,actual,lead=0){
       return out;
     }).join('\r\n')+'\r\n';
   }
-  return {calendar,csv,validExpense,estimate,sumRanges,activeStop,delayOptions,schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
+  return {clockSignature,calendar,csv,validExpense,estimate,sumRanges,activeStop,delayOptions,schedule,localTime,localDateTable,minutesOf,clockText,projectTimes,instant,timing,validateActual};
 }

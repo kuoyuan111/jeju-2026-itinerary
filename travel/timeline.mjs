@@ -59,7 +59,7 @@ export function attachTimeline({t,days,allStops,engine,get,put,signal,prefix,el,
     for(const x of items)x.rule=engine.timing(d,x.s,t.zone);
     const timed=items.filter(x=>x.rule),rules=timed.map(x=>x.rule);
     const key='clock:'+d.id+':'+d.variant;
-    const signature=JSON.stringify([d.date,rules.map(r=>[r.inKey,r.from,r.to])]);
+    const signature=engine.clockSignature(d,rules);
     const read=()=>{
       const data=get(key,null);
       return data?.signature===signature&&engine.validateActual(rules,data.actual)?data.actual:{};
