@@ -375,3 +375,41 @@
     :root.big .plans button { font-size: 0.81rem; }
   }
 }
+
+/* Reading order on the route: time, destination, then travel and payment notes */
+@media screen and (max-width: 760px) {
+  .schedule .events { margin-top: 1.06rem; }
+  .schedule .stop { padding-bottom: 1.1rem; }
+  .schedule .stop::after { border-radius: 18px; border-color: var(--edge); }
+  .schedule .stop:not(:last-child)::before { border-left-width: 2px; }
+  .schedule .stop .num {
+    font-size: 0.86rem; letter-spacing: 0;
+    font-weight: 790; border: 1.5px solid var(--tone); color: var(--tone);
+    background: var(--paper); box-shadow: 0 0 0 4px var(--cream);
+  }
+  .schedule .stop:is(.rest,.show) .num { color: var(--tone); }
+  .schedule .stop:is([data-live],[data-finished]) .num {
+    color: white; background: #116557; border-color: #116557;
+  }
+  .schedule .stop.is-next .num { color: white; background: #99551c; border-color: #99551c; }
+  .schedule .stop .description { padding-top: 0.25rem; padding-bottom: 0.93rem; }
+  .schedule .stop .description h4 { margin: 0 0 0.28rem; font-size: 1.17rem; line-height: 1.48; }
+  .schedule .description .mode {
+    color: var(--soft); font-size: 0.93rem; font-weight: 620;
+    line-height: 1.6; margin-top: 0.15rem;
+  }
+  .schedule .description .leg {
+    padding: 0.56rem 0.72rem; margin: 0.54rem 0 0.64rem;
+    border-radius: 0 10px 10px 0; border-left: 3px solid var(--jade);
+    line-height: 1.55; font-size: 0.92rem; text-wrap: pretty;
+  }
+  .schedule .description p { font-size: 1rem; line-height: 1.74; text-wrap: pretty; }
+  .schedule .description .payment { margin-top: 0.5rem; line-height: 1.65; }
+  .schedule .description .payment a { text-decoration-thickness: 1px; text-underline-offset: 0.23em; }
+  .schedule .stop .loc { border-radius: 14px; min-width: 44px; min-height: 44px; }
+  .schedule .stop .when:has(.clock-edit) { min-height: 3.7rem; }
+  @media (max-width: 360px) {
+    .schedule .stop .description h4 { font-size: 1.1rem; }
+    .schedule .description .leg { padding-inline: 0.5rem; }
+  }
+}

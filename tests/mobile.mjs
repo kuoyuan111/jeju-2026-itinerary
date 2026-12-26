@@ -396,3 +396,25 @@ scenario('plans', async () => {
     await shot('plans-' + trip);
   }
 });
+
+scenario('route', async () => {
+  for (const trip of [mac, jeju]) {
+    await view();
+    await go(trip, 'd3');
+    await shot('route-' + trip, '#d3 .stop:nth-child(2)', 165);
+    for (const width of [320,390]) {
+      await view(width);
+      await tap('#larger');
+      const problems = await p.locator('#d3 .stop:visible').evaluateAll((nodes) => nodes.flatMap((node) => {
+        const r = (s) => node.querySelector(s)?.getBoundingClientRect();
+        const title = r('h4'), map = r('.loc'), point = r('.num'), when = r('.when');
+        return point.right < title.left && when.bottom <= title.top + 1 &&
+          (!map || map.bottom <= title.top || map.left >= title.right)
+          ? [] : [node.querySelector('h4').textContent];
+      }));
+      assert.deepEqual(problems, []);
+      await fit();
+      await tap('#larger');
+    }
+  }
+});
