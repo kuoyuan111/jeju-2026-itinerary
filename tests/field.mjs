@@ -694,3 +694,42 @@ field('custom-prompt', async ({ go, ctx, p, loc, click, text, fill }) => {
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
   }
 });
+
+field('prompt-text', async ({ p, go, loc, fill, click, text, download, ctx }) => {
+  await go('', '#create-trip');
+  await p.evaluate(() => localStorage.setItem('private', 'SECRET_FAMILY_SAMPLE'));
+  await ctx.setOffline(true);
+  const draft = '京都春季\n4 天，請排雨備\n<em>草稿</em> ✈';
+  await fill('#city-prompt', draft);
+  assert.equal(await download('#prompt-save'), draft);
+  await click('#reset-prompt');
+  await fill('#city-prompt', draft);
+  assert.equal(await loc('#prompt-undo').isVisible(), false);
+  await click('#reset-prompt');
+  assert.match(await loc('#city-prompt').inputValue(), /福岡/);
+  await click('#prompt-undo');
+  assert.equal(await loc('#city-prompt').inputValue(), draft);
+  await click('[data-prompt="new"]');
+  const event = p.waitForEvent('filechooser');
+  await click('#prompt-read');
+  const chooser = await event;
+  await chooser.setFiles({ name: 'draft.TXT', mimeType: 'text/plain', buffer: Buffer.from(draft) });
+  await p.locator('#prompt-result').filter({ hasText: /已讀入/ }).waitFor();
+  assert.equal(await loc('#city-prompt').inputValue(), draft);
+  assert.equal(await p.locator('.creator em').count(), 0);
+  await click('[data-prompt="change"]');
+  assert.equal(await loc('#prompt-undo').isVisible(), false);
+  await click('[data-prompt="new"]');
+  await click('#prompt-undo');
+  assert.match(await loc('#city-prompt').inputValue(), /大阪/);
+  for (const buffer of [Buffer.from([0xff, 0x02]), Buffer.alloc(1024 * 1024 + 1, 65)]) {
+    await loc('#prompt-file').setInputFiles({ name: 'bad.txt', mimeType: 'text/plain', buffer });
+    await p.locator('#prompt-result').filter({ hasText: '原稿已保留' }).waitFor();
+    assert.match(await loc('#city-prompt').inputValue(), /大阪/);
+    await fill('#city-prompt', '大阪');
+  }
+  await fill('#city-prompt', '  ');
+  await click('#prompt-save');
+  assert.match(await text('#prompt-result'), /先填寫/);
+  assert.equal(await p.evaluate(() => localStorage.getItem('private')), 'SECRET_FAMILY_SAMPLE');
+});

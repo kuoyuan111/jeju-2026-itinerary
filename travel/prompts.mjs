@@ -34,7 +34,7 @@ export function creator(e, icon, starter) {
   return `<details class="creator" id="create-trip"><summary>${icon('plus')}<span>建立新旅程<small>換城市的範例 Prompt</small></span>${icon('angle')}</summary>
     <div class="creator-body">
       <h3>換城市，沿用這套手帳</h3>
-      <p>選擇範例或填寫自訂城市，將指令和樣版交給 AI。輸入只留在這個分頁，請在離開前複製。</p>
+      <p>選擇範例或填寫自訂城市，將指令和樣版交給 AI。內容不會自動儲存或上傳，離開前可複製或另存文字檔。</p>
       <div class="creator-options" role="group" aria-label="範例 Prompt">
       ${examples.map((p) => `<button type="button" data-prompt="${p.key}" aria-pressed="${p === selected}">${e(p.title)}<small>${e(p.label)}</small></button>`).join('')}
       <button type="button" data-prompt="custom" aria-pressed="false">自訂城市<small>填寫旅程需求</small></button></div>
@@ -52,7 +52,14 @@ export function creator(e, icon, starter) {
       <label for="city-prompt">可編輯的 Prompt</label>
       <textarea id="city-prompt" rows="11" autocomplete="off" spellcheck="false">${e(selected.text)}</textarea>
       <div class="creator-actions"><button type="button" id="copy-prompt">${icon('copy')} 複製指令</button>
-      ${starter ? '<a href="./travel-starter.zip" download>下載 AI 樣版包</a>' : ''}<button type="button" id="reset-prompt">重設範例</button></div>
+      ${starter ? '<a href="./travel-starter.zip" download>下載 AI 樣版包</a>' : ''}</div>
+      <div class="prompt-files" role="group" aria-label="指令草稿">
+        <button type="button" id="prompt-save">另存 .txt</button>
+        <button type="button" id="prompt-read">讀取 .txt</button>
+        <input id="prompt-file" type="file" accept=".txt,text/plain" hidden>
+        <button type="button" id="reset-prompt">重設範例</button>
+        <button type="button" id="prompt-undo" hidden>復原取代</button>
+      </div>
       <p id="prompt-result" role="status"></p>
       <p class="creator-tip">${starter ? '樣版包內有兩趟虛構旅程、操作指南和建置工具。已有專案可直接使用指令。' : '請搭配樣版內的 AI-START.md 使用。'}請勿貼入訂位代碼、私人備份或個人證件。</p>
     </div></details>
@@ -61,27 +68,50 @@ export function creator(e, icon, starter) {
       const instructions=${JSON.stringify(instructions).replaceAll('<', '\\u003c')};
       const form=document.getElementById('prompt-form');
       examples.custom='';
-      const edits={...examples};
+      const edits={...examples},previous=new Map();
+      const undo=document.getElementById('prompt-undo');
+      const reset=document.getElementById('reset-prompt');
       const area=document.getElementById('city-prompt'),result=document.getElementById('prompt-result');
       const options=document.querySelectorAll('[data-prompt]');
       let current='change';
       const select=key=>{
         current=key;
         form.hidden=key!=='custom';
+        reset.textContent=form.hidden?'重設範例':examples.custom?'還原產生的指令':'清空指令';
+        undo.hidden=!previous.has(key);
         for(const b of options)b.setAttribute('aria-pressed',String(b.dataset.prompt===current));
         area.value=edits[current];area.scrollTop=0;result.textContent='';
       };
       for(const b of options)b.onclick=()=>select(b.dataset.prompt);
-      area.oninput=()=>{edits[current]=area.value;result.textContent=''};
+      area.oninput=()=>{
+        edits[current]=area.value;
+        previous.delete(current);
+        undo.hidden=true;
+        result.textContent='';
+      };
+      function replace(text,message) {
+        if(area.value!==text && area.value)previous.set(current,area.value);
+        edits[current]=text;
+        select(current);
+        result.textContent=message;
+      }
       (${customPrompt.toString()})(form,instructions,(value)=>{
         if(edits.custom!==examples.custom && !confirm('重新產生會取代手動編輯的自訂指令，確定繼續？'))return false;
-        edits.custom=examples.custom=value;
-        select('custom');
+        examples.custom=value;
+        replace(value,'已產生指令，可繼續修改。');
         area.focus();
-        result.textContent='已產生指令，可繼續修改。';
         return true;
       });
-      document.getElementById('reset-prompt').onclick=()=>{edits[current]=examples[current];select(current)};
+      reset.onclick=()=>replace(examples[current],'已重設目前指令。');
+      undo.onclick=()=>{
+        if(!previous.has(current))return;
+        const original=previous.get(current);
+        previous.delete(current);
+        edits[current]=original;
+        select(current);
+        result.textContent='已復原取代前的指令。';
+      };
+      (${promptFiles.toString()})(area,result,()=>current,replace);
       document.getElementById('copy-prompt').onclick=async()=>{
         if(!area.value.trim()){area.focus();result.textContent='請輸入指令或重設範例。';return}
         try{await navigator.clipboard.writeText(area.value);result.textContent='已複製。可以貼給 AI，並附上行程資料。'}
@@ -121,5 +151,50 @@ function customPrompt(form, instructions, submit) {
       instructions,
     ].join('\n');
     if (submit(prompt)) hint.textContent = range;
+  };
+}
+
+function promptFiles(area, result, selected, replace) {
+  const input = document.getElementById('prompt-file');
+  const max = 1024 * 1024;
+  document.getElementById('prompt-save').onclick = () => {
+    if (!area.value.trim()) {
+      result.textContent = '請先填寫指令。';
+      area.focus();
+      return;
+    }
+    const blob = new Blob([area.value], { type: 'text/plain;charset=utf-8' });
+    if (blob.size > max) {
+      result.textContent = '指令超過 1 MB，請精簡後再儲存。';
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'travel-prompt-' + selected() + '.txt';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    result.textContent = '已準備文字檔。只含編輯框內的指令，分享前請檢查內容。';
+  };
+  document.getElementById('prompt-read').onclick = () => input.click();
+  input.onchange = async () => {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    const key = selected(), before = area.value;
+    let content;
+    if (file.size <= max && /[.]txt$/i.test(file.name)) {
+      try {
+        content = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+      } catch {}
+    }
+    if (key !== selected() || before !== area.value) {
+      result.textContent = '指令已變動，未取代。請重新選檔。';
+    } else if (!content?.trim() || content.includes('\0')) {
+      result.textContent = '請使用 1 MB 以內、有內容的 UTF-8 純文字檔（.txt）。原稿已保留。';
+    } else {
+      replace(content.replace(/\r\n?/g, '\n'), '已讀入文字，請確認內容後再交給 AI。');
+    }
   };
 }

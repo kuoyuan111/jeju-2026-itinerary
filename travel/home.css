@@ -839,3 +839,18 @@ footer.wrap {
   #prompt-form:not([hidden]) { background: #20434c; }
   #prompt-form input, #prompt-form select { color-scheme: dark; background: #0d2e34; }
 }
+
+.prompt-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  margin: -0.6rem 0 0.65rem;
+}
+.prompt-files button {
+  border-color: transparent;
+  padding: 0.38rem 0.6rem;
+  font-size: 0.92rem;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.prompt-files button[hidden] { display: none; }
