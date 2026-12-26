@@ -595,6 +595,11 @@ try {
         assert.match(await page.innerText('.quick-live'),/熊貓館/);
         await page.click('#quick-live');await page.waitForSelector('.is-now:focus');
       },
+      async function run04() {
+        await open();await quick();await page.click('.quick-live button:last-child');
+        assert.match(await page.innerText('#taxi-main'),/熊貓館/);
+        await page.click('#taxi-close');assert.ok(await page.isVisible('#quick'));
+      },
     ];
     for (const run of cases) {
       await run();

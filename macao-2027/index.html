@@ -812,6 +812,7 @@ a.loc:hover{transform:scale(1.15)}
 #quick #quick-days button{padding:.4rem 0;font-size:.9rem;background:var(--sky)}
 #quick #quick-days [aria-pressed=true]{background:#156e65;color:white}
 #quick-list .quick-live{border-left:5px solid #d99032;background:var(--sky)}
+#quick-list button+button{background:var(--sky);font-size:.9rem;flex:none}
 .stop-search{padding:.52rem .82rem;border-radius:var(--r);border:1px solid var(--line);min-width:0}
 .search-line,#stop-results li{display:flex;align-items:center;gap:.6rem}
 .search-line label{font-size:.94rem;font-weight:750}
@@ -3552,11 +3553,15 @@ function drawQuick(){
   b.setAttribute('aria-pressed',String(day===quickDay));id('quick-days').append(b);
  }
  id('quick-date').textContent=tripDayNames[quickDay]+' · '+planNames[plan];
- quickList.replaceChildren();quickActions.replaceChildren();
+ quickList.replaceChildren();quickActions.replaceChildren(control('回飯店',()=>showTaxiCard('hotel')));
  for(const row of rows){
   const li=doc.createElement('li');
   const jump=control(row.time+'　'+row.name,()=>{quick.close();goToStop(row.stop)});
   li.append(jump);quickList.append(li);
+  if(taxiCards[row.key]){
+   const taxi=control('司機卡',()=>showTaxiCard(row.key));
+   taxi.setAttribute('aria-label','司機卡 · '+row.name);li.append(taxi);
+  }
   if(row.stop.dataset.live){
    li.classList.add('quick-live');
    jump.textContent=row.stop.dataset.live+' · '+jump.textContent;
