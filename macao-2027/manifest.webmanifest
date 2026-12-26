@@ -1,0 +1,20 @@
+{
+  "name": "2027 澳門五天四夜｜家庭版",
+  "short_name": "澳門五天行程",
+  "description": "1 月 29 日至 2 月 2 日澳門五天四夜家庭旅遊行程、離線地圖、手繪圖冊與即時校時。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8f8f5",
+  "theme_color": "#113e47",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

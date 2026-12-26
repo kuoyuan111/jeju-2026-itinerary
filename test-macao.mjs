@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
@@ -16,6 +17,12 @@ try {
   await context.route('**/*', route => {
     const request = new URL(route.request().url());
     if (request.origin + request.pathname === url) {
+      if (request.searchParams.get('travel') === '1') {
+        const raw = fs.readFileSync(fileURLToPath(new URL('./macao-2027/index.html', import.meta.url)), 'utf8')
+          .replace('data-family="1"', 'data-family="0"')
+          .replace('id="print" type="button">', 'id="share" type="button">分享</button><button id="shareFoot" type="button" hidden></button><button id="print" type="button">');
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: raw });
+      }
       return route.fulfill({ path: fileURLToPath(new URL('./macao-2027/index.html', import.meta.url)) });
     }
     if (request.host === 'unpkg.com' && offline !== 'cdn') {
@@ -554,6 +561,193 @@ try {
   }
   await checkPostcards();
   console.log('Ten offline postcards, plan selection, zoom, and clock isolation passed');
+  async function checkV219() {
+    // Copy fixes verified
+    await page.goto(url + '#rides');
+    await page.reload();
+    const ridesText = await page.locator('#rides').textContent();
+    assert.doesNotMatch(ridesText, /熊貓館門票/);
+    assert.match(ridesText, /大熊貓館免費/);
+    await nav('prep');
+    assert.match(await page.locator('#prep').textContent(), /若選雙館版，預訂週日 13:30 旅遊塔旋轉午餐/);
+
+    // Manual dark/light theme toggle & persistence
+    await page.locator('#themeBtn').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+    await page.reload();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+    await page.locator('#themeBtn').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+
+    // Hotel inquiry bilingual copy & private booking vault + backup round-trip
+    await context.grantPermissions(['clipboard-write', 'clipboard-read'], { origin: 'https://itinerary.test' });
+    await page.locator('[data-copy="hotel-zh"]').click();
+    await page.locator('#msg').getByText(/已複製中文詢問範本/).waitFor();
+    await page.locator('[data-copy="hotel-en"]').click();
+    await page.locator('#msg').getByText(/已複製英文詢問範本/).waitFor();
+    await page.locator('[data-vault="flight"]').fill('JX205-TEST99');
+    await page.locator('[data-vault="hotel"]').fill('VEN-8822');
+    await page.reload();
+    assert.equal(await page.locator('[data-vault="flight"]').inputValue(), 'JX205-TEST99');
+    assert.equal(await page.locator('[data-vault="hotel"]').inputValue(), 'VEN-8822');
+    const exportedCode = await page.evaluate(() => {
+      const data = {
+        v: 1,
+        vault: { flight: 'JX205-IMPORTED', hotel: 'VEN-9999' },
+        cash: { start: 1200, items: [{ id: '1', day: 'D2', item: '安德魯蛋塔', amt: 66, pay: 'cash' }] },
+        rates: { mopTwd: 4.15, hkdMop: 1.03 },
+        checks: [true]
+      };
+      const bytes = new TextEncoder().encode(JSON.stringify(data));
+      let bin = '';
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin);
+    });
+    await page.locator('#vault-import-toggle').click();
+    await page.locator('#vault-import-text').fill(exportedCode);
+    await page.locator('#vault-import-apply').click();
+    assert.equal(await page.locator('[data-vault="flight"]').inputValue(), 'JX205-IMPORTED');
+    assert.ok(await page.locator('.checks input').first().isChecked());
+    await page.locator('.checks input').first().uncheck();
+
+    // Cash tracker in #rides
+    await nav('rides');
+    assert.equal(await page.locator('#cash-start').inputValue(), '1200');
+    assert.match(await page.locator('#cash-summary').textContent(), /MOP 1,134/);
+    await page.locator('#cash-form input[name="item"]').fill('瑪嘉烈蛋塔');
+    await page.locator('#cash-form input[name="amt"]').fill('900');
+    await page.locator('#cash-form button[type="submit"]').click();
+    assert.ok(await page.locator('#cash-summary .cash-stat.low').isVisible());
+    assert.match(await page.locator('#cash-summary').textContent(), /MOP 234/);
+    await page.reload();
+    assert.equal(await page.locator('#cash-list li').count(), 2);
+    await page.locator('#cash-list li .cash-del').first().click();
+    assert.equal(await page.locator('#cash-list li').count(), 1);
+
+    // Offline currency converter
+    await page.locator('#calcBtn').click();
+    await page.locator('#calc').waitFor();
+    await page.locator('#calc [data-mop="500"]').click();
+    assert.equal(await page.locator('#calc-mop').inputValue(), '500');
+    assert.match(await page.locator('#calc-tip').textContent(), /多花約 MOP/);
+    await page.locator('#calc-close').click();
+
+    // Taxi driver full-screen card from stop & from Leaflet popup
+    await nav('d2');
+    await page.locator('#d2 .taxi-btn[data-taxi="wynn"]').click();
+    await page.locator('#taxiCard').waitFor();
+    assert.match(await page.locator('#taxi-main').textContent(), /永利皇宮/);
+    assert.match(await page.locator('#taxi-warn').textContent(), /唔係澳門半島/);
+    await page.locator('#taxi-hotel').click();
+    assert.match(await page.locator('#taxi-main').textContent(), /威尼斯人・西翼大堂/);
+    await page.locator('#taxi-close-btn').click();
+    await page.locator('#d2 .route-list button').nth(1).click();
+    await page.locator('#d2 .leaflet-popup-content .popup-taxi').click();
+    await page.locator('#taxiCard').waitFor();
+    assert.match(await page.locator('#taxi-main').textContent(), /大熊貓館/);
+    await page.locator('#taxi-close').click();
+
+    // Dwell guard連動校時 (Day 3 night show exceeds 10.5h; Day 4 single ok then late departure exceeds)
+    await nav('d3');
+    const d3Dwell = page.locator('#d3 .schedule:visible .dwell-guard');
+    await d3Dwell.locator(':scope > summary').click();
+    await d3Dwell.locator('.dwell-start').fill('10:00');
+    await d3Dwell.locator('.dwell-save').click();
+    assert.ok(await d3Dwell.evaluate(el => el.classList.contains('is-over')));
+    assert.match(await d3Dwell.locator('.dwell-report').textContent(), /21:45 回房.*超過上限/);
+    await d3Dwell.locator('.dwell-clear').click();
+    assert.match(await d3Dwell.locator('.dwell-pill').textContent(), /未設定/);
+    await nav('d4');
+    const d4Dwell = page.locator('#d4 .schedule:visible .dwell-guard');
+    await d4Dwell.locator(':scope > summary').click();
+    await d4Dwell.locator('.dwell-start').fill('10:00');
+    await d4Dwell.locator('.dwell-save').click();
+    assert.match(await d4Dwell.locator('.dwell-report').textContent(), /18:20 回房.*尚餘/);
+    await depart('13:00');
+    assert.ok(await d4Dwell.evaluate(el => el.classList.contains('is-over')));
+    assert.match(await d4Dwell.locator('.dwell-report').textContent(), /超過上限/);
+    await restore();
+    assert.match(await d4Dwell.locator('.dwell-report').textContent(), /18:20 回房.*尚餘/);
+    await d4Dwell.locator('.dwell-clear').click();
+
+    // Dynamic ICS export (regular vs dual)
+    await nav('home');
+    const [dlRegular] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#home .ics-export').click()
+    ]);
+    assert.equal(dlRegular.suggestedFilename(), 'macao-2027-regular.ics');
+    await nav('d3');
+    await choose('dual');
+    await nav('home');
+    const [dlDual] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#home .ics-export').click()
+    ]);
+    assert.equal(dlDual.suggestedFilename(), 'macao-2027-dual.ics');
+
+    // Today Mode live stop highlight (?now=2027-01-30T11:15) & pure h4 textContent
+    await page.goto(url + '?now=2027-01-30T11:15#home');
+    await page.locator('#today-banner').waitFor();
+    assert.match(await page.locator('#today-banner').textContent(), /今天是 Day 2（1\/30 週六）.*澳門大熊貓館/);
+    await page.locator('#today-banner a').click();
+    await page.locator('#d2 .stop.is-now').waitFor();
+    assert.equal(await page.locator('#d2 .stop.is-now').getAttribute('data-live'), '進行中');
+    assert.equal(await page.locator('#d2 .stop.is-now h4').textContent(), '澳門大熊貓館');
+
+    // RFC 5545 ICS line-length compliance (<= 75 UTF-8 bytes per physical line)
+    const icsPath = await dlDual.path();
+    const icsBytes = fs.readFileSync(icsPath, 'utf8');
+    const unfolded = icsBytes.replace(/\r\n /g, '');
+    assert.ok(unfolded.includes('旋轉餐廳'));
+    assert.ok(unfolded.includes('正門大堂'));
+    for (const rawLine of icsBytes.split('\r\n')) {
+      assert.ok(Buffer.byteLength(rawLine, 'utf8') <= 75, 'ICS line exceeds 75 octets: ' + rawLine);
+    }
+
+    // Exported HTML privacy & hidden state check via real makeFile() download
+    await page.goto(url + '?travel=1&now=2027-01-30T11:15#d2');
+    await page.locator('#share').click();
+    const [dlHtml] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#sharebody a[download="macau-2027.html"]').click()
+    ]);
+    const exportedText = fs.readFileSync(await dlHtml.path(), 'utf8');
+    assert.ok(!exportedText.includes('JX205-IMPORTED'), 'Vault secret leaked into exported HTML');
+    assert.ok(!exportedText.includes('MOP 234'), 'Cash balance leaked into exported HTML');
+    assert.ok(!exportedText.includes('data-live='), 'Live stop state leaked into exported HTML');
+    assert.match(exportedText, /id="weather-card"[^>]*hidden/);
+    assert.match(exportedText, /id="today-banner"[^>]*hidden/);
+    assert.match(exportedText, /id="vault-import-box"[^>]*hidden/);
+    await page.locator('#closeSharing').click();
+
+    // 5-day Macau Weather card (mocked Open-Meteo + offline silent hide verified above)
+    await page.route('https://api.open-meteo.com/**', route => route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        daily: {
+          time: ['2027-01-29', '2027-01-30', '2027-01-31', '2027-02-01', '2027-02-02'],
+          weathercode: [0, 2, 61, 3, 1],
+          temperature_2m_max: [19, 18, 17, 18, 20],
+          temperature_2m_min: [13, 14, 13, 14, 15],
+          precipitation_sum: [0, 0, 8.2, 0.5, 0],
+          precipitation_probability_max: [10, 20, 75, 25, 10]
+        }
+      })
+    }));
+    await page.goto(url + '#home');
+    await page.locator('#weather-card').waitFor();
+    assert.equal(await page.locator('#weather-list li').count(), 5);
+    assert.match(await page.locator('#weather-tip').textContent(), /防風外套.*摺疊傘/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+    await page.unroute('https://api.open-meteo.com/**');
+
+    // PWA manifest attribute present
+    assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'), './manifest.webmanifest');
+  }
+  offline = '';
+  await checkV219();
+  console.log('v2.19 PWA, theme, taxi cards, dwell guard, today mode, FX/cash, vault, ICS and weather passed');
   assert.deepEqual(errors, []);
   console.log('Direct link, resize, popup and offline fallback passed');
 } finally {
