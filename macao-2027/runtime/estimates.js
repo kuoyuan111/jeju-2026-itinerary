@@ -53,13 +53,7 @@ stopQuery.onkeydown=e=>{
 };
 id('stop-clear').onclick=()=>{stopQuery.value='';findStops();stopQuery.focus()};
 function dayDetails(day){
- const stops=activeStops(day);
- const route=stops.map(el=>el.querySelector('[data-place]')).filter(Boolean);
  const active=engine.schedule(trip,plan).days.find(d=>d.id===day);
- if(active.startPlace){
-  const start=route.find(a=>a.dataset.place===active.startPlace);
-  if(start)route.unshift(start);
- }
  const {taxi,items:costs,total}=engine.estimate(trip,active);
  if(!active.stops.some(s=>s.taxi))costs.unshift(['免費接駁',taxi]);
  const notes=[];
@@ -68,7 +62,7 @@ function dayDetails(day){
  if(day==='d3')notes.push('兩項門票合併暫估，確認場次及票種後再核對。');
  if(day==='d1'||day==='d4')notes.push('接駁按免費計，改搭的士費用另計。');
  notes.push('餐費為預留額。「預抓」依餐點和同類店家估算，加點或服務費另計。各店擇一參考，不重複加總。');
- return {day,route,taxi,costs,total,notes};
+ return {day,active,taxi,costs,total,notes};
 }
 function estimate(el,title,total,rows,notes){
  const heading=doc.createElement('h3');

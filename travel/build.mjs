@@ -27,6 +27,8 @@ const image = (name) => readPicture(path.join(root, 'macao-2027/art'), name);
 const parts = [
   'places',
   'estimates',
+  'legs',
+  'route-labels',
   'routes',
   'browse',
   'today',

@@ -127,9 +127,9 @@ try {
     assert.equal(await page.locator('#d4 .atlas').last().locator('.pin[title*="高園街"]').getAttribute('href'), stand);
     assert.equal(new URL(stand).searchParams.get('query'), '22.198054,113.542116');
     await page.locator('#d4 .route-list button').nth(4).click();
-    const popup = page.locator('#d4 .leaflet-popup-content');
-    await popup.locator('strong').getByText(/高園街的士站/).waitFor();
-    assert.equal(new URL(await popup.locator('a').last().getAttribute('href')).searchParams.get('destination'), '22.198054,113.542116');
+    const routeCard = page.locator('#d4 .route-card');
+    await routeCard.locator('strong').getByText(/高園街的士站/).waitFor();
+    assert.equal(new URL(await routeCard.locator('.leg-nav').getAttribute('href')).searchParams.get('destination'), '22.198054,113.542116');
     await page.locator('#d4 .fit-route').click();
   }
   async function depart(value) {
@@ -538,13 +538,13 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await checkDay(...dual);
   await page.locator('#map-d4 .route-pin').first().click();
-  await page.locator('.leaflet-popup a').first().waitFor();
+  await page.locator('#d4 .route-views [data-scope=leg][aria-pressed=true]').waitFor();
   const route = page.locator('#d4 .route-map');
   await route.locator('.route-list button').nth(2).click();
-  await route.locator('.leaflet-popup strong').getByText(/黃枝記/).waitFor();
-  assert.match(await route.locator('.leaflet-popup-content a').last().getAttribute('href'), /maps\/dir\/.*destination=/);
+  await route.locator('.route-card strong').getByText(/黃枝記/).waitFor();
+  assert.match(await route.locator('.leg-nav').getAttribute('href'), /maps\/dir\/.*destination=/);
   await route.locator('.fit-route').click();
-  assert.equal(await route.locator('.route-list [aria-pressed="true"]').count(), 0);
+  assert.equal(await route.locator('.route-list [aria-pressed="true"]').textContent(), '3 黃枝記');
   await route.locator('.expand-route').click();
   assert.ok(await route.locator('.day-map.expanded').isVisible());
   await route.locator('.expand-route').click();
@@ -1125,7 +1125,7 @@ try {
     await page.locator('#calc-close').click();
     assert.match(await page.locator('#cash-total').innerText(), /NT\$ 265/);
 
-    // Taxi driver full-screen card from stop & from Leaflet popup
+    // Taxi driver full-screen card from stop & from the route card
     await nav('d2');
     await page.locator('#d2 .taxi-btn[data-taxi="wynn"]').click();
     await page.locator('#taxiCard').waitFor();
@@ -1135,7 +1135,7 @@ try {
     assert.match(await page.locator('#taxi-main').textContent(), /威尼斯人・西翼大堂/);
     await page.locator('#taxi-close-btn').click();
     await page.locator('#d2 .route-list button').nth(1).click();
-    await page.locator('#d2 .leaflet-popup-content .popup-taxi').click();
+    await page.locator('#d2 .route-card .leg-taxi').click();
     await page.locator('#taxiCard').waitFor();
     assert.match(await page.locator('#taxi-main').textContent(), /大熊貓館/);
     await page.locator('#taxi-close').click();
@@ -1300,7 +1300,7 @@ try {
   await checkOfflineInstall(browser);
   console.log('Macao tools, stop search, today mode, daily expenses and private backup recovery passed');
   assert.deepEqual(errors, []);
-  console.log('Direct link, resize, popup and offline fallback passed');
+  console.log('Direct link, resize, route card and offline fallback passed');
 } finally {
   await browser.close();
 }

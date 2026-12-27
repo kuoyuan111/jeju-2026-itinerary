@@ -44,6 +44,7 @@ function updateLiveTrip(){
   const res=fn(todayId,nowMin);
   if(res)summaryText=res;
  }
+ activeMap?.refresh();
  for(const [day,strip] of dayLives){
   if(day!==todayId){strip.hidden=true;strip.replaceChildren();}
  }

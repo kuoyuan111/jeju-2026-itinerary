@@ -919,5 +919,126 @@ scenario('macao-fast-entry', async () => {
   await p.emulateMedia({ media: 'screen' });
 });
 
+// Use the installed Leaflet with local tiles. Keep other requests off the network.
+async function streetMap(day) {
+  await p.route('https://**/*', r => {
+    const url = new URL(r.request().url());
+    if (url.host === 'unpkg.com') return r.fulfill({ path: 'node_modules/leaflet/dist/' + path.basename(url.pathname) });
+    if (url.host === 'tile.openstreetmap.org') return r.fulfill({ path: 'dist/site/icon-192.png' });
+    return r.abort();
+  });
+  await p.context().setOffline(false);
+  await go(mac, day);
+  await one('.day-map .leaflet-tile-loaded').waitFor();
+}
+async function checkLabels(count) {
+  await draw();
+  const labels = await one('.day-map:visible').evaluate(map => {
+    const frame = map.getBoundingClientRect();
+    const controls = [...map.querySelectorAll('.leaflet-control,.route-note')].map(el => el.getBoundingClientRect());
+    return [...map.querySelectorAll('.route-pin')].map(el => {
+      const r = el.getBoundingClientRect();
+      const ok = r.width >= 44 && r.height >= 44 && r.left >= frame.left && r.right <= frame.right &&
+        r.top >= frame.top && r.bottom <= frame.bottom && controls.every(q =>
+          r.right <= q.left || r.left >= q.right || r.top >= q.bottom || r.bottom <= q.top);
+      controls.push(r);
+      return [el.innerText, ok];
+    });
+  });
+  assert.equal(labels.length, count);
+  assert.ok(labels.every(([, ok]) => ok), JSON.stringify(labels));
+  await fit();
+}
+scenario('macao-street-map', async () => {
+  await view(320, 660);
+  await streetMap('d4');
+  await checkLabels(8);
+  await target('#d4 .leaflet-control-zoom-in');
+  await target('#d4 .leaflet-control-zoom-out');
+  await target('#d4 .expand-route');
+  // On zooming back, previously hidden markers must be measured at full width.
+  await tap('#d4 .leaflet-control-zoom-in');
+  await p.waitForSelector('#d4 .route-pin[hidden]', { state: 'attached' });
+  await tap('#d4 .leaflet-control-zoom-out');
+  await p.waitForFunction(() => !document.querySelector('#d4 .route-pin[hidden]'));
+  await checkLabels(8);
+  await tap('#d4 [data-scope=city]');
+  await checkLabels(7);
+  assert.equal(await p.locator('#d4 .route-pin.compact').count(), 0);
+  await tap('#d4 .leg-pager button:last-child');
+  await tap('#d4 .leg-pager button:last-child');
+  assert.match(await one('#d4 .leg-info').innerText(), /大三巴 → 高園街的士站/);
+  assert.equal(await one('#d4 .leg-meta time').innerText(), '13:45 出發');
+  const url = new URL(await one('#d4 .leg-nav').getAttribute('href'));
+  assert.equal(url.searchParams.get('destination'), '22.198054,113.542116');
+  assert.equal(url.searchParams.get('travelmode'), 'walking');
+  await tap('#d4 [data-scope=leg]');
+  await checkLabels(2);
+  await one('#d4 .leg-arrow').waitFor();
+  await tap('#d4 .leg-pager button:last-child');
+  assert.match(await one('#d4 .leg-meta').innerText(), /搭的士.*29–39/);
+  await tap('#d4 .leg-taxi');
+  assert.match(await one('#taxi-main').innerText(), /賽車/);
+  await tap('#taxi-close');
+  await p.context().setOffline(true);
+  await one('#d4 .day-map').waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('#d4 .route-card a').count(), 0);
+  await tap('#d4 .leg-pager button:first-child');
+  await tap('#d4 .leg-taxi');
+  assert.match(await one('#taxi-main').innerText(), /高園街/);
+  await tap('#taxi-close');
+  await p.context().setOffline(false);
+  await tap('#d4 .map-retry');
+  await one('#d4 .route-pin').waitFor();
+  await checkLabels(2);
+  assert.match(await one('#d4 .leg-info').innerText(), /高園街/);
+  await view(844, 390);
+  await go(mac, 'd4~dual');
+  await one('#d4 .route-pin').waitFor();
+  await tap('#d4 [data-scope=city]');
+  await checkLabels(7);
+  await tap('#d4 .route-list button:nth-child(5)');
+  assert.match(await one('#d4 .leg-info').innerText(), /大三巴 → 科學館/);
+  assert.match(await one('#d4 .leg-info').innerText(), /步行到高園街/);
+  await p.emulateMedia({ media: 'print' });
+  assert.ok(await one('#d4 .route-map').isHidden());
+  await p.emulateMedia({ media: 'screen' });
+});
+
+scenario('macao-return-route', async () => {
+  await view();
+  await p.emulateMedia({ colorScheme: 'dark' });
+  await streetMap('d3');
+  await checkLabels(3);
+  assert.match(await one('#d3 .route-pin').innerText(), /1·3·5/);
+  await tap('#d3 [data-scope=pm]');
+  await checkLabels(2);
+  assert.match(await one('#d3 .leg-info').innerText(), /18:40 出發/);
+  const arrow = '#d3 .leg-arrow span';
+  const out = await css(arrow, 'transform');
+  await tap('#d3 .leg-pager button:last-child');
+  assert.notEqual(await css(arrow, 'transform'), out);
+  assert.match(await one('#d3 .leg-info').innerText(), /水舞間 → 威尼斯人/);
+  assert.equal(await one('#d3 .route-list [aria-pressed=true]').textContent(), '5 威尼斯人');
+  await tap('#d3 .schedule:visible .dwell-guard > summary');
+  await one('#d3 .schedule:visible .dwell-start').fill('10:00');
+  await tap('#d3 .schedule:visible .dwell-save');
+  assert.match(await one('#d3 .leg-deadline').innerText(), /留置期限 20:30/);
+  await go(mac, 'd3~early');
+  await tap('#d3 [data-scope=pm]');
+  assert.equal(await one('#d3 [data-scope=pm]').innerText(), '下午');
+  assert.match(await one('#d3 .leg-meta').innerText(), /15:00 出發/);
+  await go(mac, 'd3~dual');
+  await tap('#d3 [data-scope=am]');
+  await checkLabels(3);
+  assert.match(await one('#d3 .day-map').innerText(), /旅遊塔/);
+  await go(mac, 'd2');
+  await one('#d2 .route-pin').waitFor();
+  await checkLabels(6);
+  assert.match(await one('#d2 .leg-meta').innerText(), /49–59/);
+  await tap('#d2 [data-scope=pm]');
+  assert.match(await one('#d2 .leg-info').innerText(), /威尼斯人 → 新濠影滙摩天輪/);
+});
+
 // Register a failure even when a typo filters out every scenario, so after() closes Chromium.
 if (chosen.size) test('requested scenarios exist', () => assert.fail('Unknown scenario ' + [...chosen]));

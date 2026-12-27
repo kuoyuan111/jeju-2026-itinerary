@@ -1,82 +1,202 @@
-const {loadLeaflet,positionPins}=routeTools(document);
+const {loadLeaflet}=routeTools(document);
 let activeMap=null;
 window.addEventListener('offline',()=>activeMap?.offline());
 window.addEventListener('online',()=>activeMap?.online());
-function showDayRoute(item){
- if(activeMap){
-  const {el,map,observer,timeout,retry}=activeMap;
-  retry.remove();
-  activeMap=null;
-  clearTimeout(timeout);
-  observer?.disconnect();
-  map?.remove();
-  const placeholder=doc.createElement('div');
-  placeholder.id=el.id;
-  placeholder.className='day-map';
-  placeholder.hidden=true;
-  el.replaceWith(placeholder);
- }
+
+function showDayRoute(item,resume){
+ activeMap?.dispose();
+ activeMap=null;
  if(!item)return;
- const el=id('map-'+item.day),box=el.parentElement;
+ const {day,active}=item;
+ const el=id('map-'+day),box=el.parentElement;
  const list=box.querySelector('.route-list'),hint=box.querySelector('.caption');
- const fitButton=box.querySelector('.fit-route'),expand=box.querySelector('.expand-route');
- const retry=control('重新載入街道圖',()=>showDayRoute(item));
+ const tabs=box.querySelector('.route-views'),card=box.querySelector('.route-card');
+ const {visits,legs,views,liveLeg}=routeDay(active);
+ for(const visit of visits)visit.numbers=visits.filter(v=>v.key===visit.key).map(v=>v.number);
+ let index=resume?.index??Math.max(0,liveLeg()),scope=resume?.scope||'all';
+ let manual=!!resume,origin=resume?.origin??false,connected=false;
+ let map,layer,observer,timeout,layout;
+ const retry=control('重新載入街道圖',()=>showDayRoute(item,{index,scope,origin}));
  retry.className='outside map-retry';retry.hidden=true;
  hint.after(retry);
- const state=activeMap={el,retry,offline:()=>fallback(true),online:()=>{
-  if(!state.failed)return;
-  retry.disabled=false;
-  hint.textContent='已恢復連線，可重新載入街道圖。下方離線地圖仍可使用。';
- }};
- const points=[],pins=new Map();
- const entries=item.route.map((link,i)=>{
-  const [name,lat,lng]=places[link.dataset.place],key=lat+','+lng;
-  points.push([lat,lng]);
-  if(!pins.has(key))pins.set(key,{coords:[lat,lng],visits:[]});
-  const pin=pins.get(key);
-  const visit={link,name,number:i+1,pin};
-  pin.visits.push(visit);
-  return visit;
+ const state=activeMap={
+  dispose(){
+   connected=false;layout=null;
+   clearTimeout(timeout);
+   observer?.disconnect();
+   map?.remove();
+   retry.remove();
+   const placeholder=doc.createElement('div');
+   placeholder.id=el.id;placeholder.className='day-map';placeholder.hidden=true;
+   el.replaceWith(placeholder);
+   tabs.replaceChildren();tabs.hidden=true;
+   card.replaceChildren();list.replaceChildren();
+  },
+  offline:()=>fallback(true),
+  online(){
+   if(!state.failed)return;
+   retry.disabled=false;
+   destinations();
+   hint.textContent='已恢復連線，可重新載入街道圖。下方離線地圖仍可使用。';
+  },
+  refresh(){
+   const live=manual?-1:liveLeg();
+   if(live>=0&&live!==index){index=live;render()}
+   else updateClock();
+  }
+ };
+
+ const time=doc.createElement('time'),mode=doc.createElement('span'),meta=doc.createElement('div');
+ const name=doc.createElement('strong'),tip=doc.createElement('p'),deadline=doc.createElement('p');
+ const info=doc.createElement('div'),actions=doc.createElement('div'),pager=doc.createElement('div');
+ const count=doc.createElement('b'),more=doc.createElement('div');
+ more.className='leg-more';
+ const prev=control('‹ 上一段',()=>move(-1)),next=control('下一段 ›',()=>move(origin?0:1));
+ const expand=control('放大地圖',()=>{
+  const tall=el.classList.toggle('expanded');
+  expand.textContent=tall?'縮回地圖':'放大地圖';
+  expand.setAttribute('aria-pressed',String(tall));
+  fit();
+  box.scrollIntoView({block:'start',behavior:'instant'});
  });
- function destinations(interactive,offline=false){
+ expand.className='expand-route';expand.hidden=true;
+ expand.setAttribute('aria-pressed','false');
+ meta.className='leg-meta';meta.append(time,mode);
+ info.className='leg-info';info.setAttribute('aria-live','polite');
+ deadline.className='leg-deadline';
+ info.append(meta,name,tip,deadline);
+ actions.className='leg-actions';pager.className='leg-pager';
+ pager.append(prev,count,next);
+ card.replaceChildren(info,actions,pager,more);
+ tabs.replaceChildren();
+ for(const view of views){
+  const button=control(view.title,()=>{
+   manual=true;origin=false;scope=view.key;
+   if(view.start!=null&&(index<view.start||index>=view.end))index=view.start;
+   render();
+  });
+  button.dataset.scope=view.key;
+  if(view.key==='all')button.className='fit-route';
+  tabs.append(button);
+ }
+ tabs.append(expand);
+
+ function move(delta){
+  manual=true;origin=false;
+  index=Math.max(0,Math.min(legs.length-1,index+delta));
+  const view=views.find(v=>v.key===scope);
+  if(view.start!=null&&(index<view.start||index>=view.end)){
+   scope=views.find(v=>v.key!=='all'&&v.start<=index&&index<v.end)?.key||'all';
+  }
+  render();
+ }
+ function select(visit){
+  manual=true;origin=visit.number===1;
+  index=Math.max(0,visit.number-2);
+  if(legs.length>1)scope='leg';
+  render();
+  box.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ function openVisit(key){
+  const leg=legs[index];
+  if(key===leg.from.key)return select(leg.from);
+  if(key===leg.to.key)return select(leg.to);
+  const matches=visibleLegs().flatMap(l=>[l.from,l.to]).filter(v=>v.key===key);
+  select(matches.find(v=>v.number>leg.to.number)||matches[0]);
+ }
+ function destinations(offline=false){
   list.replaceChildren();
-  for(const entry of entries){
-   const {name,link,number,pin}=entry;
-   const chip=doc.createElement(interactive||offline?'button':'a');
+  for(const visit of visits){
+   const {name,link,number,key}=visit;
+   const chip=connected||offline?control('',()=>offline?showTaxiCard(key):select(visit)):external(link.href,'');
    const badge=doc.createElement('b');
    badge.textContent=number;
    chip.append(badge,' '+name);
-   if(offline){
-    chip.type='button';
-    chip.setAttribute('aria-label','離線司機卡 · '+number+' '+name);
-    chip.onclick=()=>showTaxiCard(link.dataset.place);
-   }else if(interactive){
-    chip.type='button';
-    chip.setAttribute('aria-pressed','false');
-    chip.setAttribute('aria-label','在圖上查看第 '+number+' 站 '+name);
-    chip.onclick=()=>{
-     const map=state.map;
-     el.scrollIntoView({block:'start'});
-     map.setView(pin.coords,Math.max(16,map.getZoom()),{animate:false});
-     pin.marker.openPopup();
-    };
-   }else{
-    chip.href=link.href;chip.target='_blank';chip.rel='noopener noreferrer';
-   }
-   entry.chip=chip;
+   if(offline)chip.setAttribute('aria-label','離線司機卡 · '+number+' '+name);
+   if(connected)chip.setAttribute('aria-label','在圖上查看第 '+number+' 站 '+name);
+   visit.chip=chip;
    list.append(chip);
   }
-  fitButton.hidden=expand.hidden=!interactive;
-  expand.textContent='放大地圖';
-  expand.setAttribute('aria-pressed','false');
+  tabs.hidden=expand.hidden=!connected;
+  render();
+ }
+ function external(url,label){
+  const a=doc.createElement('a');
+  a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';
+  return a;
+ }
+ function updateClock(){
+  const leg=legs[index],dwell=getDayDwell(day);
+  const value=origin?leg.from.row.times[0].textContent+' 起點':leg.clock.textContent+' 出發';
+  if(time.textContent!==value)time.textContent=value;
+  const reminder=!origin&&leg.to.key==='hotel'&&dwell?
+   '回房提醒 · 留置期限 '+tripTime(dwell.deadline)+' · '+dwell.pill:'';
+  deadline.hidden=!reminder;
+  if(deadline.textContent!==reminder)deadline.textContent=reminder;
+ }
+ function render(){
+  const leg=legs[index],target=origin?leg.from:leg.to;
+  const {key,link}=target;
+  const walk=!origin&&leg.mode==='walk';
+  mode.textContent=origin?'行程起點':leg.label+(leg.fare?' · MOP '+amount(leg.fare):'');
+  name.textContent=origin?target.name:leg.from.name+' → '+leg.to.name;
+  tip.textContent=origin?target.row.stop.name:leg.tip;
+  updateClock();
+  count.textContent='第 '+(index+1)+' 段 / 共 '+legs.length+' 段';
+  prev.disabled=index===0;next.disabled=index===legs.length-1;
+  pager.hidden=legs.length===1&&!origin;
+  if(origin){
+   count.textContent='起點';
+   next.disabled=false;
+  }
+  const taxi=control('給司機看',()=>showTaxiCard(key));
+  taxi.className='leg-taxi';
+  const details=control('行程詳情',()=>goToStop(target.row.el));
+  actions.replaceChildren();
+  if(!navigator.onLine)actions.append(details,taxi);
+  else{
+   const query=new URL(link.href).searchParams.get('query')||target.coords.join(',');
+   const nav=new URL('https://www.google.com/maps/dir/');
+   nav.searchParams.set('api','1');
+   nav.searchParams.set('destination',query);
+   if(walk)nav.searchParams.set('travelmode','walking');
+   const navigation=external(nav.href,walk?'步行導航 ↗':'開啟導航 ↗');
+   navigation.className='leg-nav';
+   actions.append(walk?details:taxi,navigation);
+  }
+  more.hidden=!navigator.onLine;
+  if(!more.hidden)more.replaceChildren(walk?taxi:details,external(link.href,'Google 地圖 ↗'));
+  else more.replaceChildren();
+  for(const visit of visits){
+   if(connected)visit.chip.setAttribute('aria-pressed',String(visit===target));
+  }
+  for(const btn of tabs.querySelectorAll('[data-scope]'))btn.setAttribute('aria-pressed',String(btn.dataset.scope===scope));
+  if(connected)fit();
+ }
+ function visibleLegs(){
+  const view=views.find(v=>v.key===scope);
+  return scope==='leg'?[legs[index]]:legs.slice(view.start,view.end);
+ }
+ function fit(){
+  if(!connected||!el.clientWidth||!el.clientHeight)return;
+  const visible=visibleLegs();
+  layout=null;
+  map.invalidateSize({pan:false,animate:false});
+  map.fitBounds([visible[0].from.coords,...visible.map(l=>l.to.coords)],{
+   paddingTopLeft:[48,57],paddingBottomRight:[62,73],maxZoom:18,animate:false
+  });
+  layout=drawRoute(map,layer,visible,legs[index],openVisit);
+  layout();
  }
  function fallback(offline=false){
   if(activeMap!==state||(state.failed&&!offline))return;
-  state.failed=true;
-  clearTimeout(state.timeout);
-  state.observer?.disconnect();
+  state.failed=true;connected=false;
+  clearTimeout(timeout);
+  observer?.disconnect();
+  layout=null;
+  map?.remove();map=null;
   el.hidden=true;
-  destinations(false,offline);
+  destinations(offline);
   retry.hidden=false;retry.disabled=offline;
   hint.textContent=offline?'目前離線，點站名可開啟司機卡。下方可查看離線地圖。':
    '互動地圖暫時無法載入。請看下方離線地圖，或連網後點站名開啟 Google 地圖。';
@@ -84,76 +204,33 @@ function showDayRoute(item){
   if(atlas)atlas.open=true;
  }
  if(!navigator.onLine){fallback(true);return}
- destinations(false);
+ destinations();
  hint.textContent='載入地圖中，可先點地名開啟 Google 地圖。';
- state.timeout=setTimeout(fallback,12000);
+ timeout=setTimeout(()=>fallback(),12000);
  loadLeaflet().then(()=>{
   if(activeMap!==state||state.failed)return;
   el.hidden=false;
-  const map=state.map=L.map(el,{scrollWheelZoom:false,zoomSnap:0.25,zoomControl:false});
-  L.control.zoom({position:'topright',zoomInTitle:'放大地圖',zoomOutTitle:'縮小地圖'}).addTo(map);
-  L.control.scale({imperial:false,maxWidth:80}).addTo(map);
-  const fit=()=>{
-   if(activeMap!==state||!el.clientWidth||!el.clientHeight)return;
-   map.closePopup();
-   map.invalidateSize({pan:false,animate:false});
-   map.fitBounds(points,{paddingTopLeft:[28,36],paddingBottomRight:[62,48],maxZoom:16,animate:false});
-  };
-  fit();
+  map=L.map(el,{scrollWheelZoom:false,zoomSnap:0.25,zoomControl:false});
+  L.control.zoom({position:'bottomright',zoomInTitle:'放大地圖',zoomOutTitle:'縮小地圖'}).addTo(map);
+  L.control.scale({imperial:false,maxWidth:65}).addTo(map);
+  const note=doc.createElement('span');
+  note.className='route-note';note.textContent='虛線僅示意順序';el.append(note);
+  layer=L.layerGroup().addTo(map);
+  map.on('moveend',()=>{if(connected&&activeMap===state)layout?.()});
+  connected=true;
+  destinations();
   if(window.ResizeObserver){
-   state.observer=new ResizeObserver(fit);
-   state.observer.observe(el);
+   observer=new ResizeObserver(fit);
+   observer.observe(el);
   }
-  fitButton.onclick=fit;
-  expand.onclick=()=>{
-   const tall=el.classList.toggle('expanded');
-   expand.textContent=tall?'縮回地圖':'放大地圖';
-   expand.setAttribute('aria-pressed',String(tall));
-   fit();
-   if(tall)box.scrollIntoView({block:'start'});
-  };
   const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19
   });
   let loaded=false;
-  tiles.on('tileload',()=>{loaded=true;clearTimeout(state.timeout)});
-  tiles.on('load',()=>{if(!loaded)fallback()});
+  tiles.on('tileload',()=>{loaded=true;clearTimeout(timeout)});
+  // Leaflet still reads its map after firing load. Tear down only after that stack returns.
+  tiles.on('load',()=>{if(!loaded)queueMicrotask(()=>fallback())});
   tiles.addTo(map);
-  const stroke={interactive:false,lineCap:'round'};
-  L.polyline(points,{...stroke,color:'#fff',opacity:.9,weight:6}).addTo(map);
-  L.polyline(points,{...stroke,color:getComputedStyle(box).getPropertyValue('--tone').trim(),weight:3.5,dashArray:'6 7'}).addTo(map);
-  destinations(true);
-  for(const pin of pins.values()){
-   const {coords,visits}=pin;
-   const popup=doc.createElement('div');
-   const title=visits.map(v=>v.number).join('、')+' '+visits[0].name;
-   const label=doc.createElement('strong');
-   label.textContent=title;
-   popup.append(label);
-   const visit=visits[0],search=visit.link.cloneNode(false);
-   for(const attr of ['class','data-place','aria-label'])search.removeAttribute(attr);
-   search.textContent='Google 地圖 ↗';
-   const nav=search.cloneNode(false);
-   const query=new URL(search.href).searchParams.get('query');
-   nav.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(query||coords.join(','));
-   nav.textContent='從目前位置導航 ↗';
-   const taxi=doc.createElement('button');
-   taxi.type='button';taxi.className='popup-taxi';
-   taxi.textContent='🚕 給司機看大字卡';
-   taxi.onclick=()=>showTaxiCard(visit.link.dataset.place);
-   popup.append(taxi,search,nav);
-   const icon=L.divIcon({className:'route-pin',html:String(visit.number),iconSize:[32,32]});
-   pin.leader=L.polyline([],{color:'#163942',weight:1.5,interactive:false}).addTo(map);
-   pin.marker=L.marker(coords,{icon,title}).addTo(map).bindPopup(popup,{maxWidth:205,autoPanPadding:[22,24]});
-   pin.marker.getElement().setAttribute('aria-label',title);
-   pin.marker.on('popupopen popupclose',ev=>{
-    const open=ev.type==='popupopen';
-    pin.marker.getElement()?.classList.toggle('selected',open);
-    for(const v of visits)v.chip.setAttribute('aria-pressed',String(open));
-   });
-  }
-  positionPins(map,pins);
-  map.on('zoomend',()=>positionPins(map,pins));
-  hint.textContent='點站名定位，再選導航。虛線只示意順序，重訪地點共用首次到訪的圖釘。';
+  hint.textContent='點地名查看路段。金色表示所選路段，虛線僅示意順序，實際道路請依導航。';
  }).catch(()=>fallback());
 }
