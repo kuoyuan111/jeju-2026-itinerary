@@ -310,14 +310,14 @@ try {
     assert.equal(await range('安德魯蛋塔'), '10:45–11:00');
     assert.equal(await range('teamLab 超自然空間'), '11:00–12:25');
     assert.match(await timing.textContent(), /預計晚 15 分鐘/);
-    await enterStop('房內提早吃晚餐', '', '18:05');
-    assert.equal(await range('威尼斯人至新濠天地'), '19:00–19:20');
+    await enterStop('金映閣晚餐', '', '19:05');
+    assert.equal(await range('金映閣晚餐'), '17:50–19:05');
     assert.equal(await range('水舞間劇院'), '19:20–19:30');
     assert.match(await timing.textContent(), /開演僅剩 10 分鐘/);
     assert.equal(await range('《水舞間》晚場'), '19:30–21:00');
     await timing.locator('.clock-unset').click();
     assert.equal(await range('安德魯蛋塔'), '10:15–10:30');
-    assert.equal(await range('威尼斯人至新濠天地'), '19:00–19:20');
+    assert.equal(await range('金映閣晚餐'), '17:50–19:05');
     await depart('10:35');
     await choose('dual');
     assert.equal(await timing.locator('input').inputValue(), '');
@@ -418,7 +418,7 @@ try {
       await other.close();
     }
   }
-  const sunday = ['d3', 3, '46–66', '2,046–3,366', '1 威尼斯人 → 2 威尼斯人 teamLab → 3 威尼斯人 → 4 新濠天地水舞間 → 5 威尼斯人'];
+  const earlySunday = ['d3', 3, '46–66', '2,046–3,366', '1 威尼斯人 → 2 威尼斯人 teamLab → 3 威尼斯人 → 4 新濠天地水舞間 → 5 威尼斯人'];
   const dual = ['d4', 8, '81–111', '896–1,226', '1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 黃枝記 → 4 大三巴 → 5 科學館 → 6 大賽車博物館 → 7 漁人碼頭 → 8 澳門金沙 → 9 威尼斯人'];
   for (const width of [320, 390, 1320]) {
     await page.setViewportSize({ width, height: 844 });
@@ -446,7 +446,7 @@ try {
     assert.equal(await page.locator('.stop:not(:has(.leg))').count(), 0);
     for (const price of await page.locator('.meal-price').allTextContents()) assert.match(price, /(?:MOP|NT\$) [0-9]/);
     assert.match(await page.locator('#d4 .breakfast .meal-price').last().textContent(), /1,194\.60/);
-    assert.deepEqual(await page.locator('.leg.indoor-distance').evaluateAll(nodes => nodes.map(n => n.closest('.stop').dataset.step)), ['d2:regular:canal', 'd2:regular:dinner']);
+    assert.deepEqual(await page.locator('.leg.indoor-distance').evaluateAll(nodes => nodes.map(n => n.closest('.stop').dataset.step)), ['d2:regular:canal', 'd2:regular:dinner', 'd3:regular:wheel', 'd3:regular:jin-ying', 'd3:regular:activity-4']);
     for (const leg of await page.locator('.leg.indoor-distance').allTextContents()) assert.match(leg, /步行距離依.+而定/);
     for (const leg of await page.locator('.leg:not(.indoor-distance)').allTextContents()) assert.match(leg, /[0-9] 公[里尺]/);
     // Include collapsed alternatives and transport notes as well as the selected itinerary.
@@ -488,13 +488,16 @@ try {
     assert.equal(await page.locator('#d2 .estimate dd').nth(1).textContent(), '578–701');
     await checkDay('d2', 4, '141–171', '641–971', '1 威尼斯人 → 2 大熊貓館 → 3 喜蓮咖啡 → 4 官也街 → 5 威尼斯人');
     await nav('d3');
-    await checkDay(...sunday);
+    await checkDay('d3', 4, '73–103', '2,589–4,051', '1 威尼斯人 → 2 威尼斯人 teamLab → 3 威尼斯人 → 4 新濠影滙摩天輪 → 5 新濠天地水舞間 → 6 威尼斯人');
+    assert.match(await page.locator('#d3 .dinner:visible').textContent(), /金映閣/);
+    assert.equal(await range('新濠影滙至新濠天地'), '17:20–17:50');
+    assert.equal(await range('金映閣晚餐'), '17:50–18:45');
     await nav('d4');
     await checkSingleMuseum();
-    await checkTrip('276–356', '3,891–6,171');
+    await checkTrip('303–393', '4,434–6,856');
     await choose('race');
     await checkSingleMuseum(false);
-    await checkTrip('266–346', '3,966–6,246');
+    await checkTrip('293–383', '4,509–6,931');
     await choose('dual');
     await checkDay(...dual);
     assert.equal(await range('回房、休息與晚餐'), '19:15–20:05');
@@ -504,7 +507,7 @@ try {
     await checkDay('d3', 4, '172–212', '3,216–4,660.40', '1 威尼斯人 → 2 威尼斯人 teamLab → 3 旅遊塔 → 4 威尼斯人 → 5 新濠天地水舞間 → 6 威尼斯人');
     await checkTrip('423–533', '5,282–7,696.40');
     await choose('early');
-    await checkDay(...sunday);
+    await checkDay(...earlySunday);
     await checkTrip('276–356', '3,891–6,171');
     await nav('d4');
     await checkSingleMuseum();
@@ -888,7 +891,7 @@ try {
     await kit.locator('input').first().check();
     await choose('regular');
     assert.doesNotMatch(await kit.textContent(), /旋轉餐廳/);
-    assert.match(await kit.locator('summary').innerText(), /1 \/ 4/);
+    assert.match(await kit.locator('summary').innerText(), /1 \/ 5/);
     await page.reload();
     assert.ok(await kit.locator('input').first().isChecked());
     await nav('d2');

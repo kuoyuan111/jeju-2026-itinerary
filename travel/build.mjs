@@ -103,6 +103,8 @@ function macao(trips, trip) {
 }
 function decorate(trips, pages, trip) {
   pages.set('macao-2027/index.html', macao(trips, trip));
+  // Serve on demand. Keep the film out of the offline bundle.
+  pages.set('macao-2027/itinerary.mp4', fs.readFileSync(path.join(root, 'macao-2027/itinerary.mp4')));
   pages.set('travel-starter.zip', starterArchive());
   const legacy = 'jeju-2026-original/index.html';
   const editor = fs.readFileSync(path.join(root, legacy), 'utf8');

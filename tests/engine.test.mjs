@@ -34,7 +34,20 @@ test('Macao keeps Saturday evening at the hotel and Monday at the Science Center
   const events = guide.calendar(trip, 'regular');
   assert.match(events, /澳門科學館/);
   assert.match(events, /水舞間/);
-  assert.doesNotMatch(events, /賽車|摩天輪|永利皇宮/);
+  assert.doesNotMatch(events, /賽車|永利皇宮/);
+  assert.match(events, /影滙之星摩天輪/);
+  assert.match(events, /金映閣晚餐/);
+  for (const { id } of trip.plans) {
+    const sunday = guide.schedule(trip, id).days[2];
+    const wheel = ['regular', 'race'].includes(id);
+    assert.equal(sunday.stops.some(s => s.place === 'wheel'), wheel);
+    assert.equal(guide.calendar(trip, id).includes('金映閣'), wheel);
+    if (wheel) {
+      assert.deepEqual(sunday.stops.slice(4).map(s => s.at), ['16:00','16:30','17:20','17:50','19:00','19:30','21:00']);
+      assert.deepEqual(sunday.stops.slice(4).filter(s => s.place).map(s => s.place), ['wheel', 'show', 'hotel']);
+      assert.deepEqual(guide.estimate(trip, sunday).taxi, [73, 103]);
+    }
+  }
 });
 
 test('local dates cross midnight by destination, independent of device time', () => {
@@ -80,10 +93,10 @@ test('all four plans charge only the active route, and count each venue once per
   const trip = data('macao-2027');
   const cost = (plan) =>
     guide.sumRanges(guide.schedule(trip, plan).days.map((day) => guide.estimate(trip, day).total));
-  assert.deepEqual(cost('regular'), [3891, 6171]);
+  assert.deepEqual(cost('regular'), [4434, 6856]);
   assert.deepEqual(cost('dual'), [5282, 7696.4]);
   assert.deepEqual(cost('early'), [3891, 6171]);
-  assert.deepEqual(cost('race'), [3966, 6246]);
+  assert.deepEqual(cost('race'), [4509, 6931]);
   const day = {
     stops: [{ place: 'race' }, { place: 'race' }],
     costs: [{ label: '成人', amount: [10, 12], quantity: 2 }],

@@ -59,7 +59,7 @@ function dayDetails(day){
  const notes=[];
  if(active.stops.some(s=>s.place==='tower'))notes.push('午餐上限含 10% 服務費，另列的餐飲預留給其他餐次。');
  if(day==='d2')notes.push('傍晚在威尼斯人館內散步，無額外車資。');
- if(day==='d3')notes.push('兩項門票合併暫估，確認場次及票種後再核對。');
+ if(day==='d3')notes.push(active.variant==='regular'?'teamLab 和水舞間合併暫估，摩天輪另列。晚餐未預扣門票優惠，購物另計。':'teamLab 和水舞間合併暫估，確認場次及票種後再核對。');
  if(day==='d1'||day==='d4')notes.push('接駁按免費計，改搭的士費用另計。');
  notes.push('餐費為預留額。「預抓」依餐點和同類店家估算，加點或服務費另計。各店擇一參考，不重複加總。');
  return {day,active,taxi,costs,total,notes};

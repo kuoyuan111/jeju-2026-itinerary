@@ -132,6 +132,7 @@ function makeKit(day,schedule){
   d4:['博物館票券與年齡證明','步行鞋與雨具','回程接駁與備用車資'],
   d5:['護照與回程機票','床頭、插座與保險箱','行李件數與退房叫車']
  }[day];
+ if(schedule.querySelector('[data-place="wheel"]'))tasks.push('摩天輪開放情況與金映閣訂位');
  if(schedule.querySelector('[data-place="tower"]'))tasks.push('旋轉餐廳訂位資料');
  const boxes=['手機、行動電源與錢包',...tasks].map(task=>{
   const label=doc.createElement('label'),box=doc.createElement('input');

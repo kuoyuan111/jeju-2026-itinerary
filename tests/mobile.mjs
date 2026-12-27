@@ -1013,20 +1013,23 @@ scenario('macao-return-route', async () => {
   await view();
   await p.emulateMedia({ colorScheme: 'dark' });
   await streetMap('d3');
-  await checkLabels(3);
-  assert.match(await one('#d3 .route-pin').innerText(), /1·3·5/);
+  await checkLabels(4);
+  assert.match(await one('#d3 .route-pin').innerText(), /1·3·6/);
   await tap('#d3 [data-scope=pm]');
-  await checkLabels(2);
-  assert.match(await one('#d3 .leg-info').innerText(), /18:40 出發/);
-  assert.equal(await p.locator('#d3 .road-taxi').count(), 2);
-  assert.equal(await one('#d3 .road-selected').getAttribute('data-path'), 'hotel-show');
+  await checkLabels(3);
+  assert.match(await one('#d3 .leg-info').innerText(), /16:00 出發/);
+  assert.equal(await p.locator('#d3 .road-taxi').count(), 3);
+  assert.equal(await one('#d3 .road-selected').getAttribute('data-path'), 'hotel-wheel');
+  await tap('#d3 .leg-pager button:last-child');
+  assert.equal(await one('#d3 .road-selected').getAttribute('data-path'), 'wheel-show');
+  assert.match(await one('#d3 .leg-info').innerText(), /17:20 出發/);
   const arrow = '#d3 .leg-arrow span';
   const out = await css(arrow, 'transform');
   await tap('#d3 .leg-pager button:last-child');
   assert.notEqual(await css(arrow, 'transform'), out);
   assert.equal(await one('#d3 .road-selected').getAttribute('data-path'), 'show-hotel');
   assert.match(await one('#d3 .leg-info').innerText(), /水舞間 → 威尼斯人/);
-  assert.equal(await one('#d3 .route-list [aria-pressed=true]').textContent(), '5 威尼斯人');
+  assert.equal(await one('#d3 .route-list [aria-pressed=true]').textContent(), '6 威尼斯人');
   await tap('#d3 .schedule:visible .dwell-guard > summary');
   await one('#d3 .schedule:visible .dwell-start').fill('10:00');
   await tap('#d3 .schedule:visible .dwell-save');
@@ -1097,7 +1100,7 @@ scenario('macao-route-short-screen', async () => {
     assert.ok(y >= 0 && y + height <= h, 'Navigation should fit at ' + w);
     assert.ok(await one(button).evaluate((btn, [x, y]) => btn.contains(document.elementFromPoint(x, y)),
       [x + width / 2, y + height - 2]), 'Navigation should clear the dock at ' + w);
-    await checkLabels(day === 'd2' ? 4 : 3);
+    await checkLabels(4);
     const map = await rect(prefix + '.day-map');
     if (day === 'd3') assert.ok(map.x + map.width <= x && y < map.y + map.height);
   }

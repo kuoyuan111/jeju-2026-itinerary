@@ -14,7 +14,7 @@ Object.assign(stops, roadStops);
 const distance = ([a, b], [c, d]) => Math.hypot((a - c) * 111200, (b - d) * 103000);
 
 test('Macao road geometry follows each ordered pair and matches its published distance', () => {
-  assert.equal(Object.keys(roadCatalog).length, 24);
+  assert.equal(Object.keys(roadCatalog).length, 25);
   for (const [key, { mode, meters }] of Object.entries(roadCatalog)) {
     const [from, to] = key.split('-');
     const points = roadLine(key);
