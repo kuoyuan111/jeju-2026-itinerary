@@ -12,12 +12,16 @@ function quickRows(){
   key:stop.querySelector('[data-place]')?.dataset.place
  }));
 }
-function quickAction(symbol,label,action){
- const button=control(label,action);
+function guideIcon(symbol){
  const icon=doc.createElementNS('http://www.w3.org/2000/svg','svg');
  icon.setAttribute('class','ico');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');
  const use=doc.createElementNS(icon.namespaceURI,'use');
- use.setAttribute('href','#i-'+symbol);icon.append(use);button.prepend(icon);
+ use.setAttribute('href','#i-'+symbol);icon.append(use);
+ return icon;
+}
+function quickAction(symbol,label,action){
+ const button=control(label,action);
+ button.prepend(guideIcon(symbol));
  return button;
 }
 function drawQuick(){

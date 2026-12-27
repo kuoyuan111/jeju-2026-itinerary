@@ -1040,5 +1040,70 @@ scenario('macao-return-route', async () => {
   assert.match(await one('#d2 .leg-info').innerText(), /威尼斯人 → 新濠影滙摩天輪/);
 });
 
+scenario('macao-route-recovery', async () => {
+  await view();
+  await p.clock.setFixedTime(new Date('2027-02-01T05:20:00Z'));
+  await streetMap('d4');
+  const title = '#d4 .leg-info strong';
+  assert.match(await one(title).innerText(), /大三巴 → 高園街的士站/);
+  await tap('#d4 .leg-pager button:last-child');
+  await target('#d4 .leg-follow');
+  assert.match(await one(title).innerText(), /高園街的士站 → 大賽車博物館/);
+  await tap('#d4 .leg-follow');
+  assert.ok(await one('#d4 .leg-follow').isHidden());
+  assert.match(await one(title).innerText(), /大三巴 → 高園街的士站/);
+  // Simulate losing only the tile provider while still connected.
+  const tiles = 'https://tile.openstreetmap.org/**';
+  await p.route(tiles, r => r.abort());
+  await tap('#d4 [data-scope=leg]');
+  await one('#d4 .map-retry').waitFor();
+  assert.ok(await one('#d4 .day-map').isHidden());
+  assert.ok(await one('#d4 .atlas:visible img').isVisible());
+  assert.match(await one(title).innerText(), /大三巴 → 高園街的士站/);
+  await p.unroute(tiles);
+  await tap('#d4 .map-retry');
+  await one('#d4 .leaflet-tile-loaded').waitFor();
+  await checkLabels(2);
+  assert.equal(await one('#d4 .route-list [aria-current=step]').textContent(), '5 高園街的士站');
+  await p.context().setOffline(true);
+  await one('#d4 .map-retry').waitFor();
+  await tap('#d4 .leg-pager button:last-child');
+  assert.equal(await one('#d4 .route-list [aria-current=step]').textContent(), '6 大賽車博物館');
+  await tap('#d4 .leg-follow');
+  assert.equal(await one('#d4 .route-list [aria-current=step]').textContent(), '5 高園街的士站');
+});
+
+scenario('macao-route-short-screen', async () => {
+  for (const [w, h, day] of [[320, 640, 'd2'], [844, 390, 'd3']]) {
+    await view(w, h);
+    if (day === 'd2') await streetMap(day);
+    else await go(mac, day);
+    const prefix = '#' + day + ' ';
+    await one(prefix + '.leaflet-tile-loaded').waitFor();
+    await tap(prefix + '[data-jump=route-map]');
+    await draw();
+    const button = prefix + '.leg-nav';
+    await target(button);
+    const {x, y, width, height} = await rect(button);
+    assert.ok(y >= 0 && y + height <= h, 'Navigation should fit at ' + w);
+    assert.ok(await one(button).evaluate((btn, [x, y]) => btn.contains(document.elementFromPoint(x, y)),
+      [x + width / 2, y + height - 2]), 'Navigation should clear the dock at ' + w);
+    await checkLabels(day === 'd2' ? 6 : 3);
+    const map = await rect(prefix + '.day-map');
+    if (day === 'd3') assert.ok(map.x + map.width <= x && y < map.y + map.height);
+  }
+  await view(320, 640);
+  await go(mac, 'd3');
+  await tap('#d3 [data-scope=am]');
+  await checkLabels(2);
+  assert.match(await one('#d3 .route-pin.destination').innerText(), /teamLab/);
+  assert.match(await one('#d3 .leg-info strong').innerText(), /威尼斯人 → teamLab/);
+  for (const key of ['Enter', 'Space']) {
+    await one('#d3 .route-pin.destination').press(key);
+    await one('#d3 [data-scope=leg][aria-pressed=true]').waitFor();
+    await tap('#d3 [data-scope=am]');
+  }
+});
+
 // Register a failure even when a typo filters out every scenario, so after() closes Chromium.
 if (chosen.size) test('requested scenarios exist', () => assert.fail('Unknown scenario ' + [...chosen]));

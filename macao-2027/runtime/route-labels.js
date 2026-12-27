@@ -9,10 +9,14 @@ function layoutRouteLabels(map,pins,arrow,segments){
   taken.push({x:r.x-frame.x,y:r.y-frame.y,w:r.width,h:r.height});
  }
  const dots=pins.map(pin=>map.latLngToContainerPoint(pin.coords));
- const along=[];
+ const along=[],leaders=[],edges=[];
+ const side=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+ const crosses=(a,b)=>edges.some(([c,d])=>side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0);
  for(const pair of segments){
   const [a,b]=pair.map(c=>map.latLngToContainerPoint(c));
-  for(let j=1;j<8;j++)along.push(a.add(b.subtract(a).multiplyBy(j/8)));
+  edges.push([a,b]);
+  const steps=Math.min(64,Math.ceil(a.distanceTo(b)/10));
+  for(let j=1;j<steps;j++)along.push(a.add(b.subtract(a).multiplyBy(j/steps)));
  }
  if(arrow){
   const p=map.latLngToContainerPoint(arrow.getLatLng());
@@ -34,14 +38,16 @@ function layoutRouteLabels(map,pins,arrow,segments){
      if(d>=score||taken.some(b=>x<b.x+b.w+2&&x+w+2>b.x&&y<b.y+b.h+2&&y+h+2>b.y))continue;
      const covers=p=>p.x>x-6&&p.x<x+w+6&&p.y>y-3&&p.y<y+h+3;
      // Keep the short leader to each dot clear of earlier labels.
+     const endX=clamp(point.x,x+12,x+w-12),endY=clamp(point.y,y+13,y+h-13);
      const obscured=labels.some(b=>{
-      const endX=clamp(point.x,x+12,x+w-12),endY=clamp(point.y,y+13,y+h-13);
       return [0.25,0.5,0.75].some(t=>{
        const px=point.x+(endX-point.x)*t,py=point.y+(endY-point.y)*t;
        return px>b.x&&px<b.x+b.w&&py>b.y&&py<b.y+b.h;
       });
      });
-     const cost=d+(obscured?30000:0)+(dots.some(covers)?50000:0)+along.reduce((s,p)=>s+(covers(p)?520:0),0);
+     const cost=d+(crosses(point,{x:endX,y:endY})?13500:0)
+      +(obscured||leaders.some(covers)?30000:0)+(dots.some(covers)?50000:0)
+      +along.reduce((s,p)=>s+(covers(p)?1400:0),0);
      if(cost<score){best={x,y,w,h};score=cost}
     }
    }
@@ -69,6 +75,8 @@ function layoutRouteLabels(map,pins,arrow,segments){
   taken.push(pos);labels.push(pos);
   const {x,y,w,h}=pos;
   const anchor=L.point(clamp(point.x,x+12,x+w-12),clamp(point.y,y+13,y+h-13));
+  edges.push([point,anchor]);
+  for(let j=1;j<6;j++)leaders.push(point.add(anchor.subtract(point).multiplyBy(j/6)));
   pin.marker.setLatLng(map.containerPointToLatLng([x,y]));
   pin.leader.setLatLngs([pin.coords,map.containerPointToLatLng(anchor)]);
  }
@@ -102,14 +110,21 @@ function drawRoute(map,layer,legs,current,openVisit){
   const title=numbers.join('、')+' '+name;
   const label=doc.createElement('span'),badge=doc.createElement('b'),text=doc.createElement('span');
   badge.textContent=numbers.join('·');
-  text.textContent=name;
+  text.textContent=visit.shortName;
   label.append(badge,text);
   const role=key===current.from.key?' origin':key===current.to.key?' destination':'';
   const icon=L.divIcon({className:'route-pin'+role,html:label,iconSize:null,iconAnchor:[0,0]});
   const marker=L.marker(coords,{icon,title,autoPanOnFocus:false}).addTo(layer);
-  marker.getElement().setAttribute('aria-label',title);
+  const button=marker.getElement();
+  button.setAttribute('aria-label',title);
   marker.on('click',()=>openVisit(key));
-  const leader=line([],'#345954',1.4);
+  button.addEventListener('keydown',event=>{
+   if(event.key!==' '&&event.key!=='Enter')return;
+   event.preventDefault();
+   event.stopPropagation();
+   openVisit(key);
+  });
+  const leader=line([],'#375b56',1.35);
   L.circleMarker(coords,{radius:role?6:4.5,color:'white',weight:2,fillOpacity:1,
    fillColor:role===' destination'?'#cb7c12':'#105c55',interactive:false}).addTo(layer);
   pins.push({coords,marker,leader,role});

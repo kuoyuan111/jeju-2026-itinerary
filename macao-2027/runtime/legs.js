@@ -9,7 +9,9 @@ function routeDay(active){
  const visits=[];
  function visit(key,row,index,link){
   const [name,lat,lng]=places[key];
-  visits.push({key,name,coords:[lat,lng],row,index,link,number:visits.length+1});
+  // The hotel is a separate pin. Keep the venue label distinct on small maps.
+  const shortName=key==='teamlab'?'teamLab':name;
+  visits.push({key,name,shortName,coords:[lat,lng],row,index,link,number:visits.length+1});
  }
  if(active.startPlace){
   const home=rows.find(r=>r.stop.place===active.startPlace);
@@ -26,7 +28,7 @@ function routeDay(active){
   'cafe-taipa':'往官也街慢逛，預留買手信的時間。',
   'hotel-wheel':'前往新濠影滙。排隊超過 25 分鐘可略過摩天輪。',
   'wheel-wynn':'到路氹永利皇宮南門，別去半島的永利澳門。',
-  'hotel-teamlab':'先在威尼斯人吃蛋塔，再到金光會展 F 館，預留找路時間。',
+  'hotel-teamlab':'吃完蛋塔，預留找路時間到金光會展 F 館。',
   'teamlab-hotel':'先到一樓北方館午餐，餐後回房休息。',
   'teamlab-tower':'離開展館後叫車到澳門旅遊塔，前往旋轉餐廳。',
   'hotel-show':'請司機送到新濠天地靠近水舞間劇院的入口。',
