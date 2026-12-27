@@ -158,6 +158,35 @@ field('overnight', async ({ go, p, text, click, loc, fill }) => {
   assert.match(await text('#today-banner'), /今天是 Day 2/);
 });
 
+field('macao-films', async ({ ctx, p, go }) => {
+  const requests = [];
+  p.on('request', request => {
+    if (request.url().endsWith('.mp4')) requests.push(request.url());
+  });
+  await go(mac, '#d3~art');
+  assert.deepEqual(requests, []);
+  for (const [panel, name] of [['home', 'itinerary.mp4'], ['d3', 'sunday.mp4']]) {
+    const link = p.locator('#' + panel + ' .guide-film');
+    const url = await link.evaluate(a => a.href);
+    assert.equal(url, root + mac + '/' + name);
+    const response = await ctx.request.head(url);
+    assert.equal(response.status(), 200);
+    assert.equal(response.headers()['content-type'], 'video/mp4');
+    const size = fs.statSync(mac + '/' + name).size;
+    assert.equal(Number(response.headers()['content-length']), size);
+    const part = await ctx.request.get(url, { headers: { Range: 'bytes=4-7' } });
+    assert.equal(part.status(), 206);
+    assert.equal(part.headers()['content-range'], 'bytes 4-7/' + size);
+    assert.equal((await part.body()).toString(), 'ftyp');
+    const pastEnd = await ctx.request.get(url, { headers: { Range: 'bytes=' + size + '-' } });
+    assert.equal(pastEnd.status(), 416);
+  }
+  const worker = await ctx.request.get(root + mac + '/sw.js');
+  assert.doesNotMatch(await worker.text(), /\.mp4/);
+  await p.locator('#d3 [data-choice=early]').click();
+  assert.equal(await p.locator('#d3 .guide-film').isVisible(), false);
+});
+
 field('clock-backup', async ({ p, go, click, loc, fill, download, text }) => {
   await go(mac, '#d3~dual');
   const change = async (at) => {

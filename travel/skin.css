@@ -761,6 +761,7 @@ a.loc:hover{transform:scale(1.15)}
 }
 /* The printed itinerary and the photographic day headers stay in place. */
 .guide-film{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.78rem;padding:.65rem 1rem;border-radius:var(--r);background:#155352;color:white;line-height:1.5;text-decoration:none}
+.afternoon .guide-film{margin-top:10px}
 .guide-film span{grid-row:1 / 3;display:grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:#ffe1a9;color:#144440}
 .guide-film small{color:#dcf4ee}
 @media print{.guide-film{display:none}}

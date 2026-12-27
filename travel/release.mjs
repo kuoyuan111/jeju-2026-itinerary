@@ -3,6 +3,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { readTrips } from './core.mjs';
+import { macaoFilms } from './macao.mjs';
 import { offlineFiles } from './offline.mjs';
 import { starterArchive } from '../tools/starter.mjs';
 
@@ -16,7 +17,7 @@ export function publicationFiles(trips, editor) {
   const files = new Set([...legacy, ...routes, 'travel-starter.zip']);
   for (const [_, file] of editor.matchAll(/src="(assets\/[\w.-]+)"/g)) files.add(file);
   for (const t of trips) for (const file of routes) files.add(t.id + '/' + file);
-  if (trips.some(t => t.id === 'macao-2027')) files.add('macao-2027/itinerary.mp4');
+  if (trips.some(t => t.id === 'macao-2027')) for (const film of macaoFilms) files.add(film);
   return files;
 }
 export function verifyPaths(directory, allowed) {
@@ -43,7 +44,7 @@ export function verifyRelease(directory = site) {
   const home = text('index.html');
   for (const filename of expected) {
     if (!fs.statSync(path.join(directory, filename)).size) throw Error('空檔案 ' + filename);
-    if (legacy.includes(filename) || filename.startsWith('assets/') || filename === 'macao-2027/itinerary.mp4') {
+    if (legacy.includes(filename) || filename.startsWith('assets/') || macaoFilms.includes(filename)) {
       if (!fs.readFileSync(path.join(root, filename)).equals(bytes(filename)))
         throw Error('原版內容不一致 ' + filename);
     }

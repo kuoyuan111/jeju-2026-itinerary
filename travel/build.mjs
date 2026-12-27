@@ -6,7 +6,7 @@ import { readPicture } from './art.mjs';
 import { evidencePanel } from './evidence.mjs';
 import { starterArchive } from '../tools/starter.mjs';
 import { journeyEngine } from './engine.mjs';
-import { macaoRoutes } from './macao.mjs';
+import { macaoFilms, macaoRoutes } from './macao.mjs';
 import { safe, escapeText, picker, switchLink, travelNav } from './common.mjs';
 import { validate } from './schema.mjs';
 import fs from 'node:fs';
@@ -103,8 +103,7 @@ function macao(trips, trip) {
 }
 function decorate(trips, pages, trip) {
   pages.set('macao-2027/index.html', macao(trips, trip));
-  // Serve on demand. Keep the film out of the offline bundle.
-  pages.set('macao-2027/itinerary.mp4', fs.readFileSync(path.join(root, 'macao-2027/itinerary.mp4')));
+  for (const file of macaoFilms) pages.set(file, fs.readFileSync(path.join(root, file)));
   pages.set('travel-starter.zip', starterArchive());
   const legacy = 'jeju-2026-original/index.html';
   const editor = fs.readFileSync(path.join(root, legacy), 'utf8');

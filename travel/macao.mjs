@@ -1,5 +1,8 @@
 import { escapeText as esc, icon } from './common.mjs';
 
+// Served only when opened, outside the offline download.
+export const macaoFilms = ['macao-2027/itinerary.mp4', 'macao-2027/sunday.mp4'];
+
 // The richly annotated guide has extra walking directions and payment references.
 // These trusted editorial fragments never come from an imported itinerary.
 export function macaoRoutes(t, details) {

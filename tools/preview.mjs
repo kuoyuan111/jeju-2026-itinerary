@@ -11,6 +11,7 @@ const types = {
   '.webmanifest': 'application/manifest+json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.mp4': 'video/mp4',
   '.zip': 'application/zip',
 };
 export function previewServer() {
@@ -24,8 +25,23 @@ export function previewServer() {
         return res.writeHead(308, { Location: '/' + file + '/' + url.search }).end();
       if (!file || file.endsWith('/')) file += 'index.html';
       if (!files.has(file)) return res.writeHead(404).end();
-      const data = await readFile(path.join(site, file));
-      res.writeHead(200, {
+      let data = await readFile(path.join(site, file));
+      let status = 200;
+      if (file.endsWith('.mp4')) {
+        // Browsers seek by requesting a single range of the video.
+        res.setHeader('Accept-Ranges', 'bytes');
+        const range = req.method === 'GET' && req.headers.range?.match(/^bytes=(\d*)-(\d*)$/);
+        if (range && (range[1] || range[2])) {
+          const size = data.length;
+          const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+          const end = range[1] && range[2] ? Math.min(size - 1, Number(range[2])) : size - 1;
+          if (start > end) return res.writeHead(416, { 'Content-Range': 'bytes */' + size }).end();
+          res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+          data = data.subarray(start, end + 1);
+          status = 206;
+        }
+      }
+      res.writeHead(status, {
         'Content-Type': types[path.extname(file)] || 'application/octet-stream',
         'Cache-Control': 'no-store',
         'Content-Length': data.length,

@@ -1013,6 +1013,14 @@ scenario('macao-sunday-options', async () => {
   await view(320, 660);
   await go(mac, 'd3');
   assert.equal(await p.locator('[data-afternoon]').count(), 4);
+  const film = '#d3 .afternoon .guide-film';
+  assert.equal(await one('#home .guide-film').getAttribute('href'), './itinerary.mp4');
+  assert.equal(await one(film).getAttribute('href'), './sunday.mp4');
+  assert.equal(await one(film).getAttribute('target'), '_blank');
+  assert.match(await one(film).innerText(), /1:53.*12 MB.*需連網/);
+  await p.emulateMedia({ media: 'print' });
+  assert.equal(await one(film).isVisible(), false);
+  await p.emulateMedia({ media: 'screen' });
   for (const [key, stop, path, time] of [
     ['art', '藝術散步', 'hotel-show', '16:00'],
     ['photo', '水晶金殿', 'hotel-londoner', '16:00'],
@@ -1027,6 +1035,7 @@ scenario('macao-sunday-options', async () => {
     const rows = await one('#d3 .schedule:visible').innerText();
     assert.ok(rows.includes(stop) && rows.includes('17:50') && rows.includes('金映閣'));
     assert.equal(rows.includes('摩天輪'), key === 'regular');
+    await target(film);
     await shot('sunday-' + key, '.afternoon');
     await tap('#d3 [data-scope=pm]');
     assert.equal(await one('#d3 .road-selected').getAttribute('data-path'), path);
