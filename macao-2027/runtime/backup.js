@@ -64,9 +64,14 @@ function parseBackup(code){
  const personalPack=v===2?data.packing:undefined;
  if(personalPack!==undefined&&!engine.validPacking(personalPack))throw Error('Invalid packing list');
  if(clocks!==undefined){
-  if(data.tripId!==trip.id||!clocks||typeof clocks!=='object'||Array.isArray(clocks)||
-     Object.keys(clocks).length!==clockBackups.size)throw Error('Clock set mismatch');
+  if(data.tripId!==trip.id||!clocks||typeof clocks!=='object'||Array.isArray(clocks))throw Error('Clock set mismatch');
+  // v3.6 had all the same schedules except these three Sunday afternoons.
+  const added=['d3-art','d3-photo','d3-rest'];
+  const size=Object.keys(clocks).length;
+  const legacy=size===clockBackups.size-added.length&&added.every(k=>!Object.hasOwn(clocks,k));
+  if(!legacy&&size!==clockBackups.size)throw Error('Clock set mismatch');
   for(const [k,c] of clockBackups){
+   if(legacy&&added.includes(k))continue;
    const entry=clocks[k];
    if(entry?.signature!==c.signature||!c.valid(entry.actual))throw Error('Clock mismatch');
    clocks[k]={signature:c.signature,actual:entry.actual};
@@ -97,7 +102,7 @@ function parseBackup(code){
 function persistBackup(data){
  const entries=[[vaultKey,data.vault],[cashKey,data.cash],[rateKey,data.rates],[storeKey,data.checks]];
  if(data.personalPack)entries.push([packingKey,data.personalPack]);
- if(data.clocks)for(const [k,c] of clockBackups)entries.push([c.storageKey,data.clocks[k]]);
+ if(data.clocks)for(const [k,c] of clockBackups)if(data.clocks[k])entries.push([c.storageKey,data.clocks[k]]);
  if(data.stars)entries.push([favoritesKey,data.stars]);
  if(data.kit)entries.push([dayKitKey,data.kit]);
  if(data.notes)for(const [day,text] of Object.entries(data.notes))entries.push([journalPrefix+day,text]);
@@ -131,7 +136,7 @@ id('vault-import-apply').onclick=async()=>{
   (data.kit?'將取代每日出門清單。':'保留每日出門清單。')+
   (data.personalPack?'將取代個人打包清單 '+data.personalPack.length+' 項。':'保留個人打包清單。')+
   (data.notes?'將取代五天日記，含空白日。':'保留本機日記。')+
-  (data.clocks?'將取代各方案的實際到離時間，含空白紀錄。':'保留本機校時。');
+  (data.clocks?'將取代備份內各方案的實際到離時間，含空白紀錄。備份未列的方案保留原紀錄。':'保留本機校時。');
  if(!confirm(summary+'\n將取代目前的備忘、帳本、清單與匯率，確定匯入？'))return;
  try{persistBackup(data)}catch{
   vaultStatus.textContent='儲存失敗，請保留原備份並檢查瀏覽器儲存空間。';return;
@@ -146,7 +151,7 @@ id('vault-import-apply').onclick=async()=>{
  if(data.notes)for(const [day,{input,status}] of journals){
   input.value=data.notes[day];status.textContent='已從私人備份還原。';
  }
- if(data.clocks)for(const [k,c] of clockBackups)c.restore(data.clocks[k].actual);
+ if(data.clocks)for(const [k,c] of clockBackups)if(data.clocks[k])c.restore(data.clocks[k].actual);
  updateProgress();closeImport();id('recap').open=false;
  vaultStatus.textContent='已匯入。'+summary;
  notify('已匯入本機備份。');

@@ -13,7 +13,8 @@ export function macaoRoutes(t, details) {
         .map((s, i) => {
           if (!s.at || !s.end) throw Error('澳門校時需要完整的起訖時間 ' + day.id + '/' + s.id);
           const k = [day.id, v.id, s.id].join(':');
-          const body = (details[k] || '<p>{{note}}</p>')
+          const shared = day.id === 'd3' && ['art', 'photo', 'rest'].includes(v.id) && details['d3:regular:' + s.id];
+          const body = (details[k] || shared || '<p>{{note}}</p>')
             .replace('{{note}}', () => esc(s.note))
             .replace('{{fare}}', () => s.taxi?.join('–') || '');
           const query = s.place ? t.places[s.place].query : s.query;

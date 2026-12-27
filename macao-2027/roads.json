@@ -123,5 +123,15 @@
     "mode": "taxi",
     "meters": 1666,
     "line": "{dkfi@}lhrwEQ?sEiAuDeCkCyDiAoEa@yFw@eIy@qFu@_DqAmBcDyAyUaIaOWoACiLSqIOoKSkHMgWc@w[k@}nBiDw^o@qw@uAaJO_MYoEqB_Q{@sAm@w@iAo@aBgAiCo@uCeA{FMaAR_NZ_SDeD\\kUt@_g@z@yj@r@}k@bA_j@?uAXiPt@_f@BgBa@{BeAiB_Aq@i@[oB[sIh@_Jj@kTbC{@t@g@v@Kx@FjCDv@`@hBt@~@lAb@~BFlBJrAX|@^r@t@\\dAAfA_@~Au@lAsAx@uBr@yCd@qD`@qDNkC?qBGcHOgGOyISeEGo@Cq@Gi@S??"
+  },
+  "hotel-londoner": {
+    "mode": "taxi",
+    "meters": 2300,
+    "line": "}uyfi@icbrwEl@VXh@JfAi@nj@FjA@TXtAd@p@jEDnJH|@@nx@xAzjArB~@BfATpAp@|G`Fhj@dAhRZtHNnhAvBxMTzBDpAOdBk@nBuA`@a@nAaBt@kB`@_CDyB@_AnA_}@FeDt@wi@T_Of@w\\@m@vCisBPoK^cYcBqE{BoD{CuBkHMgWc@w[k@}nBiDw^o@qw@uAaJO_MYoEqB_Q{@sAm@w@iAo@aBgAiC~PZdb@t@nABjR\\lc@v@xWd@de@x@hAaAr@w@R{@V{A@o@FuEKuAQmAc@{@{@_@aACeAGu@Q_@UYYOa@Qc@Gk@BaAPeAb@u@rAc@pAe@t@GzK@"
+  },
+  "londoner-show": {
+    "mode": "taxi",
+    "meters": 1753,
+    "line": "ywrfi@knlrwEtI@~CNtAVjA\\xAdBR|@CbAEr@Wz@e@x@e@Xs@HqA@eFKiAd@w@t@[x@_@fAMnC?vAVfBTz@\\d@t@dA`A~@dd@x@f]l@|LTvHLnU`@v@lAZdBCjB_@dB_AvAgWc@w[k@}nBiDw^o@qw@uAaJO_MYoEqB_Q{@sAm@w@iAo@aBgAiCo@uCeA{FMaAR_NZ_SDeD\\kUt@_g@z@yj@r@}k@bA_j@?uAXiPt@_f@BgBa@{BeAiB_Aq@i@[oB[sIh@_Jj@kTbC{@t@g@v@Kx@FjCDv@`@hBt@~@lAb@~BFlBJrAX|@^r@t@\\dAAfA_@~Au@lAsAx@uBr@yCd@qD`@qDNkC?qBGcHOgGOyISeEGo@Cq@Gi@S??"
   }
 }

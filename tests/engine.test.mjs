@@ -29,7 +29,7 @@ test('Macao keeps Saturday evening at the hotel and Monday at the Science Center
     assert.match(saturday.stops.at(-2).name, /大運河/);
     assert.deepEqual(guide.estimate(trip, saturday).taxi, [141, 171]);
     const museums = monday.stops.map(s => s.place).filter(k => ['race', 'science'].includes(k));
-    assert.deepEqual(museums, id === 'dual' ? ['science', 'race'] : [id === 'race' ? 'race' : 'science']);
+    assert.deepEqual(museums, id === 'dual' ? ['science', 'race'] : [id.endsWith('race') ? 'race' : 'science']);
   }
   const events = guide.calendar(trip, 'regular');
   assert.match(events, /澳門科學館/);
@@ -41,7 +41,18 @@ test('Macao keeps Saturday evening at the hotel and Monday at the Science Center
     const sunday = guide.schedule(trip, id).days[2];
     const wheel = ['regular', 'race'].includes(id);
     assert.equal(sunday.stops.some(s => s.place === 'wheel'), wheel);
-    assert.equal(guide.calendar(trip, id).includes('金映閣'), wheel);
+    const late = !['early', 'dual'].includes(id);
+    const calendar = guide.calendar(trip, id);
+    assert.equal(calendar.includes('金映閣'), late);
+    if (late) {
+      assert.equal(calendar.includes('摩天輪'), wheel);
+      assert.equal(calendar.includes('倫敦人'), id.startsWith('photo'));
+      assert.equal(calendar.includes('藝術散步'), id.startsWith('art'));
+      assert.deepEqual(sunday.stops.slice(-4).map(s => s.at), ['17:50','19:00','19:30','21:00']);
+      assert.equal(sunday.stops[3].end, id.startsWith('rest') ? '17:10' : '16:00');
+      assert.equal(sunday.stops[4].at, sunday.stops[3].end);
+      if (!wheel) assert.deepEqual(guide.estimate(trip, sunday).taxi, id.startsWith('photo') ? [69,99] : [46,66]);
+    }
     if (wheel) {
       assert.deepEqual(sunday.stops.slice(4).map(s => s.at), ['16:00','16:30','17:20','17:50','19:00','19:30','21:00']);
       assert.deepEqual(sunday.stops.slice(4).filter(s => s.place).map(s => s.place), ['wheel', 'show', 'hotel']);
@@ -89,7 +100,7 @@ test('only future flexible stops are suggested as delays grow', () => {
   assert.equal(guide.activeStop(times, 40), null);
 });
 
-test('all four plans charge only the active route, and count each venue once per day', () => {
+test('Macao plans charge only the active route, and count each venue once per day', () => {
   const trip = data('macao-2027');
   const cost = (plan) =>
     guide.sumRanges(guide.schedule(trip, plan).days.map((day) => guide.estimate(trip, day).total));
@@ -97,6 +108,11 @@ test('all four plans charge only the active route, and count each venue once per
   assert.deepEqual(cost('dual'), [5282, 7696.4]);
   assert.deepEqual(cost('early'), [3891, 6171]);
   assert.deepEqual(cost('race'), [4509, 6931]);
+  for (const plan of ['art','rest','photo']) {
+    const base = plan === 'photo' ? [4130, 6552] : [4107, 6519];
+    assert.deepEqual(cost(plan), base);
+    assert.deepEqual(cost(plan + '-race'), base.map(n => n + 75));
+  }
   const day = {
     stops: [{ place: 'race' }, { place: 'race' }],
     costs: [{ label: '成人', amount: [10, 12], quantity: 2 }],

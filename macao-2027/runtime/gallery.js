@@ -23,7 +23,8 @@ function setArtZoom(large,point){
 function displayCard(day){
  pageNumber=day;
  const choices=albumOptions[day];
- const selected=choices?.includes(albumPlan)?albumPlan:'regular';
+ const variant=trip.plans.find(p=>p.id===albumPlan)?.choices['d'+day]||albumPlan;
+ const selected=choices?.includes(variant)?variant:'regular';
  const keyFor=value=>day?'day-'+day+(value==='regular'?'':'-'+value):'overview';
  const key=keyFor(selected);
  const cards=id('poster-files').content;

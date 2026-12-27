@@ -119,12 +119,20 @@ function updateLiveTrip(){
   strip.replaceChildren();
  }
 }
-all('[data-choice]').forEach(btn=>btn.addEventListener('click',()=>{
+all('[data-choice],[data-afternoon]').forEach(btn=>btn.addEventListener('click',()=>{
  if(btn.getAttribute('aria-pressed')==='true')return;
- plan=btn.dataset.choice;mark();
+ const {d3,d4}=trip.plans.find(p=>p.id===plan).choices;
+ const {choice,afternoon,day}=btn.dataset;
+ if(afternoon||day==='mon'&&choice!=='dual'){
+  // Keep the two single-museum Mondays independent of Sunday's late-show route.
+  const sun=afternoon||(!['dual','early'].includes(d3)&&d3)||'regular';
+  const mon=(afternoon?d4:choice)==='race'?'race':'regular';
+  plan=trip.plans.find(p=>(p.choices.d3||'regular')===sun&&(p.choices.d4||'regular')===mon).id;
+ }else plan=choice;
+ mark();
  try{history.replaceState(null,'',hashFor(dest,plan))}catch(e){location.hash=hashFor(dest,plan)}
  const m={regular:'週一吃黃枝記，逛科學館',dual:'週日吃旋轉午餐，週一逛兩館',race:'週一午餐後逛賽車館',early:'下午場備案，週一逛科學館'};
- notify(m[plan]);
+ notify(afternoon?btn.querySelector("strong").textContent+" · 17:50 金映閣":m[choice]);
 }));
 all('a[href^="#"]').forEach(el=>el.addEventListener('click',e=>{
  if(location.hash===el.getAttribute('href')){e.preventDefault();render(false)}

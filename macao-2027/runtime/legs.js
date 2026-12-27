@@ -30,6 +30,8 @@ function routeDay(active){
   'hotel-teamlab':'吃完蛋塔，預留找路時間到金光會展 F 館。',
   'teamlab-hotel':'先到一樓北方館午餐，餐後回房休息。',
   'teamlab-tower':'從 F 館走約 690 公尺到西翼大堂，再叫車到旅遊塔。',
+  'hotel-londoner':'搭的士到澳門倫敦人正門，沿指標往水晶金殿。',
+  'londoner-show':'17:20 從倫敦人搭車到新濠天地，先去一樓金映閣。',
   'hotel-wheel':'從西翼搭的士到新濠影滙，往東翼 3 樓找影滙之星。',
   'wheel-show':'17:20 離開摩天輪，直達新濠天地一樓金映閣。晚餐後走到對面的劇院。',
   'hotel-show':'請司機送到新濠天地靠近水舞間劇院的入口。',
@@ -67,7 +69,7 @@ function routeDay(active){
   views.push({key:'city',title:'半島',start:1,end:legs.length-1});
  }else if(split>0&&split<legs.length){
   views.push({key:'am',title:'上午',start:0,end:split},
-   {key:'pm',title:active.id==='d3'&&active.variant==='regular'?'午後與晚間':active.variant==='dual'&&active.id==='d3'?'晚間':'下午',start:split,end:legs.length});
+   {key:'pm',title:active.id==='d3'&&!['dual','early'].includes(active.variant)?'午後與晚間':active.variant==='dual'&&active.id==='d3'?'晚間':'下午',start:split,end:legs.length});
  }
  if(legs.length>1)views.push({key:'leg',title:'單段'});
  function liveLeg(){

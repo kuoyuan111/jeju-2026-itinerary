@@ -875,7 +875,7 @@ scenario('macao-subnav-tools', async () => {
   assert.match(await one('#taxi-warn').innerText(), /唔係路氹「永利皇宮」/);
   await tap('#taxi-close');
   await one('#taxiCard').waitFor({ state: 'hidden' });
-  assert.equal(await p.locator('#taxi-pick option').count(), 18);
+  assert.equal(await p.locator('#taxi-pick option').count(), 19);
   await tap('.more a[href="#food"]');
   await one('#food').waitFor();
   await tap('#food .sub-nav button:nth-child(2)');
@@ -884,7 +884,7 @@ scenario('macao-subnav-tools', async () => {
   await one('#taxiCard[open]').waitFor();
   await tap('#taxi-close');
   await one('#taxiCard').waitFor({ state: 'hidden' });
-  assert.equal(await p.locator('#taxi-pick option').count(), 18);
+  assert.equal(await p.locator('#taxi-pick option').count(), 19);
 });
 
 scenario('macao-fast-entry', async () => {
@@ -1007,6 +1007,52 @@ scenario('macao-street-map', async () => {
   await p.emulateMedia({ media: 'print' });
   assert.ok(await one('#d4 .route-map').isHidden());
   await p.emulateMedia({ media: 'screen' });
+});
+
+scenario('macao-sunday-options', async () => {
+  await view(320, 660);
+  await go(mac, 'd3');
+  assert.equal(await p.locator('[data-afternoon]').count(), 4);
+  for (const [key, stop, path, time] of [
+    ['art', '藝術散步', 'hotel-show', '16:00'],
+    ['photo', '水晶金殿', 'hotel-londoner', '16:00'],
+    ['rest', '威尼斯人至新濠天地', 'hotel-show', '17:10'],
+    ['regular', '摩天輪', 'hotel-wheel', '16:00'],
+  ]) {
+    const selector = '[data-afternoon="' + key + '"]';
+    await target(selector);
+    await tap(selector);
+    assert.equal(await one(selector).getAttribute('aria-pressed'), 'true');
+    assert.equal(await p.locator('#d3 .schedule:visible').count(), 1);
+    const rows = await one('#d3 .schedule:visible').innerText();
+    assert.ok(rows.includes(stop) && rows.includes('17:50') && rows.includes('金映閣'));
+    assert.equal(rows.includes('摩天輪'), key === 'regular');
+    await shot('sunday-' + key, '.afternoon');
+    await tap('#d3 [data-scope=pm]');
+    assert.equal(await one('#d3 .road-selected').getAttribute('data-path'), path);
+    assert.ok((await one('#d3 .leg-info').innerText()).includes(time + ' 出發'));
+    if (key === 'photo') {
+      await tap('#d3 .leg-pager button:last-child');
+      assert.equal(await one('#d3 .road-selected').getAttribute('data-path'), 'londoner-show');
+    }
+    await fit();
+  }
+  await tap('[data-afternoon=photo]');
+  await tap('.nav a[href^="#d4"]');
+  await tap('#d4 [data-choice=race]');
+  assert.equal(new URL(p.url()).hash, '#d4~photo-race');
+  await p.reload();
+  await tap('#d4 [data-postcard]');
+  await one('#poster-image').waitFor();
+  assert.equal(await one('#poster-save').getAttribute('download'), 'macao-2027-day-4-race.jpg');
+  await p.keyboard.press('Escape');
+  await tap('.nav a[href^="#d3"]');
+  assert.equal(await one('[data-afternoon=photo]').getAttribute('aria-pressed'), 'true');
+  await tap('[data-afternoon=rest]');
+  assert.equal(new URL(p.url()).hash, '#d3~rest-race');
+  await tap('.nav a[href^="#d4"]');
+  await tap('#d4 [data-choice=regular]');
+  assert.equal(new URL(p.url()).hash, '#d4~rest');
 });
 
 scenario('macao-return-route', async () => {

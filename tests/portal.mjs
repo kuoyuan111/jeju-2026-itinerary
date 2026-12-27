@@ -522,7 +522,7 @@ try {
       );
     }
   }
-  assert.equal(seen.size, 9);
+  assert.equal(seen.size, 12);
   await click('#home [data-plan="regular"]');
   await selected('**/index.html#home');
   await click('.nav a[href="#d3"]');
@@ -539,7 +539,7 @@ try {
   await page.selectOption('#convert-base', 'TWD');
   await fill('#convert-value', '412');
   assert.equal(await txt('#converted'), 'MOP 103 · HKD 100');
-  console.log('Direct Macao data rendering, all nine schedules, departure lead and three currencies passed.');
+  console.log('Direct Macao data rendering, all twelve schedules, departure lead and three currencies passed.');
   const sizes = [320, 360, 390, 430, 540, 620, 621, 768, 820, 931, 1024, 1320];
   for (const rel of ['index.html', 'jeju-2026/index.html', 'macao-2027/index.html']) {
     await visit(local(rel));

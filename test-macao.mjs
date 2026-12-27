@@ -446,7 +446,9 @@ try {
     assert.equal(await page.locator('.stop:not(:has(.leg))').count(), 0);
     for (const price of await page.locator('.meal-price').allTextContents()) assert.match(price, /(?:MOP|NT\$) [0-9]/);
     assert.match(await page.locator('#d4 .breakfast .meal-price').last().textContent(), /1,194\.60/);
-    assert.deepEqual(await page.locator('.leg.indoor-distance').evaluateAll(nodes => nodes.map(n => n.closest('.stop').dataset.step)), ['d2:regular:canal', 'd2:regular:dinner', 'd3:regular:wheel', 'd3:regular:jin-ying', 'd3:regular:activity-4']);
+    assert.deepEqual(await page.locator('.leg.indoor-distance').evaluateAll(nodes => nodes.map(n => n.closest('.stop').dataset.step)), ['d2:regular:canal', 'd2:regular:dinner', 'd3:regular:wheel', 'd3:regular:jin-ying', 'd3:regular:activity-4',
+      'd3:art:art', 'd3:art:walk', 'd3:art:jin-ying', 'd3:art:activity-4',
+      'd3:photo:londoner', 'd3:photo:jin-ying', 'd3:photo:activity-4', 'd3:rest:jin-ying', 'd3:rest:activity-4']);
     for (const leg of await page.locator('.leg.indoor-distance').allTextContents()) assert.match(leg, /步行距離依.+而定/);
     for (const leg of await page.locator('.leg:not(.indoor-distance)').allTextContents()) assert.match(leg, /[0-9] 公[里尺]/);
     // Include collapsed alternatives and transport notes as well as the selected itinerary.
@@ -849,7 +851,7 @@ try {
           await page.route(localUrl,route=>route.continue(),{times:1});
           await page.goto(localUrl);
           assert.equal(await page.locator('.travel-nav, .travel-switch, #travel-picker').count(),0);
-          assert.equal(await page.locator('#taxi-pick option').count(),18);
+          assert.equal(await page.locator('#taxi-pick option').count(),19);
           await quick();
           assert.equal(await page.locator('#quick-share button').count(),2);
         } finally {
@@ -951,7 +953,7 @@ try {
     await importBackup({...basic,v:1});
     await page.reload();
     assert.equal(await diary.locator('textarea').inputValue(), 'RESTORED-旅程');
-    assert.equal(await page.locator('#d3 .day-kit:has(input:checked)').count(), 3);
+    assert.equal(await page.locator('#d3 .day-kit:has(input:checked)').count(), 6);
     await nav('rides');
     const receipt = async name => {
       await page.fill('#cash-form [name=item]',name);

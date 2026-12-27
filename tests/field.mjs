@@ -176,7 +176,7 @@ field('clock-backup', async ({ p, go, click, loc, fill, download, text }) => {
   await click('#backup-clocks');
   const full = await backup();
   assert.equal(full.clocks['d3-dual'].actual[0], 648);
-  assert.equal(Object.keys(full.clocks).length, 9);
+  assert.equal(Object.keys(full.clocks).length, 12);
   assert.ok(!('notes' in full));
   await click('.nav a[href="#d3~dual"]');
   await change('10:55');
@@ -194,8 +194,27 @@ field('clock-backup', async ({ p, go, click, loc, fill, download, text }) => {
   await load(full);
   await click('.nav a[href="#d3~dual"]');
   assert.equal(await loc('#d3 input[id^="departure-"]:visible').inputValue(), '10:48');
+  await click('#d3 [data-choice=regular]');
+  await click('[data-afternoon=art]');
+  await change('10:51');
+  await click('.nav a[href="#prep~art"]');
+  await click('#vault-import-toggle');
+  const legacy = structuredClone(full);
+  for (const key of ['d3-art','d3-photo','d3-rest']) delete legacy.clocks[key];
+  const partial = structuredClone(legacy);
+  delete partial.clocks['d3-dual'];
+  await load(partial);
+  assert.match(await text('#vault-status'), /未覆蓋/);
+  legacy.clocks['d3-dual'].actual[0] = 650;
+  p.once('dialog', d => d.accept());
+  await load(legacy);
   await p.reload();
-  assert.equal(await loc('#d3 input[id^="departure-"]:visible').inputValue(), '10:48');
+  await click('.nav a[href="#d3~art"]');
+  assert.equal(await loc('#d3 input[id^="departure-"]:visible').inputValue(), '10:51');
+  await click('#d3 [data-choice=dual]');
+  assert.equal(await loc('#d3 input[id^="departure-"]:visible').inputValue(), '10:50');
+  await p.reload();
+  assert.equal(await loc('#d3 input[id^="departure-"]:visible').inputValue(), '10:50');
 });
 
 field('now', async ({ go, p, click, text, loc, fill }) => {

@@ -238,9 +238,12 @@ function updateResume(){
 }
 function mark(){
  all('.variant').forEach(el=>el.hidden=!el.dataset.for.split(' ').includes(plan));
+ const choices=trip.plans.find(p=>p.id===plan).choices;
+ const afternoon=choices.d3||'regular';
+ all('[data-afternoon]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.afternoon===afternoon)));
  all('button[data-choice]').forEach(btn=>{
   const day=btn.closest('.panel').id;
-  const name=trip.plans.find(p=>p.id===plan).choices[day]||'regular';
+  const name=day==='d3'&&!['dual','early'].includes(afternoon)?'regular':choices[day]||'regular';
   btn.setAttribute('aria-pressed',String(name===btn.dataset.choice));
  });
  all('a[href^="#"]').forEach(el=>{

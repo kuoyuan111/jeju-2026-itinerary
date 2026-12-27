@@ -101,7 +101,7 @@ function refreshTrip(redraw=true){
  const days=Object.keys(dayDates).map(dayDetails);
  for(const item of days){
   const panel=id(item.day);
-  const version=panel.querySelector('.plans [aria-pressed="true"]');
+  const version=panel.querySelector('.afternoon [aria-pressed="true"] strong')||panel.querySelector('.plans [aria-pressed="true"]');
   const title=dayDates[item.day]+(version?' '+version.textContent:'');
   const box=panel.querySelector('.estimate');
   estimate(box,title,item.total,item.costs,item.notes);
