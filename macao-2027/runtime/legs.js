@@ -30,7 +30,7 @@ function routeDay(active){
   'wheel-wynn':'到路氹永利皇宮南門，別去半島的永利澳門。',
   'hotel-teamlab':'吃完蛋塔，預留找路時間到金光會展 F 館。',
   'teamlab-hotel':'先到一樓北方館午餐，餐後回房休息。',
-  'teamlab-tower':'離開展館後叫車到澳門旅遊塔，前往旋轉餐廳。',
+  'teamlab-tower':'從 F 館走約 690 公尺到西翼大堂，再叫車到旅遊塔。',
   'hotel-show':'請司機送到新濠天地靠近水舞間劇院的入口。',
   'show-hotel':'散場後直接回威尼斯人，預留候車和走回客房的時間。',
   'hotel-egg':'西翼大堂搭「澳門中區」線，下車再步行至馬統領圍。',
@@ -58,7 +58,7 @@ function routeDay(active){
    (from.row.stop.journey&&from.key==='sands'?from.row:null);
   const clock=ride?.times[0]||from.row.times[1];
   const tip=tips[pair]||to.row.stop.note;
-  return {from,to,mode,label,clock,tip,fare};
+  return {from,to,pair,mode,label,clock,tip,fare};
  });
  const split=visits.findIndex((v,i)=>i>0&&v.key==='hotel');
  const views=[{key:'all',title:'全程',start:0,end:legs.length}];

@@ -958,7 +958,9 @@ scenario('macao-street-map', async () => {
   await target('#d4 .expand-route');
   // On zooming back, previously hidden markers must be measured at full width.
   await tap('#d4 .leaflet-control-zoom-in');
+  await tap('#d4 .leaflet-control-zoom-in');
   await p.waitForSelector('#d4 .route-pin[hidden]', { state: 'attached' });
+  await tap('#d4 .leaflet-control-zoom-out');
   await tap('#d4 .leaflet-control-zoom-out');
   await p.waitForFunction(() => !document.querySelector('#d4 .route-pin[hidden]'));
   await checkLabels(8);
@@ -981,14 +983,14 @@ scenario('macao-street-map', async () => {
   assert.match(await one('#taxi-main').innerText(), /賽車/);
   await tap('#taxi-close');
   await p.context().setOffline(true);
-  await one('#d4 .day-map').waitFor({ state: 'hidden' });
+  await one('#d4 .day-map[data-base=local] canvas.leaflet-tile-loaded').waitFor();
   assert.equal(await p.locator('#d4 .route-card a').count(), 0);
   await tap('#d4 .leg-pager button:first-child');
   await tap('#d4 .leg-taxi');
   assert.match(await one('#taxi-main').innerText(), /高園街/);
   await tap('#taxi-close');
   await p.context().setOffline(false);
-  await tap('#d4 .map-retry');
+  await one('#d4 .day-map[data-base=online] img.leaflet-tile-loaded').waitFor();
   await one('#d4 .route-pin').waitFor();
   await checkLabels(2);
   assert.match(await one('#d4 .leg-info').innerText(), /高園街/);
@@ -1000,6 +1002,8 @@ scenario('macao-street-map', async () => {
   await tap('#d4 .route-list button:nth-child(5)');
   assert.match(await one('#d4 .leg-info').innerText(), /大三巴 → 科學館/);
   assert.match(await one('#d4 .leg-info').innerText(), /步行到高園街/);
+  assert.deepEqual(await p.locator('#d4 .road-selected').evaluateAll(lines => lines.map(l => l.dataset.path)), ['ruins-gaoyuan','gaoyuan-science']);
+  assert.match(await one('#d4 .road-transfer a').getAttribute('href'), /travelmode=walking.*22.198054/);
   await p.emulateMedia({ media: 'print' });
   assert.ok(await one('#d4 .route-map').isHidden());
   await p.emulateMedia({ media: 'screen' });
@@ -1014,10 +1018,13 @@ scenario('macao-return-route', async () => {
   await tap('#d3 [data-scope=pm]');
   await checkLabels(2);
   assert.match(await one('#d3 .leg-info').innerText(), /18:40 出發/);
+  assert.equal(await p.locator('#d3 .road-taxi').count(), 2);
+  assert.equal(await one('#d3 .road-selected').getAttribute('data-path'), 'hotel-show');
   const arrow = '#d3 .leg-arrow span';
   const out = await css(arrow, 'transform');
   await tap('#d3 .leg-pager button:last-child');
   assert.notEqual(await css(arrow, 'transform'), out);
+  assert.equal(await one('#d3 .road-selected').getAttribute('data-path'), 'show-hotel');
   assert.match(await one('#d3 .leg-info').innerText(), /水舞間 → 威尼斯人/);
   assert.equal(await one('#d3 .route-list [aria-pressed=true]').textContent(), '5 威尼斯人');
   await tap('#d3 .schedule:visible .dwell-guard > summary');
@@ -1057,7 +1064,7 @@ scenario('macao-route-recovery', async () => {
   await p.route(tiles, r => r.abort());
   await tap('#d4 [data-scope=leg]');
   await one('#d4 .map-retry').waitFor();
-  assert.ok(await one('#d4 .day-map').isHidden());
+  await one('#d4 .day-map[data-base=local] canvas.leaflet-tile-loaded').waitFor();
   assert.ok(await one('#d4 .atlas:visible img').isVisible());
   assert.match(await one(title).innerText(), /大三巴 → 高園街的士站/);
   await p.unroute(tiles);
@@ -1103,6 +1110,50 @@ scenario('macao-route-short-screen', async () => {
     await one('#d3 [data-scope=leg][aria-pressed=true]').waitFor();
     await tap('#d3 [data-scope=am]');
   }
+});
+
+scenario('macao-road-options', async () => {
+  await view(320, 660);
+  await streetMap('d4');
+  const paths = day => p.locator('#' + day + ' .road-selected').evaluateAll(lines => lines.map(l => l.dataset.path));
+  await tap('#d4 [data-road-option=true]');
+  assert.deepEqual(await paths('d4'), ['wong-plaza']);
+  assert.match(await one('#d4 .route-note').innerText(), /393 m/);
+  assert.equal(new URL(await one('#d4 .leg-nav').getAttribute('href')).searchParams.get('destination'), '22.196918,113.540866');
+  await tap('#d4 .leg-pager button:last-child');
+  assert.deepEqual(await paths('d4'), ['plaza-gaoyuan']);
+  await tap('#d4 [data-road-option=false]');
+  assert.deepEqual(await paths('d4'), ['ruins-gaoyuan']);
+  await checkLabels(2);
+  await p.context().setOffline(true);
+  await go(mac, 'd5');
+  await one('#d5 .day-map[data-base=local] canvas.leaflet-tile-loaded').waitFor();
+  assert.deepEqual(await paths('d5'), ['main-airport']);
+  await tap('#d5 .route-list button:first-child');
+  assert.match(await one('#taxi-main').innerText(), /正門/);
+  await tap('#taxi-close');
+  await tap('#d5 [data-road-option=false]');
+  assert.deepEqual(await paths('d5'), ['hotel-airport']);
+  assert.match(await one('#d5 .route-note').innerText(), /5.16 km/);
+  await checkLabels(2);
+  await go(mac, 'd3~dual');
+  await tap('#d3 [data-scope=am]');
+  await tap('#d3 .leg-pager button:last-child');
+  assert.deepEqual(await paths('d3'), ['indoor', 'hotel-tower']);
+  await go(mac, 'd1');
+  assert.deepEqual(await paths('d1'), ['shuttle']);
+  assert.match(await one('#d1 .route-note').innerText(), /接駁示意/);
+});
+
+scenario('macao-atlas-fallback', async () => {
+  await go();
+  await p.locator('#street-data').evaluate(el => { el.textContent = '{}'; });
+  await p.evaluate(() => { location.hash = 'd2'; });
+  await one('#d2 .map-retry').waitFor();
+  assert.ok(await one('#d2 .day-map').isHidden());
+  assert.ok(await one('#d2 .atlas:visible img').isVisible());
+  await tap('#d2 .leg-taxi');
+  assert.match(await one('#taxi-main').innerText(), /熊貓/);
 });
 
 // Register a failure even when a typo filters out every scenario, so after() closes Chromium.

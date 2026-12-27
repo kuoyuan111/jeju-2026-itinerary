@@ -624,9 +624,10 @@ field('offline-map', async ({ ctx, go, p, loc, click, text }) => {
   }));
   await p.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ path: 'dist/site/icon-192.png' }));
   await ctx.setOffline(false);
-  await click('#d2 .map-retry');
+  await loc('#d2 .day-map[data-base=online] img.leaflet-tile-loaded').waitFor();
   await loc('#d2 .leaflet-marker-icon').waitFor();
   await ctx.setOffline(true);
+  await loc('#d2 .day-map[data-base=local] canvas.leaflet-tile-loaded').waitFor();
   await loc('#d2 .route-list [aria-label*="離線司機卡"]').waitFor();
   assert.equal(await p.locator('#d2 .map-retry').count(), 1);
   await ctx.setOffline(false);

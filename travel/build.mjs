@@ -6,7 +6,6 @@ import { readPicture } from './art.mjs';
 import { evidencePanel } from './evidence.mjs';
 import { starterArchive } from '../tools/starter.mjs';
 import { journeyEngine } from './engine.mjs';
-import { routeTools } from './maps.mjs';
 import { macaoRoutes } from './macao.mjs';
 import { safe, escapeText, picker, switchLink, travelNav } from './common.mjs';
 import { validate } from './schema.mjs';
@@ -28,6 +27,8 @@ const parts = [
   'places',
   'estimates',
   'legs',
+  'roads',
+  'street-map',
   'route-labels',
   'routes',
   'browse',
@@ -55,7 +56,7 @@ function macao(trips, trip) {
     cacheKey.toString(),
     offlineFiles.toString(),
     startOffline.toString(),
-    routeTools.toString(),
+    'const roadCatalog=' + safe(JSON.parse(read('macao-2027/roads.json'))) + ';',
     captureGuide.toString(),
     forecastTools.toString(),
     showForecast.toString(),
@@ -73,11 +74,16 @@ function macao(trips, trip) {
         `<img data-card="${card.key}" data-title="${escapeText(card.title)}" alt="${escapeText(card.alt)}" src="${image(card.image)}">`
     )
     .join('\n');
+  // The family guide must also open directly from a file with no network or CDN.
+  const leaflet = read('node_modules/leaflet/dist/leaflet.js').split('//# sourceMappingURL')[0];
+  const leafletCSS = read('node_modules/leaflet/dist/leaflet.css').replace(/url\(images\/[^)]+\)/g, 'none');
   const tokens = {
+    leaflet: '/*' + read('node_modules/leaflet/LICENSE') + '*/\n' + leaflet,
+    streets: safe(JSON.parse(read('macao-2027/streets.json'))),
     references: evidencePanel(trip),
     album,
     runtime,
-    skin: skin + '\n' + switchStyle + '\n' + read('travel/companion.css') + '\n' + read('travel/phone.css'),
+    skin: leafletCSS + '\n' + skin + '\n' + switchStyle + '\n' + read('travel/companion.css') + '\n' + read('travel/phone.css'),
     icons: symbols,
     skyline: sky,
     travelNav,

@@ -11,6 +11,7 @@ function notify(t){clearTimeout(timer);id('msg').textContent=t;timer=setTimeout(
 const places=Object.fromEntries(Object.entries(trip.places).map(([key,p])=>[key,[p.name,p.lat,p.lng]]));
 const taxiCards=Object.fromEntries(Object.entries(trip.places).map(([key,p])=>[key,{title:p.local,sub:p.address,en:p.en,note:p.caution}]));
 const extraTaxiCards={
+ 'main-lobby':{name:'威尼斯人正門',local:'澳門威尼斯人・正門大堂',address:'路氹連貫公路側，請向禮賓確認上車區',en:'The Venetian Macao — Main Lobby',query:'澳門威尼斯人 正門大堂'},
  londoner:{name:'倫敦人',local:'澳門倫敦人（水晶金殿）',address:'路氹連貫公路（倫敦人正門落客）',en:'The Londoner Macao — Crystal Lobby',query:'澳門倫敦人 水晶金殿',search:'澳門 澳門倫敦人 水晶金殿'},
  parisian:{name:'巴黎人',local:'澳門巴黎人（巴黎鐵塔）',address:'路氹金光大道連貫公路（巴黎鐵塔入口）',en:'The Parisian Macao — Eiffel Tower',query:'澳門巴黎人 巴黎鐵塔',search:'澳門 澳門巴黎人 巴黎鐵塔'},
  galaxy:{name:'澳門銀河',local:'澳門銀河（鑽石大堂）',address:'路氹城望德聖母灣大馬路',en:'Galaxy Macau — Diamond Lobby',query:'澳門銀河 鑽石大堂',search:'澳門 澳門銀河 鑽石大堂'},

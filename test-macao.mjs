@@ -558,9 +558,15 @@ try {
   await page.locator('#close').click();
   for (offline of ['cdn', 'tiles']) {
     await page.reload();
-    await page.locator('#d4 .route-map .caption').getByText(/離線地圖/).waitFor();
-    assert.ok(await page.locator('#map-d4').isHidden());
-    assert.equal(await page.locator('#d4 .route-list a:visible').count(), 9);
+    if (offline === 'tiles') {
+      await page.locator('#d4 .route-map .caption').getByText(/離線地圖/).waitFor();
+      await page.locator('#map-d4 canvas.leaflet-tile-loaded').first().waitFor();
+    } else {
+      // Leaflet is embedded. Losing the CDN no longer removes the online map.
+      await page.locator('#map-d4 img.leaflet-tile-loaded').first().waitFor();
+    }
+    assert.ok(await page.locator('#map-d4').isVisible());
+    assert.equal(await page.locator('#d4 .route-list button:visible').count(), 9);
     assert.ok(await page.locator('#d4 .atlas img:visible').first().evaluate(img => img.naturalWidth > 0));
     await checkTrip('508–648', '5,367–7,811.40');
   }
