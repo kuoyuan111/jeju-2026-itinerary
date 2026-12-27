@@ -16,10 +16,27 @@ test('plans select daily variants and leave the baseline intact', () => {
     ['regular', 'regular', 'dual', 'dual', 'regular']
   );
   assert.deepEqual(
-    guide.schedule(m, 'science').days.map((d) => d.variant),
-    ['regular', 'regular', 'regular', 'science', 'regular']
+    guide.schedule(m, 'race').days.map((d) => d.variant),
+    ['regular', 'regular', 'regular', 'race', 'regular']
   );
 });
+test('Macao keeps Saturday evening at the hotel and Monday at the Science Center', () => {
+  const trip = data('macao-2027');
+  for (const { id } of trip.plans) {
+    const [, saturday, , monday] = guide.schedule(trip, id).days;
+    assert.deepEqual(saturday.stops.filter(s => s.place).map(s => s.place), ['panda', 'cafe', 'taipa', 'hotel']);
+    assert.equal(saturday.stops.at(-2).at, '16:25');
+    assert.match(saturday.stops.at(-2).name, /大運河/);
+    assert.deepEqual(guide.estimate(trip, saturday).taxi, [141, 171]);
+    const museums = monday.stops.map(s => s.place).filter(k => ['race', 'science'].includes(k));
+    assert.deepEqual(museums, id === 'dual' ? ['science', 'race'] : [id === 'race' ? 'race' : 'science']);
+  }
+  const events = guide.calendar(trip, 'regular');
+  assert.match(events, /澳門科學館/);
+  assert.match(events, /水舞間/);
+  assert.doesNotMatch(events, /賽車|摩天輪|永利皇宮/);
+});
+
 test('local dates cross midnight by destination, independent of device time', () => {
   const at = Date.parse('2026-07-08T15:20:00Z');
   assert.equal(guide.localTime('Asia/Seoul', at).iso, '2026-07-09');
@@ -63,10 +80,10 @@ test('all four plans charge only the active route, and count each venue once per
   const trip = data('macao-2027');
   const cost = (plan) =>
     guide.sumRanges(guide.schedule(trip, plan).days.map((day) => guide.estimate(trip, day).total));
-  assert.deepEqual(cost('regular'), [4051, 6361]);
-  assert.deepEqual(cost('dual'), [5367, 7811.4]);
-  assert.deepEqual(cost('early'), [4051, 6361]);
-  assert.deepEqual(cost('science'), [3976, 6286]);
+  assert.deepEqual(cost('regular'), [3891, 6171]);
+  assert.deepEqual(cost('dual'), [5282, 7696.4]);
+  assert.deepEqual(cost('early'), [3891, 6171]);
+  assert.deepEqual(cost('race'), [3966, 6246]);
   const day = {
     stops: [{ place: 'race' }, { place: 'race' }],
     costs: [{ label: '成人', amount: [10, 12], quantity: 2 }],

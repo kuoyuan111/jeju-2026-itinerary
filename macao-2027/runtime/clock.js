@@ -127,7 +127,7 @@ function makeKit(day,schedule){
  details.append(heading);
  const tasks={
   d1:['護照與機票','託運行李與隨身包','飯店訂房資料'],
-  d2:['步行鞋與雨具','的士車資','摩天輪營運情況'],
+  d2:['步行鞋與雨具','的士車資','威尼斯人房卡'],
   d3:['teamLab 入場憑證','水舞間場次與座位','散場回飯店方式'],
   d4:['博物館票券與年齡證明','步行鞋與雨具','回程接駁與備用車資'],
   d5:['護照與回程機票','床頭、插座與保險箱','行李件數與退房叫車']
@@ -215,7 +215,9 @@ function setupDayClock(schedule,number){
  const dwellReport=dwellEl.querySelector('.dwell-report');
  const dwellClear=dwellEl.querySelector('.dwell-clear');
  const dwellDayKey=(bucket??"")+'macao-2027-dwell-v1-'+(own?'family':'travel')+'-'+day;
- const legacyDwellKey=dwellDayKey+'-'+variant;
+ // Keep prior records tied to their museum when the default itinerary changes.
+ const storageVariant=day==='d4'?({regular:'science',race:'regular'}[variant]||variant):variant;
+ const legacyDwellKey=dwellDayKey+'-'+storageVariant;
  let dwellState={start:'',limit:630};
  const dwellEntry={schedule,legacyDwellKey,state:null,sync:next=>{
   dwellState=next;
@@ -392,7 +394,7 @@ function setupDayClock(schedule,number){
   if(activeDay&&!matched&&lastProjected.length)picked='今日預定行程已結束，祝好好休息。';
   return activeDay?picked:'';
  });
- const storageKey=(bucket??"")+'macao-2027-clock-v1-'+(own?'family':'travel')+'-'+day+'-'+variant;
+ const storageKey=(bucket??"")+'macao-2027-clock-v1-'+(own?'family':'travel')+'-'+day+'-'+storageVariant;
  const signature=rows.map(r=>r.from+'-'+r.to).join(',');
  let temporary=false,draft=false;
  const inputError=doc.createElement('span');
@@ -421,7 +423,7 @@ function setupDayClock(schedule,number){
  }
  view.actual=readRecords();
  // Use the local registry to resolve storage keys. Imported data never supplies a key.
- clockBackups.set(day+'-'+variant,{
+ clockBackups.set(day+'-'+storageVariant,{
   storageKey,signature,valid,
   snapshot:()=>({signature,actual:view.actual}),
   restore:actual=>{temporary=false;view.actual=actual;paint()}

@@ -495,7 +495,7 @@ field('booking-tabs', async ({ go, ctx, p, loc, fill }) => {
 });
 
 field('search-card', async ({ go, p, fill, loc, text, click }) => {
-  for (const plan of ['', '~early', '~dual', '~science']) {
+  for (const plan of ['', '~early', '~dual', '~race', '~science']) {
     await go(mac, '#home' + plan);
     await fill('#stop-query', 'Ｄ２ 熊貓');
     assert.equal(await p.locator('#stop-results li').count(), 1);
@@ -755,7 +755,7 @@ field('quick-back', async ({ go, p, loc, click, fill, text }) => {
     await click('#quick-size');
     assert.equal(await loc('#quick').evaluate((el) => el.scrollWidth <= el.clientWidth), true);
     if (m) {
-      assert.match(await text('#quick-date small'), /賽車館/);
+      assert.match(await text('#quick-date small'), /科學館/);
       assert.match(await loc('#quick-days [aria-pressed=true]').getAttribute('aria-label'), /Day 3/);
     }
     await p.goBack();

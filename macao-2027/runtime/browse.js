@@ -221,7 +221,7 @@ function updateResume(){
    return;
   }
   if(dest!=='home')return;
-  const hash=localStorage.getItem(resumeKey)||'';
+  const hash=(localStorage.getItem(resumeKey)||'').replace(/~science$/,'');
   const [day,lastPlan='regular']=hash.slice(1).split('~');
   if(!Object.hasOwn(dayDates,day)||!cfg.includes(lastPlan)||hash!==hashFor(day,lastPlan))return;
   const go=doc.createElement('button'),forget=doc.createElement('button');

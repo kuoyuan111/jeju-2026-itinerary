@@ -123,7 +123,7 @@ all('[data-choice]').forEach(btn=>btn.addEventListener('click',()=>{
  if(btn.getAttribute('aria-pressed')==='true')return;
  plan=btn.dataset.choice;mark();
  try{history.replaceState(null,'',hashFor(dest,plan))}catch(e){location.hash=hashFor(dest,plan)}
- const m={regular:'週一吃黃枝記，逛賽車館',dual:'週日吃旋轉午餐，週一逛兩館',science:'週一午餐後逛科學館',early:'下午場備案，週一吃黃枝記'};
+ const m={regular:'週一吃黃枝記，逛科學館',dual:'週日吃旋轉午餐，週一逛兩館',race:'週一午餐後逛賽車館',early:'下午場備案，週一逛科學館'};
  notify(m[plan]);
 }));
 all('a[href^="#"]').forEach(el=>el.addEventListener('click',e=>{

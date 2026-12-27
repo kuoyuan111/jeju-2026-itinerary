@@ -453,7 +453,7 @@ scenario('map-legend', async () => {
     await target(legend + ' button');
     await shot('map-legend-' + city, legend, city === mac ? 225 : 460);
     const labels = await p.locator(legend + ' button b').allTextContents();
-    assert.deepEqual(labels, city === mac ? ['1','2','3','4','5','6','7','8'] : ['1','2','3','1']);
+    assert.deepEqual(labels, city === mac ? ['1','2','3','4','5'] : ['1','2','3','1']);
     await view(320, 620);
     if (city === jeju) await target(prefix + '.route-preview button');
     await tap(legend + ' button:nth-child(2)');
@@ -978,9 +978,9 @@ scenario('macao-street-map', async () => {
   await checkLabels(2);
   await one('#d4 .leg-arrow').waitFor();
   await tap('#d4 .leg-pager button:last-child');
-  assert.match(await one('#d4 .leg-meta').innerText(), /搭的士.*29–39/);
+  assert.match(await one('#d4 .leg-meta').innerText(), /搭的士.*39–49/);
   await tap('#d4 .leg-taxi');
-  assert.match(await one('#taxi-main').innerText(), /賽車/);
+  assert.match(await one('#taxi-main').innerText(), /科學館/);
   await tap('#taxi-close');
   await p.context().setOffline(true);
   await one('#d4 .day-map[data-base=local] canvas.leaflet-tile-loaded').waitFor();
@@ -1041,10 +1041,12 @@ scenario('macao-return-route', async () => {
   assert.match(await one('#d3 .day-map').innerText(), /旅遊塔/);
   await go(mac, 'd2');
   await one('#d2 .route-pin').waitFor();
-  await checkLabels(6);
+  await checkLabels(4);
   assert.match(await one('#d2 .leg-meta').innerText(), /49–59/);
-  await tap('#d2 [data-scope=pm]');
-  assert.match(await one('#d2 .leg-info').innerText(), /威尼斯人 → 新濠影滙摩天輪/);
+  assert.equal(await p.locator('#d2 [data-scope=pm]').count(), 0);
+  assert.doesNotMatch(await one('#d2 .schedule').innerText(), /摩天輪|永利皇宮/);
+  assert.match(await one('#d2 .schedule').innerText(), /大運河購物中心/);
+  assert.deepEqual(await p.locator('#d2-reference .taxi-btn').evaluateAll(nodes => nodes.map(n => n.dataset.taxi)), ['wheel', 'wynn']);
 });
 
 scenario('macao-route-recovery', async () => {
@@ -1055,7 +1057,7 @@ scenario('macao-route-recovery', async () => {
   assert.match(await one(title).innerText(), /大三巴 → 高園街的士站/);
   await tap('#d4 .leg-pager button:last-child');
   await target('#d4 .leg-follow');
-  assert.match(await one(title).innerText(), /高園街的士站 → 大賽車博物館/);
+  assert.match(await one(title).innerText(), /高園街的士站 → 科學館/);
   await tap('#d4 .leg-follow');
   assert.ok(await one('#d4 .leg-follow').isHidden());
   assert.match(await one(title).innerText(), /大三巴 → 高園街的士站/);
@@ -1075,7 +1077,7 @@ scenario('macao-route-recovery', async () => {
   await p.context().setOffline(true);
   await one('#d4 .map-retry').waitFor();
   await tap('#d4 .leg-pager button:last-child');
-  assert.equal(await one('#d4 .route-list [aria-current=step]').textContent(), '6 大賽車博物館');
+  assert.equal(await one('#d4 .route-list [aria-current=step]').textContent(), '6 科學館');
   await tap('#d4 .leg-follow');
   assert.equal(await one('#d4 .route-list [aria-current=step]').textContent(), '5 高園街的士站');
 });
@@ -1095,7 +1097,7 @@ scenario('macao-route-short-screen', async () => {
     assert.ok(y >= 0 && y + height <= h, 'Navigation should fit at ' + w);
     assert.ok(await one(button).evaluate((btn, [x, y]) => btn.contains(document.elementFromPoint(x, y)),
       [x + width / 2, y + height - 2]), 'Navigation should clear the dock at ' + w);
-    await checkLabels(day === 'd2' ? 6 : 3);
+    await checkLabels(day === 'd2' ? 4 : 3);
     const map = await rect(prefix + '.day-map');
     if (day === 'd3') assert.ok(map.x + map.width <= x && y < map.y + map.height);
   }

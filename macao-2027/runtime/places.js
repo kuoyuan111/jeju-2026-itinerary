@@ -68,10 +68,10 @@ taxiDialog.addEventListener('close',clearTempTaxi);
 id('taxi-hotel').onclick=()=>showTaxiCard('hotel');
 id('taxi-close').onclick=id('taxi-close-btn').onclick=()=>{taxiDialog.close();clearTempTaxi();};
 if(id('rides-taxi'))id('rides-taxi').onclick=()=>showTaxiCard('hotel');
-for(const link of all('.stop [data-place], .stop [data-extra-place]')){
+for(const link of all('.stop [data-place], .stop [data-extra-place], .reference-stop [data-extra-place]')){
  const key=link.dataset.place||link.dataset.extraPlace;
  if(!taxiCards[key]&&!extraTaxiCards[key])continue;
- const desc=link.closest('.stop')?.querySelector('.description');
+ const desc=link.closest('.reference-stop .linkrow')||link.closest('.stop')?.querySelector('.description');
  if(!desc||desc.querySelector('.taxi-btn'))continue;
  const btn=doc.createElement('button');
  btn.type='button';btn.className='taxi-btn js-only';btn.dataset.taxi=key;

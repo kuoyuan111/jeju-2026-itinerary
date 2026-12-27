@@ -58,7 +58,7 @@ function dayDetails(day){
  if(!active.stops.some(s=>s.taxi))costs.unshift(['免費接駁',taxi]);
  const notes=[];
  if(active.stops.some(s=>s.place==='tower'))notes.push('午餐上限含 10% 服務費，另列的餐飲預留給其他餐次。');
- if(day==='d2')notes.push('摩天輪票價待確認，未計入。');
+ if(day==='d2')notes.push('傍晚在威尼斯人館內散步，無額外車資。');
  if(day==='d3')notes.push('兩項門票合併暫估，確認場次及票種後再核對。');
  if(day==='d1'||day==='d4')notes.push('接駁按免費計，改搭的士費用另計。');
  notes.push('餐費為預留額。「預抓」依餐點和同類店家估算，加點或服務費另計。各店擇一參考，不重複加總。');
@@ -115,7 +115,7 @@ function refreshTrip(redraw=true){
  $('#trip-total strong').textContent='MOP '+amount(tripTotal);
  estimate($('#rides .estimate'),'五天合計 · '+planNames[plan],tripTotal,rows,[
   '其中計程車 MOP '+amount(taxi)+'（約 NT$ '+amount(taxi,true)+'），已含在合計內。免費接駁改搭的士另計。',
-  '以 1 MOP ≈ NT$ '+estimateRate().toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:6})+' 換算。僅雙館版計入週日旋轉午餐。teamLab 與水舞間合併暫估。未含機票、住宿、摩天輪及個人購物。'
+  '以 1 MOP ≈ NT$ '+estimateRate().toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:6})+' 換算。僅雙館版計入週日旋轉午餐。teamLab 與水舞間合併暫估。未含機票、住宿、備選景點及個人購物。'
  ]);
  if(redraw)showDayRoute(days.find(item=>item.day===dest));
 }

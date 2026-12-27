@@ -104,7 +104,7 @@ try {
   const timing = schedule.locator('.trip-clock');
   const step = name => schedule.locator('.stop').filter({ has: page.locator('h4', { hasText: name }) });
   const range = name => step(name).locator('.when .clock-edit span').textContent();
-  async function checkSingleMuseum(science = false) {
+  async function checkSingleMuseum(science = true) {
     const museum = science ? '科學館' : '大賽車博物館';
     await checkDay('d4', 8, science ? '60–80' : '50–70', science ? '675–995' : '750–1,070',
       `1 威尼斯人 → 2 瑪嘉烈蛋塔 → 3 黃枝記 → 4 大三巴 → 5 高園街的士站 → 6 ${museum} → 7 漁人碼頭 → 8 澳門金沙 → 9 威尼斯人`);
@@ -179,8 +179,8 @@ try {
     }
     await page.keyboard.press('ArrowLeft');
     await check('day-4');
-    await picker.selectOption('science');
-    await check('day-4-science');
+    await picker.selectOption('race');
+    await check('day-4-race');
     await picker.selectOption('dual');
     await check('day-4-dual');
     await gallery.locator('[data-page="3"]').click();
@@ -203,16 +203,16 @@ try {
     await page.waitForFunction(() => document.activeElement.id === 'head-home');
     await nav('d4');
     assert.equal(await page.locator('#d4 [data-choice="regular"]').getAttribute('aria-pressed'), 'true');
-    await choose('science');
+    await choose('race');
     await depart('10:45');
     await page.locator('#d4 .postcard-launch').click();
-    await check('day-4-science');
+    await check('day-4-race');
     assert.equal(await gallery.locator('#poster-size').getAttribute('aria-pressed'), 'false');
     assert.match(await picture.getAttribute('alt'), /10:35 西翼候車/);
     await picker.selectOption('dual');
     await gallery.locator('#poster-close').click();
     assert.equal(await timing.locator('input').inputValue(), '10:45');
-    assert.equal(await range('澳門科學館'), '14:40–16:20');
+    assert.equal(await range('大賽車博物館'), '14:40–16:20');
     await restore();
     await choose('dual');
     await nav('d3');
@@ -302,7 +302,7 @@ try {
     await depart('12:00');
     assert.match(await timing.textContent(), /熊貓館/);
     await depart('15:10');
-    assert.match(await range('晚餐後回房休息'), /次日 00:10–次日 01:10/);
+    assert.match(await range('威尼斯人晚餐・回房休息'), /次日 00:10–次日 01:10/);
     await restore();
     await nav('d3');
     assert.equal(await timing.locator('input').inputValue(), '');
@@ -341,13 +341,13 @@ try {
     assert.equal(await range('大三巴'), '13:30–14:00');
     assert.equal(await range('高園街'), '14:05–14:25');
     await enterStop('高園街', '', '14:20');
-    assert.equal(await range('大賽車博物館'), '14:40–16:20');
+    assert.equal(await range('澳門科學館'), '14:40–16:20');
     assert.equal(await range('回房、休息與晚餐'), '18:30–19:20');
     await enterStop('澳門金沙候車', '', '17:40');
     assert.equal(await range('回房、休息與晚餐'), '18:15–19:05');
     await page.reload();
     assert.equal(await range('回房、休息與晚餐'), '18:15–19:05');
-    await choose('science');
+    await choose('race');
     assert.equal(await timing.locator('input').inputValue(), '');
     assert.equal(await range('回房、休息與晚餐'), '18:20–19:10');
     await choose('regular');
@@ -446,7 +446,9 @@ try {
     assert.equal(await page.locator('.stop:not(:has(.leg))').count(), 0);
     for (const price of await page.locator('.meal-price').allTextContents()) assert.match(price, /(?:MOP|NT\$) [0-9]/);
     assert.match(await page.locator('#d4 .breakfast .meal-price').last().textContent(), /1,194\.60/);
-    for (const leg of await page.locator('.leg').allTextContents()) assert.match(leg, /[0-9] 公[里尺]/);
+    assert.deepEqual(await page.locator('.leg.indoor-distance').evaluateAll(nodes => nodes.map(n => n.closest('.stop').dataset.step)), ['d2:regular:canal', 'd2:regular:dinner']);
+    for (const leg of await page.locator('.leg.indoor-distance').allTextContents()) assert.match(leg, /步行距離依.+而定/);
+    for (const leg of await page.locator('.leg:not(.indoor-distance)').allTextContents()) assert.match(leg, /[0-9] 公[里尺]/);
     // Include collapsed alternatives and transport notes as well as the selected itinerary.
     const distanceRange = /\d[\d,.]*\s*(?:公[里尺]|米|km|m)?\s*[-–—−~～至到]\s*\d[\d,.]*\s*(?:公[里尺]|米|km\b|m\b)/i;
     for (const panel of await page.locator('.panel').allTextContents()) {
@@ -483,16 +485,16 @@ try {
     await nav('d2');
     assert.ok(await page.locator('#d2 .stop').first().evaluate(el => el.getBoundingClientRect().top < innerHeight));
     for (const key of ['route-map', 'dining', 'estimate', 'schedule']) await jump(key);
-    assert.equal(await page.locator('#d2 .estimate dd').nth(1).textContent(), '927–1,173');
-    await checkDay('d2', 6, '226–286', '726–1,086', '1 威尼斯人 → 2 大熊貓館 → 3 喜蓮咖啡 → 4 官也街 → 5 威尼斯人 → 6 新濠影滙摩天輪 → 7 永利皇宮 → 8 威尼斯人');
+    assert.equal(await page.locator('#d2 .estimate dd').nth(1).textContent(), '578–701');
+    await checkDay('d2', 4, '141–171', '641–971', '1 威尼斯人 → 2 大熊貓館 → 3 喜蓮咖啡 → 4 官也街 → 5 威尼斯人');
     await nav('d3');
     await checkDay(...sunday);
     await nav('d4');
     await checkSingleMuseum();
-    await checkTrip('351–461', '4,051–6,361');
-    await choose('science');
-    await checkSingleMuseum(true);
-    await checkTrip('361–471', '3,976–6,286');
+    await checkTrip('276–356', '3,891–6,171');
+    await choose('race');
+    await checkSingleMuseum(false);
+    await checkTrip('266–346', '3,966–6,246');
     await choose('dual');
     await checkDay(...dual);
     assert.equal(await range('回房、休息與晚餐'), '19:15–20:05');
@@ -500,10 +502,10 @@ try {
     await jump('schedule');
     await nav('d3');
     await checkDay('d3', 4, '172–212', '3,216–4,660.40', '1 威尼斯人 → 2 威尼斯人 teamLab → 3 旅遊塔 → 4 威尼斯人 → 5 新濠天地水舞間 → 6 威尼斯人');
-    await checkTrip('508–648', '5,367–7,811.40');
+    await checkTrip('423–533', '5,282–7,696.40');
     await choose('early');
     await checkDay(...sunday);
-    await checkTrip('351–461', '4,051–6,361');
+    await checkTrip('276–356', '3,891–6,171');
     await nav('d4');
     await checkSingleMuseum();
     await nav('d5');
@@ -568,7 +570,7 @@ try {
     assert.ok(await page.locator('#map-d4').isVisible());
     assert.equal(await page.locator('#d4 .route-list button:visible').count(), 9);
     assert.ok(await page.locator('#d4 .atlas img:visible').first().evaluate(img => img.naturalWidth > 0));
-    await checkTrip('508–648', '5,367–7,811.40');
+    await checkTrip('423–533', '5,282–7,696.40');
   }
   await checkPostcards();
   console.log('Ten offline postcards, plan selection, zoom, and clock isolation passed');

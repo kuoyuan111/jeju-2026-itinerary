@@ -239,7 +239,7 @@ function renderCash(){
  if(doc.activeElement!==customLimit)customLimit.value=cashData.limits?.[cashFilter.value]??'';
  customLimit.placeholder='預估上限 '+fmt(budget[1]);
  id('cash-compare').textContent=(receiptSearch.active()?'預算依所選日期的全部支出計算。':'')+'行程預估 MOP '+amount(budget)+' · 已記金額'+
-  (remaining<0?'超過上緣 MOP ':'距上緣 MOP ')+fmt(Math.abs(remaining))+'。預估未含機票、住宿、摩天輪與購物。';
+  (remaining<0?'超過上緣 MOP ':'距上緣 MOP ')+fmt(Math.abs(remaining))+'。預估未含機票、住宿、備選景點與購物。';
  if(custom.length)id('cash-compare').textContent='自訂預算 MOP '+fmt(ceiling)+' · '+
   (remaining<0?'已超過 MOP ':'剩餘 MOP ')+fmt(Math.abs(remaining))+'。'+
   (custom.length<days.length?'未設定的日期按行程預估上限計。':'')+

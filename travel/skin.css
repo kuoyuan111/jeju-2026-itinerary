@@ -969,6 +969,9 @@ a.loc:hover{transform:scale(1.15)}
 .stop[data-live] h4::before{content:attr(data-live);display:inline-flex;align-items:center;padding:.14rem .5rem;border-radius:999px;font-size:.77rem;font-weight:750;line-height:1.4;background:#156e65;color:#fff;margin-right:.38rem;vertical-align:1px}
 .stop.is-next[data-live] h4::before{background:#b86814}
 .taxi-btn{display:inline-flex;align-items:center;gap:.3rem;margin-top:.48rem;min-height:36px;padding:.24rem .62rem;border-radius:9px;background:#fff4df;border:1px solid #ead1a2;color:#7a440d;font-size:.86rem;font-weight:700}
+.reference-stop{border-top:1px solid var(--edge);padding-top:.8rem;margin-top:.8rem}
+.reference-stop .taxi-btn{min-height:44px;margin-top:0}
+.reference-stop .linkrow{margin-top:.55rem}
 .taxi-btn:hover{background:#ffe8bc}
 #taxiCard{width:min(560px,96vw);background:#fff;color:#0e252c;padding:0;overflow:hidden}
 #taxiCard::backdrop{background:#04161ed9}
